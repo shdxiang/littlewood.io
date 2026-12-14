@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>画面没变，为什么只靠想就能让球倒转？ · Littlewood</title>
+<meta name="description" content="一颗布满彩色短纹的透明球在旋转，想象自己站进球体内部，它会立刻朝反方向转。一个可以站进球内、拆开前后层、调节景深的 3D 场景：平面画面丢掉了深度，正转和反转投出来的运动一模一样。">
+<link rel="canonical" href="https://littlewood.io/bistable-sphere">
+<meta name="theme-color" content="#050510">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Littlewood">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://littlewood.io/bistable-sphere">
+<meta property="og:title" content="画面没变，为什么只靠想就能让球倒转？">
+<meta property="og:description" content="屏幕上的像素一点没变，为什么想象站进球内，旋转方向就反了？平面画面丢掉了深度，正转与反转的二维投影完全相同。">
+<meta property="og:image" content="https://littlewood.io/og-bistable-sphere.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="一颗布满彩色短纹的双稳态旋转球，前后两层朝相反方向运动">
+<meta property="article:published_time" content="2026-12-14">
+<meta property="article:modified_time" content="2026-12-14">
+<meta property="article:section" content="感知与视觉">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="画面没变，为什么只靠想就能让球倒转？">
+<meta name="twitter:description" content="平面画面丢掉了前后深度，正转和反转投出来的二维运动完全一样。">
+<meta name="twitter:image" content="https://littlewood.io/og-bistable-sphere.png">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=6">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=6">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=6">
+<link rel="stylesheet" href="./scene.css?v=4">
+<style>
+/* 本页语义色：前层薄荷 #66ffcc，后层紫 #9775fa，锁定橙 #ff7a2f，转轴金 #ffd966 */
+.panel .front,.readout .front{color:#66ffcc}
+.panel .back,.readout .back{color:#9775fa}
+.readout .lock{color:#ff7a2f}
+.readout .bi{color:#ffd966}
+.panel .front,.panel .back{font-weight:600}
+.controls #splitBtn{color:#66ffcc;border-color:rgba(102,255,204,.45);background:rgba(102,255,204,.1)}
+.controls #splitBtn:hover{background:rgba(102,255,204,.2)}
+.controls #splitBtn[aria-pressed="true"]{background:#66ffcc;color:#052019;border-color:#66ffcc}
+/* 场景内浮动标签（仅在分清前后时出现） */
+#tags{position:absolute;inset:0;z-index:2;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.02em;background:rgba(8,8,20,.78);border:1px solid rgba(120,140,255,.3);color:#e0e0ff;white-space:nowrap}
+.tag.front{color:#66ffcc;border-color:rgba(102,255,204,.45)}
+.tag.back{color:#c0a6ff;border-color:rgba(151,117,250,.5)}
+.tag[hidden]{display:none}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"画面没变，为什么只靠想就能让球倒转？","inLanguage":"zh-CN","datePublished":"2026-12-14","dateModified":"2026-12-14","author":{"@type":"Organization","name":"Littlewood"},"publisher":{"@type":"Organization","name":"Littlewood"},"mainEntityOfPage":"https://littlewood.io/bistable-sphere","image":"https://littlewood.io/og-bistable-sphere.png"}
+</script>
+</head>
+<body>
+<nav class="topbar" aria-label="站点">
+  <a class="home" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=2#mark"/></svg>Littlewood</a>
+  <span class="series">感知与视觉</span>
+</nav>
+<aside class="panel">
+  <h1>画面没变，为什么<span class="nowrap">只靠想</span>就能让球倒转？</h1>
+  <p>盯着这颗彩色短纹球看几秒，再想象自己“站进”球体内部、从里往外盯着对面的内壁——你会看见它突然倒着转。</p>
+  <p class="answer">屏幕上的像素一点没变。平面画面丢掉了<span class="front">前</span><span class="back">后</span>深度，正转和反转投出来的二维运动完全一样，大脑只能自己选一个。</p>
+  <div class="controls">
+    <div class="row">
+      <button id="splitBtn" type="button" aria-pressed="false">分清前后</button>
+      <button id="insideBtn" type="button" aria-pressed="false">站进球内</button>
+    </div>
+    <div class="ctl" id="cueCtl">
+      <label for="cue">深度线索</label>
+      <input id="cue" type="range" min="0" max="100" step="1" value="0" autocomplete="off">
+      <output id="cueOut" for="cue">0%（无景深）</output>
+    </div>
+  </div>
+  <div class="readout" aria-live="polite">
+    <div class="nums" id="nums"><span class="bi">双稳态 · 可意念翻转</span></div>
+    <p class="insight" id="insight">平行投影下，前层与后层大小、亮度完全相同。把哪一层当成“近的”，球就朝哪边转。</p>
+  </div>
+  <details>
+    <summary>为什么</summary>
+    <p>把三维球体平行投到二维屏幕上，每个点的深度 <i>z</i> 被彻底抹掉了。如果把整颗球沿屏幕前后镜像翻转（<i>z</i> → −<i>z</i>），同时把旋转方向倒过来（<i>ω</i> → −<i>ω</i>），屏幕上每一个点的位置和二维速度都丝毫不差。大脑平时默认在看凸起的外表面；当你刻意想象自己站在球内看凹陷的内壁，等于强行把“前”和“后”对调，旋转方向也就跟着翻了过来。一旦加上近大远小或近亮远暗的深度线索，前后不再对称，错觉立刻瓦解。</p>
+  </details>
+  <div class="legend">
+    <p>拖动可从任意角度观察；双稳态提示为概念示例。</p>
+    <p>出处：Wallach &amp; O'Connell (1953)《The Kinetic Depth Effect》；双稳态运动深度知觉（Structure-from-Motion）。</p>
+  </div>
+</aside>
+<div class="stage">
+  <div id="tags" aria-hidden="true">
+    <span class="tag front" id="tagFront" hidden>前层 ↘</span>
+    <span class="tag back" id="tagBack" hidden>后层 ↖</span>
+  </div>
+</div>
+
+<!-- Three.js r128 自托管（CSP 只允许 self） -->
+<script type="importmap">
+{"imports":{"three":"./vendor/three-r128/build/three.module.js","three/addons/":"./vendor/three-r128/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { fitStage } from './scene.js?v=2';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+// --- 场景、相机、渲染器 ---
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050510);
+
+const OUTSIDE_FOV = 40;
+const INSIDE_FOV = 74;
+const camera = new THREE.PerspectiveCamera(OUTSIDE_FOV, 1, 0.05, 100);
+camera.position.set(0, 0, 7.2);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.enablePan = false;
+controls.minDistance = 4.2;
+controls.maxDistance = 14;
+
+// --- 倾斜转轴（约 24°，与短纹斜向一致） ---
+const R = 2.05;
+const TILT = 24 * Math.PI / 180;
+const AXIS = new THREE.Vector3(Math.sin(TILT), Math.cos(TILT), 0).normalize();
+const OMEGA = 0.52; // rad/s
+
+const sphereGroup = new THREE.Group();
+scene.add(sphereGroup);
+
+// --- 可复现随机数，保证视觉干净稳定 ---
+let seed = 20261214;
+function rand() {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+
+// --- 彩虹短纹粒子球（2150 条球面切向短纹，用自定义 Shader 实现精确正交 ↔ 透视混合） ---
+const COUNT = 2150;
+const PALETTE = [
+  0x2ae8c8, // 翠青
+  0x48f0b8, // 薄荷
+  0xf24b7c, // 玫瑰粉
+  0xf5c842, // 暖金
+  0xf27d42, // 暖橙
+  0x3d9eff, // 钴蓝
+  0xa868f5, // 亮紫
+  0x52de74, // 翠绿
+  0xf06595, // 桃红
+  0xe8d450, // 柠檬黄
+].map(hex => new THREE.Color(hex));
+
+const positions = new Float32Array(COUNT * 4 * 3);
+const tangents = new Float32Array(COUNT * 4 * 3);
+const corners = new Float32Array(COUNT * 4 * 2);
+const colors = new Float32Array(COUNT * 4 * 3);
+const sizes = new Float32Array(COUNT * 4);
+const indices = new Uint32Array(COUNT * 6);
+
+const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+const tmpP = new THREE.Vector3();
+const tmpT = new THREE.Vector3();
+const tmpB = new THREE.Vector3();
+const tmpCol = new THREE.Color();
+
+// 局部正交基，使采样均匀围绕转轴
+const refUp = AXIS.clone();
+const refRight = new THREE.Vector3(refUp.y, -refUp.x, 0).normalize();
+const refFwd = new THREE.Vector3().crossVectors(refRight, refUp).normalize();
+
+for (let i = 0; i < COUNT; i++) {
+  // 轻微抖动的斐波那契球面采样，既均匀又无规则网格感
+  const u = (i + 0.5) / COUNT;
+  const cosTheta = Math.max(-0.992, Math.min(0.992, 1 - 2 * u + (rand() - 0.5) * (1.8 / COUNT)));
+  const sinTheta = Math.sqrt(Math.max(0, 1 - cosTheta * cosTheta));
+  const phi = i * goldenAngle + (rand() - 0.5) * 0.45;
+
+  // 球面点（以转轴为极轴）
+  tmpP.copy(refUp).multiplyScalar(cosTheta)
+    .addScaledVector(refRight, sinTheta * Math.cos(phi))
+    .addScaledVector(refFwd, sinTheta * Math.sin(phi))
+    .normalize().multiplyScalar(R);
+
+  // 沿旋转速度方向的切向量：AXIS × P
+  tmpT.crossVectors(AXIS, tmpP);
+  const speedRatio = tmpT.length() / R; // sin(theta)
+  if (speedRatio < 1e-4) {
+    tmpT.copy(refRight);
+  } else {
+    tmpT.normalize();
+  }
+
+  // 短纹长度随纬圈速度略微变化，赤道修长、两极短巧
+  const halfLen = (0.056 + 0.082 * speedRatio) * (0.74 + rand() * 0.56);
+  tmpT.multiplyScalar(halfLen);
+
+  // 轻微随机色彩偏移
+  tmpCol.copy(PALETTE[Math.floor(rand() * PALETTE.length)]);
+  const lumJitter = 0.80 + rand() * 0.28;
+  tmpCol.multiplyScalar(lumJitter);
+
+  const wScale = 0.76 + rand() * 0.48;
+
+  const baseV = i * 4;
+  const cornerTable = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  for (let k = 0; k < 4; k++) {
+    const vIdx = baseV + k;
+    positions[vIdx * 3] = tmpP.x;
+    positions[vIdx * 3 + 1] = tmpP.y;
+    positions[vIdx * 3 + 2] = tmpP.z;
+
+    tangents[vIdx * 3] = tmpT.x;
+    tangents[vIdx * 3 + 1] = tmpT.y;
+    tangents[vIdx * 3 + 2] = tmpT.z;
+
+    corners[vIdx * 2] = cornerTable[k][0];
+    corners[vIdx * 2 + 1] = cornerTable[k][1];
+
+    colors[vIdx * 3] = tmpCol.r;
+    colors[vIdx * 3 + 1] = tmpCol.g;
+    colors[vIdx * 3 + 2] = tmpCol.b;
+
+    sizes[vIdx] = wScale;
+  }
+
+  const baseI = i * 6;
+  indices[baseI] = baseV;
+  indices[baseI + 1] = baseV + 1;
+  indices[baseI + 2] = baseV + 2;
+  indices[baseI + 3] = baseV;
+  indices[baseI + 4] = baseV + 2;
+  indices[baseI + 5] = baseV + 3;
+}
+
+const streakGeom = new THREE.BufferGeometry();
+streakGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+streakGeom.setAttribute('aTangent', new THREE.BufferAttribute(tangents, 3));
+streakGeom.setAttribute('aCorner', new THREE.BufferAttribute(corners, 2));
+streakGeom.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+streakGeom.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+streakGeom.setIndex(new THREE.BufferAttribute(indices, 1));
+
+const uniforms = {
+  uPersp: { value: 0.0 },
+  uShade: { value: 0.0 },
+  uSplit: { value: 0.0 },
+  uInside: { value: 0.0 },
+  uWidth: { value: 0.019 },
+  uRadius: { value: R },
+};
+
+const streakMat = new THREE.ShaderMaterial({
+  uniforms,
+  transparent: true,
+  depthTest: false,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  side: THREE.DoubleSide,
+  vertexShader: /* glsl */ `
+    attribute vec3 aTangent;
+    attribute vec2 aCorner;
+    attribute vec3 aColor;
+    attribute float aSize;
+
+    uniform float uPersp;
+    uniform float uShade;
+    uniform float uSplit;
+    uniform float uInside;
+    uniform float uWidth;
+    uniform float uRadius;
+
+    varying vec2 vUv;
+    varying vec3 vColor;
+    varying float vAlpha;
+
+    void main() {
+      vUv = aCorner;
+
+      vec3 mvCenter = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+      vec3 mvP = (modelViewMatrix * vec4(position, 1.0)).xyz;
+      vec3 mvT = mat3(modelViewMatrix) * aTangent;
+
+      float dc = max(0.5, -mvCenter.z);
+      // dz > 0: 前半球（更靠近相机）；dz < 0: 后半球（更远离相机）
+      float dz = mvP.z - mvCenter.z;
+      float normZ = clamp(dz / uRadius, -1.0, 1.0);
+
+      // 宽度在视平面垂直于短纹投影方向，确保两极与边缘同样清晰且前后完全对称
+      float len2 = length(mvT.xy);
+      vec2 dir2 = len2 > 1e-4 ? (mvT.xy / len2) : vec2(1.0, 0.0);
+      vec2 perp2 = vec2(-dir2.y, dir2.x);
+
+      // 景深线索打开时，前层微粗、后层微细（球内保持自然透视）
+      float cueWidth = mix(1.0, 0.62 + 0.56 * (normZ * 0.5 + 0.5), uShade * (1.0 - uInside));
+      float w = uWidth * aSize * cueWidth * mix(1.0, 1.18, uInside);
+
+      // 保证边缘短纹在切向缩短后仍保留柔和圆点轮廓
+      vec2 endXY = mvP.xy + aCorner.x * mvT.xy + aCorner.x * dir2 * (w * 0.55) + aCorner.y * perp2 * w;
+      float endZ = mvP.z + aCorner.x * mvT.z;
+
+      // 关键：uPersp = 0 且 uInside = 0 时，所有点均以 -dc 做透视除法 -> 精确平行正交投影，零深度信息！
+      float outsideZ = -dc + (uPersp * 1.32) * (endZ - mvCenter.z);
+      float finalZ = mix(outsideZ, endZ, uInside);
+
+      // 球内模式对背后很近的点做淡出，避免贴脸爆闪
+      float insideFade = 1.0;
+      if (uInside > 0.01) {
+        insideFade = mix(1.0, smoothstep(-0.2, -0.85, endZ), uInside);
+      }
+
+      // 颜色：默认彩虹；分清前后时，前层薄荷 #66ffcc，后层紫 #9775fa
+      vec3 frontCol = vec3(0.22, 0.92, 0.72);
+      vec3 backCol  = vec3(0.56, 0.34, 0.96);
+      float frontMask = smoothstep(-0.08, 0.08, normZ);
+      vec3 splitCol = mix(backCol, frontCol, frontMask);
+      vec3 col = mix(aColor, splitCol, uSplit * (1.0 - uInside));
+
+      // 亮度：景深为 0 时前后亮度完全一致（1.0）；增大景深后，前亮后暗
+      float depthShade = mix(1.0, 0.09 + 0.96 * smoothstep(-0.95, 0.75, normZ), uShade * (1.0 - uInside));
+      // 分清前后时压低整体重叠增益，让薄荷前层与紫后层边界干脆
+      float splitShade = mix(1.0, mix(0.68, 0.88, frontMask), uSplit * (1.0 - uInside) * (1.0 - uShade * 0.6));
+
+      vColor = col * depthShade * splitShade;
+      vAlpha = mix(0.66, 0.86, uInside) * insideFade;
+
+      gl_Position = projectionMatrix * vec4(endXY, finalZ, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    varying vec2 vUv;
+    varying vec3 vColor;
+    varying float vAlpha;
+
+    void main() {
+      // 圆角胶囊短纹 SDF，边缘柔顺无锯齿
+      vec2 p = vec2(max(abs(vUv.x) - 0.55, 0.0) / 0.45, vUv.y);
+      float d = length(p);
+      float alpha = smoothstep(1.0, 0.2, d) * vAlpha;
+      if (alpha < 0.01) discard;
+      gl_FragColor = vec4(vColor, alpha);
+    }
+  `,
+});
+
+const streaks = new THREE.Mesh(streakGeom, streakMat);
+streaks.frustumCulled = false;
+sphereGroup.add(streaks);
+
+// --- 辅助视觉（仅在“分清前后”开启时淡入）：金色转轴 + 前后方向箭头 ---
+const helperGroup = new THREE.Group();
+helperGroup.visible = false;
+scene.add(helperGroup);
+
+// 转轴细线（金）
+const axisPts = [AXIS.clone().multiplyScalar(-R * 1.24), AXIS.clone().multiplyScalar(R * 1.24)];
+const axisLine = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(axisPts),
+  new THREE.LineBasicMaterial({ color: 0xffd966, transparent: true, opacity: 0.55 })
+);
+helperGroup.add(axisLine);
+
+// 两个 3D 方向箭头：前层（薄荷）、后层（紫），带暗底描边以免淹没在短纹中
+function makeArrow(colorHex) {
+  const g = new THREE.Group();
+  const bgMat = new THREE.MeshBasicMaterial({ color: 0x050510, transparent: true, opacity: 0.82, depthTest: false });
+  const bgShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.72, 12), bgMat);
+  bgShaft.rotation.z = -Math.PI / 2;
+  bgShaft.position.x = 0.34;
+  const bgHead = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.30, 14), bgMat);
+  bgHead.rotation.z = -Math.PI / 2;
+  bgHead.position.x = 0.79;
+  bgShaft.renderOrder = 9;
+  bgHead.renderOrder = 9;
+
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.96, depthTest: false });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.68, 12), mat);
+  shaft.rotation.z = -Math.PI / 2;
+  shaft.position.x = 0.34;
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.25, 14), mat);
+  head.rotation.z = -Math.PI / 2;
+  head.position.x = 0.78;
+  shaft.renderOrder = 10;
+  head.renderOrder = 10;
+
+  g.add(bgShaft, bgHead, shaft, head);
+  g.userData = { bgMat, mat };
+  return g;
+}
+const frontArrow = makeArrow(0x66ffcc);
+const backArrow = makeArrow(0x9775fa);
+helperGroup.add(frontArrow, backArrow);
+
+// --- 交互状态 ---
+let splitOn = false;
+let splitT = 0;
+let insideOn = false;
+let insideT = 0;
+let cueVal = 0; // 0..1
+
+const savedCamPos = new THREE.Vector3(0, 0, 7.2);
+const insideCamPos = new THREE.Vector3(0, 0, 0.35);
+const insideLookAt = new THREE.Vector3(0, 0, -2.0);
+const outsideTarget = new THREE.Vector3(0, 0, 0);
+
+const layout = fitStage({
+  camera,
+  renderer,
+  controls,
+  radius: R * 1.28,
+  canMove: () => !insideOn && insideT < 0.001,
+});
+
+const splitBtn = $('splitBtn');
+const insideBtn = $('insideBtn');
+const cueInput = $('cue');
+const cueOut = $('cueOut');
+const cueCtl = $('cueCtl');
+const numsEl = $('nums');
+const insightEl = $('insight');
+const tagFront = $('tagFront');
+const tagBack = $('tagBack');
+
+function updateUI() {
+  const pct = Math.round(cueVal * 100);
+  cueOut.textContent = pct === 0 ? '0%（无景深）' : `${pct}%`;
+
+  if (insideOn) {
+    numsEl.innerHTML = `<span class="front">视角：球体内部</span><span class="back">正视：对面内壁</span>`;
+    insightEl.textContent = '你正站在球心看着对面凹陷的内壁。记住这层纹路的移动方向，再点“退出球内”——大脑会顺手把它留在主视角里，球就倒转了。';
+    return;
+  }
+
+  if (splitOn && pct === 0) {
+    numsEl.innerHTML = `<span class="front">前层（薄荷）</span><span class="back">后层（紫）</span><span class="bi">反向交错</span>`;
+    insightEl.textContent = '同一个刚体旋转，前后两层在屏幕上朝相反方向滑动。没染色也没景深时，眼睛分不出谁在前，选谁在前就决定转向。';
+    return;
+  }
+
+  if (pct === 0) {
+    numsEl.innerHTML = `<span class="bi">双稳态 · 可意念翻转</span>`;
+    insightEl.textContent = '平行投影下，前层与后层大小、亮度完全相同。把哪一层当成“近的”，球就朝哪边转。';
+  } else if (pct <= 35) {
+    numsEl.innerHTML = `<span class="bi">深度线索 ${pct}%</span><span>微弱偏向 · 仍可勉强翻转</span>`;
+    insightEl.textContent = '前层开始略亮略大，但前后差别还不大，集中注意力仍能把转向翻过来。';
+  } else {
+    numsEl.innerHTML = `<span class="lock">深度线索 ${pct}% · 方向锁定</span>`;
+    insightEl.textContent = '近大远小与近亮远暗打破了前后对称——现在只有一种三维转向能对得上画面，几乎无法再意念倒转。';
+  }
+}
+
+splitBtn.addEventListener('click', () => {
+  splitOn = !splitOn;
+  splitBtn.setAttribute('aria-pressed', String(splitOn));
+  splitBtn.textContent = splitOn ? '恢复彩虹' : '分清前后';
+  updateUI();
+});
+
+insideBtn.addEventListener('click', () => {
+  insideOn = !insideOn;
+  insideBtn.setAttribute('aria-pressed', String(insideOn));
+  insideBtn.textContent = insideOn ? '退出球内' : '站进球内';
+
+  if (insideOn) {
+    savedCamPos.copy(camera.position);
+    // 球内沿当前视线方向往里飞，正对着原先的后半球内壁
+    const dir = savedCamPos.clone().normalize();
+    insideCamPos.copy(dir).multiplyScalar(0.32);
+    insideLookAt.copy(dir).multiplyScalar(-R);
+    controls.enabled = false;
+    cueInput.disabled = true;
+    cueCtl.setAttribute('aria-disabled', 'true');
+  } else {
+    cueInput.disabled = false;
+    cueCtl.removeAttribute('aria-disabled');
+  }
+  updateUI();
+});
+
+cueInput.addEventListener('input', () => {
+  cueVal = Number(cueInput.value) / 100;
+  updateUI();
+});
+
+updateUI();
+
+// --- 方向箭头字符辅助 ---
+function dirGlyph(dx, dy) {
+  // 屏幕坐标 dy 向下为正
+  const a = Math.atan2(dy, dx); // -PI..PI
+  const dirs = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
+  const idx = Math.round(((a / (Math.PI * 2)) + 1) * 8) % 8;
+  return dirs[idx];
+}
+
+// --- 投影世界坐标到 .stage 内像素 ---
+const stage = document.querySelector('.stage');
+const projVec = new THREE.Vector3();
+const camDir = new THREE.Vector3();
+const velFront = new THREE.Vector3();
+const velBack = new THREE.Vector3();
+const xAxis = new THREE.Vector3(1, 0, 0);
+const tmpQ = new THREE.Quaternion();
+const screenA = new THREE.Vector3();
+const screenB = new THREE.Vector3();
+
+function updateHelpers() {
+  const show = splitT > 0.05 && insideT < 0.25;
+  helperGroup.visible = show;
+  if (!show) {
+    tagFront.hidden = true;
+    tagBack.hidden = true;
+    return;
+  }
+
+  const alpha = splitT * (1 - insideT * 4);
+  axisLine.material.opacity = 0.65 * alpha;
+  frontArrow.userData.mat.opacity = 0.96 * alpha;
+  frontArrow.userData.bgMat.opacity = 0.85 * alpha;
+  backArrow.userData.mat.opacity = 0.96 * alpha;
+  backArrow.userData.bgMat.opacity = 0.85 * alpha;
+
+  // 当前相机朝向球心的单位向量
+  camDir.copy(camera.position).normalize();
+  const frontCenter = camDir.clone().multiplyScalar(R * 0.92);
+  const backCenter = camDir.clone().multiplyScalar(-R * 0.92);
+
+  velFront.crossVectors(AXIS, frontCenter);
+  const speed = velFront.length();
+  const hasMotion = speed > 0.15;
+
+  frontArrow.visible = hasMotion;
+  backArrow.visible = hasMotion;
+
+  if (hasMotion) {
+    const dirF = velFront.clone().normalize();
+    const dirB = dirF.clone().negate();
+
+    // 垂直于视线和速度方向的偏移，把前后箭头上下错开一点以免完全重叠
+    const perp = new THREE.Vector3().crossVectors(camDir, dirF).normalize();
+
+    frontArrow.position.copy(frontCenter).addScaledVector(perp, 0.42).addScaledVector(dirF, -0.38);
+    tmpQ.setFromUnitVectors(xAxis, dirF);
+    frontArrow.quaternion.copy(tmpQ);
+
+    backArrow.position.copy(backCenter).addScaledVector(perp, -0.42).addScaledVector(dirB, -0.38);
+    tmpQ.setFromUnitVectors(xAxis, dirB);
+    backArrow.quaternion.copy(tmpQ);
+
+    // 计算屏幕上的二维运动方向，更新标签文字和位置
+    const W = stage.clientWidth, H = stage.clientHeight;
+
+    screenA.copy(frontArrow.position).project(camera);
+    screenB.copy(frontArrow.position).addScaledVector(dirF, 0.5).project(camera);
+    const fdx = (screenB.x - screenA.x) * W * 0.5;
+    const fdy = -(screenB.y - screenA.y) * H * 0.5;
+    tagFront.textContent = `前层 ${dirGlyph(fdx, fdy)}`;
+
+    projVec.copy(frontCenter).addScaledVector(perp, 0.92).project(camera);
+    tagFront.style.left = `${(projVec.x * 0.5 + 0.5) * W}px`;
+    tagFront.style.top = `${(-projVec.y * 0.5 + 0.5) * H}px`;
+    tagFront.style.opacity = String(alpha);
+    tagFront.hidden = false;
+
+    tagBack.textContent = `后层 ${dirGlyph(-fdx, -fdy)}`;
+    projVec.copy(backCenter).addScaledVector(perp, -0.92).project(camera);
+    tagBack.style.left = `${(projVec.x * 0.5 + 0.5) * W}px`;
+    tagBack.style.top = `${(-projVec.y * 0.5 + 0.5) * H}px`;
+    tagBack.style.opacity = String(alpha);
+    tagBack.hidden = false;
+  } else {
+    tagFront.hidden = true;
+    tagBack.hidden = true;
+  }
+}
+
+// --- 动画循环 ---
+let last = performance.now();
+let angle = 0;
+
+function smoothstep(a, b, x) {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+
+  if (!reduceMotion) {
+    angle += OMEGA * dt;
+    sphereGroup.setRotationFromAxisAngle(AXIS, angle);
+  }
+
+  // 平滑插值分色和球内过渡
+  const stepRate = reduceMotion ? 1 : Math.min(1, dt * 6);
+  splitT += ((splitOn ? 1 : 0) - splitT) * stepRate;
+  const prevInsideT = insideT;
+  insideT += ((insideOn ? 1 : 0) - insideT) * (reduceMotion ? 1 : Math.min(1, dt * 4.2));
+  if (Math.abs(insideT - (insideOn ? 1 : 0)) < 0.001) insideT = insideOn ? 1 : 0;
+
+  // 相机过渡：球外 <-> 球内
+  if (insideOn || prevInsideT > 0) {
+    const ease = smoothstep(0, 1, insideT);
+    camera.position.lerpVectors(savedCamPos, insideCamPos, ease);
+    const look = new THREE.Vector3().lerpVectors(outsideTarget, insideLookAt, ease);
+    camera.lookAt(look);
+    const nextFov = OUTSIDE_FOV + (INSIDE_FOV - OUTSIDE_FOV) * ease;
+    if (Math.abs(camera.fov - nextFov) > 0.01) {
+      camera.fov = nextFov;
+      camera.updateProjectionMatrix();
+    }
+    if (!insideOn && insideT === 0) {
+      camera.position.copy(savedCamPos);
+      controls.target.copy(outsideTarget);
+      controls.enabled = true;
+      controls.update();
+      layout();
+    }
+  } else {
+    controls.update();
+  }
+
+  // 更新着色器参数：飞入球内前先切入透视，避免穿过球面时跳变
+  uniforms.uInside.value = smoothstep(0.0, 0.45, insideT);
+  uniforms.uPersp.value = cueVal;
+  uniforms.uShade.value = cueVal;
+  uniforms.uSplit.value = splitT;
+
+  updateHelpers();
+  renderer.render(scene, camera);
+}
+
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
