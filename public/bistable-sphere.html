@@ -110,12 +110,12 @@ const $ = id => document.getElementById(id);
 
 // --- 场景、相机、渲染器 ---
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x050510);
+scene.background = new THREE.Color(0x020208);
 
 const OUTSIDE_FOV = 40;
-const INSIDE_FOV = 74;
+const INSIDE_FOV = 76;
 const camera = new THREE.PerspectiveCamera(OUTSIDE_FOV, 1, 0.05, 100);
-camera.position.set(0, 0, 7.2);
+camera.position.set(0, 0, 7.0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -125,235 +125,281 @@ controls.target.set(0, 0, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.enablePan = false;
-controls.minDistance = 4.2;
+controls.minDistance = 4.0;
 controls.maxDistance = 14;
 
-// --- 倾斜转轴（约 24°，与短纹斜向一致） ---
-const R = 2.05;
-const TILT = 24 * Math.PI / 180;
+// --- 倾斜转轴（25°，与运动短纹斜向一致）与自然视错觉转速 ---
+const R = 2.15;
+const TILT = 25 * Math.PI / 180;
 const AXIS = new THREE.Vector3(Math.sin(TILT), Math.cos(TILT), 0).normalize();
-const OMEGA = 0.52; // rad/s
+const OMEGA = 1.15; // rad/s：足够快让运动深度瞬间立体，又足够稳便于意念翻转
 
 const sphereGroup = new THREE.Group();
 scene.add(sphereGroup);
 
-// --- 可复现随机数，保证视觉干净稳定 ---
+// --- 可复现随机数 ---
 let seed = 20261214;
 function rand() {
   seed = (seed * 1664525 + 1013904223) >>> 0;
   return seed / 4294967296;
 }
 
-// --- 彩虹短纹粒子球（2150 条球面切向短纹，用自定义 Shader 实现精确正交 ↔ 透视混合） ---
-const COUNT = 2150;
+// --- 贴合球面的弯曲彩虹短纹（3400 条 3 段球面弧带，随机乱序绘制 + NormalBlending） ---
+// 为什么不用 AdditiveBlending：叠加混合会在球体边缘过曝泛白并产生闪烁噪点；
+// 乱序 NormalBlending（关闭深度测试）保证前后 50/50 无偏交错、零泛白、每条短纹色彩饱满如黑绒上的彩绘。
+const COUNT = 2450;
+const SEGS = 3; // 每条短纹 3 段弧（4 个截面、8 个顶点、6 个三角形），严格贴合球面无边缘毛刺
+const VERTS_PER = (SEGS + 1) * 2;
+const IDXS_PER = SEGS * 6;
+
 const PALETTE = [
-  0x2ae8c8, // 翠青
-  0x48f0b8, // 薄荷
-  0xf24b7c, // 玫瑰粉
-  0xf5c842, // 暖金
-  0xf27d42, // 暖橙
-  0x3d9eff, // 钴蓝
-  0xa868f5, // 亮紫
-  0x52de74, // 翠绿
-  0xf06595, // 桃红
-  0xe8d450, // 柠檬黄
+  0xff6f7d, // 珊瑚红
+  0xff70a8, // 玫瑰粉
+  0xf58462, // 暖橘粉
+  0xffd65c, // 暖金黄
+  0x57e8a8, // 翠薄荷
+  0x48dbe8, // 湖青
+  0x66c2ff, // 晴蓝
+  0x7ce886, // 嫩绿
+  0xc884ff, // 柔紫
+  0xffb36b, // 杏橙
 ].map(hex => new THREE.Color(hex));
 
-const positions = new Float32Array(COUNT * 4 * 3);
-const tangents = new Float32Array(COUNT * 4 * 3);
-const corners = new Float32Array(COUNT * 4 * 2);
-const colors = new Float32Array(COUNT * 4 * 3);
-const sizes = new Float32Array(COUNT * 4);
-const indices = new Uint32Array(COUNT * 6);
-
+// 先生成全部球面采样再 Fisher-Yates 洗牌，确保绘制顺序在空间上完全随机（前后无遮挡偏置）
 const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-const tmpP = new THREE.Vector3();
-const tmpT = new THREE.Vector3();
-const tmpB = new THREE.Vector3();
-const tmpCol = new THREE.Color();
-
-// 局部正交基，使采样均匀围绕转轴
 const refUp = AXIS.clone();
 const refRight = new THREE.Vector3(refUp.y, -refUp.x, 0).normalize();
 const refFwd = new THREE.Vector3().crossVectors(refRight, refUp).normalize();
 
+const items = [];
 for (let i = 0; i < COUNT; i++) {
-  // 轻微抖动的斐波那契球面采样，既均匀又无规则网格感
   const u = (i + 0.5) / COUNT;
-  const cosTheta = Math.max(-0.992, Math.min(0.992, 1 - 2 * u + (rand() - 0.5) * (1.8 / COUNT)));
+  const cosTheta = Math.max(-0.994, Math.min(0.994, 1 - 2 * u + (rand() - 0.5) * (2.2 / COUNT)));
   const sinTheta = Math.sqrt(Math.max(0, 1 - cosTheta * cosTheta));
-  const phi = i * goldenAngle + (rand() - 0.5) * 0.45;
+  const phi = i * goldenAngle + (rand() - 0.5) * 0.55;
 
-  // 球面点（以转轴为极轴）
-  tmpP.copy(refUp).multiplyScalar(cosTheta)
+  const p0 = new THREE.Vector3()
+    .copy(refUp).multiplyScalar(cosTheta)
     .addScaledVector(refRight, sinTheta * Math.cos(phi))
     .addScaledVector(refFwd, sinTheta * Math.sin(phi))
     .normalize().multiplyScalar(R);
 
-  // 沿旋转速度方向的切向量：AXIS × P
-  tmpT.crossVectors(AXIS, tmpP);
-  const speedRatio = tmpT.length() / R; // sin(theta)
-  if (speedRatio < 1e-4) {
-    tmpT.copy(refRight);
-  } else {
-    tmpT.normalize();
+  // 真实球面运动模糊：角跨度近似恒定，赤道修长流利、两极自然收短成圆点
+  const halfAng = (0.048 + rand() * 0.068) * (0.45 + 0.55 / Math.max(0.35, sinTheta) * Math.min(1, sinTheta / 0.35));
+  const col = PALETTE[Math.floor(rand() * PALETTE.length)].clone().multiplyScalar(0.84 + rand() * 0.24);
+  const wScale = 0.72 + rand() * 0.62;
+  items.push({ p0, halfAng, col, wScale });
+}
+
+for (let i = items.length - 1; i > 0; i--) {
+  const j = Math.floor(rand() * (i + 1));
+  const tmp = items[i]; items[i] = items[j]; items[j] = tmp;
+}
+
+const positions = new Float32Array(COUNT * VERTS_PER * 3);
+const centers = new Float32Array(COUNT * VERTS_PER * 3);
+const tangents = new Float32Array(COUNT * VERTS_PER * 3);
+const uvs = new Float32Array(COUNT * VERTS_PER * 2);
+const colors = new Float32Array(COUNT * VERTS_PER * 3);
+const sizes = new Float32Array(COUNT * VERTS_PER);
+const indices = new Uint32Array(COUNT * IDXS_PER);
+
+const rotQ = new THREE.Quaternion();
+const tmpP = new THREE.Vector3();
+const tmpT = new THREE.Vector3();
+
+for (let i = 0; i < COUNT; i++) {
+  const { p0, halfAng, col, wScale } = items[i];
+  const baseV = i * VERTS_PER;
+
+  for (let s = 0; s <= SEGS; s++) {
+    const u = (s / SEGS) * 2 - 1; // -1 .. +1
+    rotQ.setFromAxisAngle(AXIS, u * halfAng);
+    tmpP.copy(p0).applyQuaternion(rotQ);
+    tmpT.crossVectors(AXIS, tmpP);
+    if (tmpT.lengthSq() < 1e-8) tmpT.copy(refRight);
+    else tmpT.normalize();
+
+    for (let side = 0; side < 2; side++) {
+      const v = side === 0 ? -1 : 1;
+      const vIdx = baseV + s * 2 + side;
+
+      positions[vIdx * 3] = tmpP.x;
+      positions[vIdx * 3 + 1] = tmpP.y;
+      positions[vIdx * 3 + 2] = tmpP.z;
+
+      centers[vIdx * 3] = p0.x;
+      centers[vIdx * 3 + 1] = p0.y;
+      centers[vIdx * 3 + 2] = p0.z;
+
+      tangents[vIdx * 3] = tmpT.x;
+      tangents[vIdx * 3 + 1] = tmpT.y;
+      tangents[vIdx * 3 + 2] = tmpT.z;
+
+      uvs[vIdx * 2] = u;
+      uvs[vIdx * 2 + 1] = v;
+
+      colors[vIdx * 3] = col.r;
+      colors[vIdx * 3 + 1] = col.g;
+      colors[vIdx * 3 + 2] = col.b;
+
+      sizes[vIdx] = wScale;
+    }
   }
 
-  // 短纹长度随纬圈速度略微变化，赤道修长、两极短巧
-  const halfLen = (0.056 + 0.082 * speedRatio) * (0.74 + rand() * 0.56);
-  tmpT.multiplyScalar(halfLen);
-
-  // 轻微随机色彩偏移
-  tmpCol.copy(PALETTE[Math.floor(rand() * PALETTE.length)]);
-  const lumJitter = 0.80 + rand() * 0.28;
-  tmpCol.multiplyScalar(lumJitter);
-
-  const wScale = 0.76 + rand() * 0.48;
-
-  const baseV = i * 4;
-  const cornerTable = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  for (let k = 0; k < 4; k++) {
-    const vIdx = baseV + k;
-    positions[vIdx * 3] = tmpP.x;
-    positions[vIdx * 3 + 1] = tmpP.y;
-    positions[vIdx * 3 + 2] = tmpP.z;
-
-    tangents[vIdx * 3] = tmpT.x;
-    tangents[vIdx * 3 + 1] = tmpT.y;
-    tangents[vIdx * 3 + 2] = tmpT.z;
-
-    corners[vIdx * 2] = cornerTable[k][0];
-    corners[vIdx * 2 + 1] = cornerTable[k][1];
-
-    colors[vIdx * 3] = tmpCol.r;
-    colors[vIdx * 3 + 1] = tmpCol.g;
-    colors[vIdx * 3 + 2] = tmpCol.b;
-
-    sizes[vIdx] = wScale;
+  const baseI = i * IDXS_PER;
+  for (let s = 0; s < SEGS; s++) {
+    const a = baseV + s * 2;
+    const b = a + 1;
+    const c = a + 2;
+    const d = a + 3;
+    const off = baseI + s * 6;
+    indices[off] = a; indices[off + 1] = c; indices[off + 2] = b;
+    indices[off + 3] = b; indices[off + 4] = c; indices[off + 5] = d;
   }
-
-  const baseI = i * 6;
-  indices[baseI] = baseV;
-  indices[baseI + 1] = baseV + 1;
-  indices[baseI + 2] = baseV + 2;
-  indices[baseI + 3] = baseV;
-  indices[baseI + 4] = baseV + 2;
-  indices[baseI + 5] = baseV + 3;
 }
 
 const streakGeom = new THREE.BufferGeometry();
 streakGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+streakGeom.setAttribute('aCenter', new THREE.BufferAttribute(centers, 3));
 streakGeom.setAttribute('aTangent', new THREE.BufferAttribute(tangents, 3));
-streakGeom.setAttribute('aCorner', new THREE.BufferAttribute(corners, 2));
+streakGeom.setAttribute('aUv', new THREE.BufferAttribute(uvs, 2));
 streakGeom.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
 streakGeom.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
 streakGeom.setIndex(new THREE.BufferAttribute(indices, 1));
 
-const uniforms = {
+const sharedUniforms = {
   uPersp: { value: 0.0 },
   uShade: { value: 0.0 },
   uSplit: { value: 0.0 },
   uInside: { value: 0.0 },
-  uWidth: { value: 0.019 },
+  uWidth: { value: 0.024 },
   uRadius: { value: R },
 };
 
-const streakMat = new THREE.ShaderMaterial({
-  uniforms,
-  transparent: true,
-  depthTest: false,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  side: THREE.DoubleSide,
-  vertexShader: /* glsl */ `
-    attribute vec3 aTangent;
-    attribute vec2 aCorner;
-    attribute vec3 aColor;
-    attribute float aSize;
+const VERT = /* glsl */ `
+  attribute vec3 aCenter;
+  attribute vec3 aTangent;
+  attribute vec2 aUv;
+  attribute vec3 aColor;
+  attribute float aSize;
 
-    uniform float uPersp;
-    uniform float uShade;
-    uniform float uSplit;
-    uniform float uInside;
-    uniform float uWidth;
-    uniform float uRadius;
+  uniform float uPersp;
+  uniform float uShade;
+  uniform float uSplit;
+  uniform float uInside;
+  uniform float uWidth;
+  uniform float uRadius;
+  uniform float uPass; // 0 = 乱序全画（零遮挡偏置）；-1 = 仅画后半球；+1 = 仅画前半球
 
-    varying vec2 vUv;
-    varying vec3 vColor;
-    varying float vAlpha;
+  varying vec2 vUv;
+  varying vec3 vColor;
+  varying float vAlpha;
 
-    void main() {
-      vUv = aCorner;
+  void main() {
+    vUv = aUv;
 
-      vec3 mvCenter = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-      vec3 mvP = (modelViewMatrix * vec4(position, 1.0)).xyz;
-      vec3 mvT = mat3(modelViewMatrix) * aTangent;
+    vec3 mvSphere = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    vec3 mvCenter = (modelViewMatrix * vec4(aCenter, 1.0)).xyz;
+    vec3 mvP = (modelViewMatrix * vec4(position, 1.0)).xyz;
+    vec3 mvT = mat3(modelViewMatrix) * aTangent;
 
-      float dc = max(0.5, -mvCenter.z);
-      // dz > 0: 前半球（更靠近相机）；dz < 0: 后半球（更远离相机）
-      float dz = mvP.z - mvCenter.z;
-      float normZ = clamp(dz / uRadius, -1.0, 1.0);
+    float dc = max(0.5, -mvSphere.z);
+    // 用整条短纹的中心决定前后归属，避免单条短纹在边缘被劈成两半
+    float normZ = clamp((mvCenter.z - mvSphere.z) / uRadius, -1.0, 1.0);
 
-      // 宽度在视平面垂直于短纹投影方向，确保两极与边缘同样清晰且前后完全对称
-      float len2 = length(mvT.xy);
-      vec2 dir2 = len2 > 1e-4 ? (mvT.xy / len2) : vec2(1.0, 0.0);
-      vec2 perp2 = vec2(-dir2.y, dir2.x);
-
-      // 景深线索打开时，前层微粗、后层微细（球内保持自然透视）
-      float cueWidth = mix(1.0, 0.62 + 0.56 * (normZ * 0.5 + 0.5), uShade * (1.0 - uInside));
-      float w = uWidth * aSize * cueWidth * mix(1.0, 1.18, uInside);
-
-      // 保证边缘短纹在切向缩短后仍保留柔和圆点轮廓
-      vec2 endXY = mvP.xy + aCorner.x * mvT.xy + aCorner.x * dir2 * (w * 0.55) + aCorner.y * perp2 * w;
-      float endZ = mvP.z + aCorner.x * mvT.z;
-
-      // 关键：uPersp = 0 且 uInside = 0 时，所有点均以 -dc 做透视除法 -> 精确平行正交投影，零深度信息！
-      float outsideZ = -dc + (uPersp * 1.32) * (endZ - mvCenter.z);
-      float finalZ = mix(outsideZ, endZ, uInside);
-
-      // 球内模式对背后很近的点做淡出，避免贴脸爆闪
-      float insideFade = 1.0;
-      if (uInside > 0.01) {
-        insideFade = mix(1.0, smoothstep(-0.2, -0.85, endZ), uInside);
-      }
-
-      // 颜色：默认彩虹；分清前后时，前层薄荷 #66ffcc，后层紫 #9775fa
-      vec3 frontCol = vec3(0.22, 0.92, 0.72);
-      vec3 backCol  = vec3(0.56, 0.34, 0.96);
-      float frontMask = smoothstep(-0.08, 0.08, normZ);
-      vec3 splitCol = mix(backCol, frontCol, frontMask);
-      vec3 col = mix(aColor, splitCol, uSplit * (1.0 - uInside));
-
-      // 亮度：景深为 0 时前后亮度完全一致（1.0）；增大景深后，前亮后暗
-      float depthShade = mix(1.0, 0.09 + 0.96 * smoothstep(-0.95, 0.75, normZ), uShade * (1.0 - uInside));
-      // 分清前后时压低整体重叠增益，让薄荷前层与紫后层边界干脆
-      float splitShade = mix(1.0, mix(0.68, 0.88, frontMask), uSplit * (1.0 - uInside) * (1.0 - uShade * 0.6));
-
-      vColor = col * depthShade * splitShade;
-      vAlpha = mix(0.66, 0.86, uInside) * insideFade;
-
-      gl_Position = projectionMatrix * vec4(endXY, finalZ, 1.0);
+    // 深度线索打开时分前后两遍绘制：先画后半球、再画前半球，实现无伪影的真实前后遮挡
+    if ((uPass < -0.5 && normZ > 0.0) || (uPass > 0.5 && normZ <= 0.0)) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      vAlpha = 0.0;
+      vColor = vec3(0.0);
+      return;
     }
-  `,
-  fragmentShader: /* glsl */ `
-    varying vec2 vUv;
-    varying vec3 vColor;
-    varying float vAlpha;
 
-    void main() {
-      // 圆角胶囊短纹 SDF，边缘柔顺无锯齿
-      vec2 p = vec2(max(abs(vUv.x) - 0.55, 0.0) / 0.45, vUv.y);
-      float d = length(p);
-      float alpha = smoothstep(1.0, 0.2, d) * vAlpha;
-      if (alpha < 0.01) discard;
-      gl_FragColor = vec4(vColor, alpha);
+    // 宽度垂直于屏幕上的切线投影，两端轻度收尖成笔触感
+    float len2 = length(mvT.xy);
+    vec2 dir2 = len2 > 1e-4 ? (mvT.xy / len2) : vec2(1.0, 0.0);
+    vec2 perp2 = vec2(-dir2.y, dir2.x);
+
+    float taper = 1.0 - 0.52 * aUv.x * aUv.x;
+    float cueWidth = mix(1.0, 0.58 + 0.56 * (normZ * 0.5 + 0.5), uShade * (1.0 - uInside));
+    float w = uWidth * aSize * taper * cueWidth * mix(1.0, 1.25, uInside);
+
+    // 边缘切向缩短时略向外延一点点，保持柔和圆点收尾
+    vec2 posXY = mvP.xy + aUv.x * dir2 * (w * 0.45) + aUv.y * perp2 * w;
+
+    // 精确正交 ↔ 透视混合：uPersp = 0 且 uInside = 0 时完全独立于 z，零深度线索
+    float outsideZ = -dc + (uPersp * 1.38) * (mvP.z - mvSphere.z);
+    float finalZ = mix(outsideZ, mvP.z, uInside);
+
+    float insideFade = 1.0;
+    if (uInside > 0.01) {
+      insideFade = mix(1.0, smoothstep(-0.18, -0.82, mvP.z), uInside);
     }
-  `,
-});
 
-const streaks = new THREE.Mesh(streakGeom, streakMat);
-streaks.frustumCulled = false;
-sphereGroup.add(streaks);
+    // 颜色：默认饱满彩虹；分清前后时，前层亮薄荷 #4ef5c2，后层亮紫 #976cff
+    vec3 frontCol = vec3(0.31, 0.96, 0.76);
+    vec3 backCol  = vec3(0.60, 0.42, 1.00);
+    float frontMask = smoothstep(-0.07, 0.07, normZ);
+    vec3 splitCol = mix(backCol, frontCol, frontMask);
+    vec3 col = mix(aColor, splitCol, uSplit * (1.0 - uInside));
+
+    // 亮度：无景深时前后完全一致（1.0）；拉高深度线索后前亮后暗
+    float depthShade = mix(1.0, 0.14 + 0.94 * smoothstep(-0.95, 0.7, normZ), uShade * (1.0 - uInside));
+    float splitShade = mix(1.0, mix(0.76, 1.02, frontMask), uSplit * (1.0 - uInside) * (1.0 - uShade * 0.5));
+
+    // 纯二维径向边缘柔化（只依赖 xy 半径，对 z → −z 100% 对称，让球体轮廓像摄影一样顺滑）
+    float rNorm = length(posXY - mvSphere.xy) / uRadius;
+    float rimSoft = mix(smoothstep(1.01, 0.965, rNorm), 1.0, max(uInside, uPersp));
+
+    vColor = col * depthShade * splitShade;
+    vAlpha = mix(0.92, 0.96, uInside) * insideFade * rimSoft;
+
+    gl_Position = projectionMatrix * vec4(posXY, finalZ, 1.0);
+  }
+`;
+
+const FRAG = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    // 柔边圆头笔触：中部饱满、两端与侧缘顺滑抗锯齿
+    vec2 p = vec2(max(abs(vUv.x) - 0.62, 0.0) / 0.38, vUv.y);
+    float d = length(p);
+    float mask = smoothstep(1.0, 0.22, d);
+    float alpha = mask * vAlpha;
+    if (alpha < 0.01) discard;
+    // 笔触中心略提亮一点点，更有丝绒彩带立体感（不泛白）
+    vec3 col = vColor * (0.92 + 0.16 * (1.0 - d));
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+function makeStreakMesh(passVal, order) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { ...sharedUniforms, uPass: { value: passVal } },
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+    side: THREE.DoubleSide,
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+  });
+  const mesh = new THREE.Mesh(streakGeom, mat);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = order;
+  return mesh;
+}
+
+const allMesh = makeStreakMesh(0, 1);    // 0% 深度线索：完全随机乱序，零前后遮挡偏置
+const backMesh = makeStreakMesh(-1, 1);  // >0% 深度线索：先画后半球
+const frontMesh = makeStreakMesh(1, 2);  // >0% 深度线索：再画前半球覆盖后半球
+backMesh.visible = false;
+frontMesh.visible = false;
+sphereGroup.add(allMesh, backMesh, frontMesh);
 
 // --- 辅助视觉（仅在“分清前后”开启时淡入）：金色转轴 + 前后方向箭头 ---
 const helperGroup = new THREE.Group();
@@ -415,7 +461,7 @@ const layout = fitStage({
   camera,
   renderer,
   controls,
-  radius: R * 1.28,
+  radius: R * 1.10,
   canMove: () => !insideOn && insideT < 0.001,
 });
 
@@ -638,10 +684,16 @@ const loop = createLoop(dt => {
   }
 
   // 更新着色器参数：飞入球内前先切入透视，避免穿过球面时跳变
-  uniforms.uInside.value = smoothstep(0.0, 0.45, insideT);
-  uniforms.uPersp.value = cueVal;
-  uniforms.uShade.value = cueVal;
-  uniforms.uSplit.value = splitT;
+  sharedUniforms.uInside.value = smoothstep(0.0, 0.45, insideT);
+  sharedUniforms.uPersp.value = cueVal;
+  sharedUniforms.uShade.value = cueVal;
+  sharedUniforms.uSplit.value = splitT;
+
+  // 深度线索 = 0 或在球内时用单遍乱序绘制（零前后遮挡偏置）；拉高深度线索时用前后分遍实现真实遮挡
+  const useOrdered = cueVal > 0.02 && insideT < 0.1;
+  allMesh.visible = !useOrdered;
+  backMesh.visible = useOrdered;
+  frontMesh.visible = useOrdered;
 
   updateHelpers();
   renderer.render(scene, camera);
