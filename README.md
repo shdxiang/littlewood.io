@@ -10,7 +10,7 @@
 
 | | |
 |---|---|
-| ![双稳态旋转球](docs/bistable.webp) | **[画面没变，为什么只靠想就能让球倒转？](https://littlewood.io/bistable-sphere)**<br>平行投影下前后两层运动完全对称的彩色短纹球。可以分清前后、直接“站进球内”看对面内壁、拉高深度线索打破错觉。 |
+| ![双稳态旋转球](docs/bistable.webp) | **[画面没变，为什么只靠想就能让球倒转？](https://littlewood.io/bistable-sphere)**<br>只有单向流动一层彩色短纹的旋转球。可以从侧面拉开看清外凸与内凹两种立体解、直接“站进球内”看凹面内壁、拉高深度线索打破错觉。 |
 | ![黎曼猜想](docs/riemann.webp) | **[黎曼猜想：所有零点都在一条线上吗？](https://littlewood.io/riemann-hypothesis)**<br>零点地形：高度正比于偏离临界线的距离，前 20 个零点锁在谷底。可以加零点、放一个假想反例看它被迫成四个一组。 |
 | ![太空恐高](docs/space.webp) | **[在太空失重，还会恐高吗？](https://littlewood.io/space-acrophobia)**<br>抓着空间站扶手，切到航天员眼中低头看 400 km 下的地球；转个身让地球到头顶，恐惧消失。 |
 | ![流体静力学](docs/hydro.webp) | **[为什么 1 千克的薄层水，仍可能让挡板承受 1000 吨力？](https://littlewood.io/hydrostatic-paradox)**<br>斜面水槽里插一块新挡板、拖动两板距离、换成固体，看原挡板上的力为什么纹丝不动。 |
