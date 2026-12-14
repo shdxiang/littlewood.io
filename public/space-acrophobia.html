@@ -34,7 +34,8 @@
 .readout .fear{color:#ff7a2f}
 .panel .down{color:#ff6b6b;font-weight:600}
 #tags{position:absolute;inset:0;z-index:2;pointer-events:none}
-.tag{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.02em;background:rgba(8,8,20,.78);border:1px solid rgba(255,107,107,.45);color:#ff6b6b;white-space:nowrap;transition:opacity .25s}
+.tag{position:absolute;transform:translate(-50%,-50%);padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.02em;background:rgba(6,8,20,.88);border:1px solid rgba(255,107,107,.55);color:#ff6b6b;white-space:nowrap;transition:opacity .25s,color .25s,border-color .25s}
+.tag.calm{color:#5ef5cc;border-color:rgba(94,245,204,.55)}
 .tag[hidden]{display:none}
 </style>
 <script type="application/ld+json">
@@ -400,12 +401,13 @@ const loop = createLoop(dt => {
   }
   for (const m of bodyCore) m.visible = blend < .6;   // 相机进了头盔就别画躯干和头
 
-  // 更新红色“大脑认定的下”箭头与标签
+  // 更新“大脑认定的下”箭头与标签（盯扶手时转为青绿色指向舱壁，始终清晰可读）
   const showArrow = blend < .35;
   downGroup.visible = showArrow;
   if (showArrow) {
     const fearNorm = (fearOf(theta, gaze) - 6) / 86;
-    const targetDir = gaze === 'rail' ? [0, 0, -1] : [0, -1, 0];
+    const isRail = gaze === 'rail';
+    const targetDir = isRail ? [0, 0, -1] : [0, -1, 0];
     const rate = reduceMotion ? 1 : Math.min(1, dt * 8);
     downDirX += (targetDir[0] - downDirX) * rate;
     downDirY += (targetDir[1] - downDirY) * rate;
@@ -413,14 +415,20 @@ const loop = createLoop(dt => {
     downTo.set(downDirX, downDirY, downDirZ).normalize();
     downQuat.setFromUnitVectors(downFrom, downTo);
     downGroup.quaternion.copy(downQuat);
-    const s = 0.58 + 0.62 * fearNorm;
+    const s = isRail ? 0.78 : (0.58 + 0.62 * fearNorm);
     downGroup.scale.set(1, s, 1);
-    downMat.opacity = (0.45 + 0.55 * fearNorm) * (1 - blend / .35);
-    downTag.textContent = gaze === 'rail' ? '“下”回到舱壁' : (fearNorm > 0.35 ? '大脑认定的“下”' : '深渊感减弱');
-    downProj.copy(downGroup.position).addScaledVector(downTo, 1.38 * s + 0.25).project(camera);
+    const fadeOut = 1 - blend / .35;
+    downMat.color.setHex(isRail ? 0x5ef5cc : 0xff6b6b);
+    downMat.emissive.setHex(isRail ? 0x168060 : 0xff3030);
+    downMat.opacity = (isRail ? 0.92 : (0.55 + 0.45 * fearNorm)) * fadeOut;
+    downTag.classList.toggle('calm', isRail);
+    downTag.textContent = isRail ? '“下”回到舱壁' : (fearNorm > 0.35 ? '大脑认定的“下”' : '深渊感减弱');
+    downProj.copy(downGroup.position).addScaledVector(downTo, 1.38 * s + 0.28);
+    if (isRail) downProj.y += 0.42;
+    downProj.project(camera);
     downTag.style.left = `${(downProj.x * .5 + .5) * stageEl.clientWidth}px`;
     downTag.style.top = `${(-downProj.y * .5 + .5) * stageEl.clientHeight}px`;
-    downTag.style.opacity = String(downProj.z > 1 ? 0 : downMat.opacity);
+    downTag.style.opacity = String(downProj.z > 1 ? 0 : Math.min(1, (isRail ? 0.96 : (0.82 + 0.18 * fearNorm)) * fadeOut));
     downTag.hidden = false;
   } else {
     downTag.hidden = true;

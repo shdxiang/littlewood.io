@@ -267,11 +267,12 @@ function render() {
   arrOld.setLength(lOld); arrOld.position.set(-BOARD_T - lOld, yOld, 0);
   arrNew.visible = fNew > 0; arrNew.setLength(lNew); arrNew.position.set(dVis + BOARD_T + lNew, surfY(dVis) / 3, 0);
   arrG.visible = inserted; arrG.setLength(.45); arrG.position.set(dVis / 2 + .22, Math.min(Y_TOP, surfY(dVis)) * .62, 0);
-  // 标签锚点（局部坐标）
-  anchors.old.set(-.06, BOARD_H + .05, 0); anchors.new.set(dVis + .06, -.55, 0);
-  anchors.fOld.set(-BOARD_T - lOld * .55, yOld + .34, 0);
-  anchors.fNew.set(dVis + BOARD_T + lNew * .55, surfY(dVis) / 3 + .34, 0);
-  anchors.mass.set(dVis / 2, Math.min(Y_TOP, surfY(dVis)) * .62 - .3, 0);
+  // 标签锚点（局部坐标）：错开位置，水/固体及手机窄屏下均不互相遮挡
+  anchors.old.set(-.68, BOARD_H + .36, 0);
+  anchors.new.set(dVis + .32, -.62, 0);
+  anchors.fOld.set(-BOARD_T - Math.max(lOld * .62, 1.15), yOld + .22, 0);
+  anchors.fNew.set(dVis + BOARD_T + Math.max(lNew * .62, 1.15), surfY(dVis) / 3 + .38, 0);
+  anchors.mass.set(dVis / 2 + .35, BOARD_H + .18, 0);
   tags.new.hidden = !inserted; tags.fNew.hidden = !(fNew > 0); tags.mass.hidden = !inserted;
   tags.fOld.textContent = inserted && solid ? `F原 ${fmt(fOld)} kgf` : 'F原 ≈ 1000 吨力';
   tags.fNew.textContent = `F新 ${fmt(fNew)} kgf`;

@@ -473,8 +473,9 @@
             metalness: 0.1
         });
         const cxGroup = new THREE.Group();
+        const cxGeom = new THREE.SphereGeometry(0.19, 16, 16);
         const cxPoints = [0, 1, 2, 3].map(() => {
-            const sphere = new THREE.Mesh(sphereGeom, cxMat);
+            const sphere = new THREE.Mesh(cxGeom, cxMat);
             const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
                 map: zeroGlow,
                 color: 0xff5577,
@@ -482,14 +483,14 @@
                 blending: THREE.AdditiveBlending,
                 depthWrite: false
             }));
-            sprite.scale.set(0.8, 0.8, 1);
+            sprite.scale.set(1.05, 1.05, 1);
             cxGroup.add(sphere, sprite);
             return { sphere, sprite };
         });
         // 上下各一条细线连起左右镜像，正好被临界线平分
         const cxLine = new THREE.LineSegments(
             new THREE.BufferGeometry().setFromPoints([0, 1, 2, 3].map(() => new THREE.Vector3())),
-            new THREE.LineBasicMaterial({ color: 0xff5577, transparent: true, opacity: 0.6 })
+            new THREE.LineBasicMaterial({ color: 0xff6688, transparent: true, opacity: 0.88 })
         );
         cxGroup.add(cxLine);
         cxGroup.visible = false;
@@ -544,7 +545,7 @@
                 } else if (down) {
                     statusText.innerHTML = `下半边是共轭镜像 1/2 − i·t，上面每个零点在下面都有一个 · 已放 ${down} 个，同样全在 <i>临界线</i>&nbsp;上`;
                 } else {
-                    statusText.innerHTML = `拖动旋转，轻点暂停 · 前 ${up} 个零点全部落在 <i>临界线</i>&nbsp;上`;
+                    statusText.innerHTML = `拖动旋转，轻点或按空格暂停 · 前 ${up} 个零点全部落在 <i>临界线</i>&nbsp;上`;
                 }
             }
             addButton.hidden = cxOn || !moreZeros.length;
