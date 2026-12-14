@@ -1,4 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 104" role="img" aria-label="Littlewood">
-  <g transform="translate(8,10) scale(.84)"><rect x="4" y="4" width="92" height="92" rx="22" fill="#0d0d24" stroke="rgba(150,170,255,.6)" stroke-width="2"/><g fill="#66ffcc" opacity=".85"><circle cx="30" cy="36" r="3"/><circle cx="46" cy="27" r="2.6"/><circle cx="71" cy="64" r="3"/><circle cx="58" cy="76" r="2.6"/></g><line x1="24" y1="74" x2="76" y2="26" stroke="#ffd966" stroke-width="4" stroke-linecap="round"/><g fill="#ffd966"><circle cx="37" cy="62" r="7" opacity=".28"/><circle cx="50" cy="50" r="7" opacity=".28"/><circle cx="63" cy="38" r="7" opacity=".28"/><circle cx="37" cy="62" r="4.6"/><circle cx="50" cy="50" r="4.6"/><circle cx="63" cy="38" r="4.6"/></g></g>
-  <text x="112" y="72" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="52" font-weight="800" letter-spacing="1" fill="#0d0d24">Littlewood</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 108" role="img" aria-label="Littlewood">
+  <defs>
+    <radialGradient id="bg" cx="28%" cy="22%" r="86%">
+      <stop offset="0%" stop-color="#1a2146"/>
+      <stop offset="52%" stop-color="#0b0e24"/>
+      <stop offset="100%" stop-color="#060714"/>
+    </radialGradient>
+    <radialGradient id="neb" cx="52%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#5ef5cc" stop-opacity=".16"/>
+      <stop offset="65%" stop-color="#7c8cff" stop-opacity=".06"/>
+      <stop offset="100%" stop-color="#060714" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#bfd0ff" stop-opacity=".62"/>
+      <stop offset="48%" stop-color="#7d92e8" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#5ef5cc" stop-opacity=".32"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="20%" y1="80%" x2="80%" y2="20%">
+      <stop offset="0%" stop-color="#f2aa3c"/>
+      <stop offset="50%" stop-color="#ffd86b"/>
+      <stop offset="100%" stop-color="#fff0b8"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8,9) scale(.9)">
+    <rect x="4" y="4" width="92" height="92" rx="24" fill="url(#bg)" stroke="url(#rim)" stroke-width="2"/>
+    <rect x="5" y="5" width="90" height="90" rx="23" fill="url(#neb)"/>
+    <circle cx="50" cy="50" r="30" fill="none" stroke="#96adff" stroke-opacity=".13" stroke-width="1"/>
+    <line x1="20" y1="50" x2="80" y2="50" stroke="#96adff" stroke-opacity=".08" stroke-width="1"/>
+    <line x1="50" y1="20" x2="50" y2="80" stroke="#96adff" stroke-opacity=".08" stroke-width="1"/>
+    <g fill="#5ef5cc">
+      <circle cx="28" cy="33" r="6" opacity=".16"/>
+      <circle cx="45" cy="24" r="5" opacity=".14"/>
+      <circle cx="73" cy="65" r="6" opacity=".16"/>
+      <circle cx="58" cy="77" r="5" opacity=".14"/>
+      <circle cx="28" cy="33" r="2.9" opacity=".92"/>
+      <circle cx="45" cy="24" r="2.3" opacity=".78"/>
+      <circle cx="73" cy="65" r="2.9" opacity=".92"/>
+      <circle cx="58" cy="77" r="2.3" opacity=".78"/>
+    </g>
+    <line x1="22" y1="78" x2="78" y2="22" stroke="#ffd86b" stroke-width="11" stroke-linecap="round" opacity=".15"/>
+    <line x1="22" y1="78" x2="78" y2="22" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="36" cy="64" r="8.2" fill="#ffd86b" opacity=".24"/>
+    <circle cx="50" cy="50" r="10" fill="#ffd86b" opacity=".28"/>
+    <circle cx="64" cy="36" r="8.2" fill="#ffd86b" opacity=".24"/>
+    <circle cx="36" cy="64" r="4.6" fill="url(#gold)"/>
+    <circle cx="50" cy="50" r="5.6" fill="url(#gold)"/>
+    <circle cx="64" cy="36" r="4.6" fill="url(#gold)"/>
+    <circle cx="36" cy="64" r="1.8" fill="#fffbe6"/>
+    <circle cx="50" cy="50" r="2.3" fill="#fffbe6"/>
+    <circle cx="64" cy="36" r="1.8" fill="#fffbe6"/>
+  </g>
+  <text x="118" y="73" font-family="'Segoe UI',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="52" font-weight="800" letter-spacing="1.4" fill="#0d1128">Littlewood</text>
 </svg>
