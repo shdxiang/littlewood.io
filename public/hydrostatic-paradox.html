@@ -28,7 +28,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=6">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=6">
-<link rel="stylesheet" href="./scene.css?v=4">
+<link rel="stylesheet" href="./scene.css?v=5">
 <style>
 /* 本页语义色与全站图例一致：F原 橙、F新 紫、重力 绿、压强 蓝、水 #4aa3ff */
 .panel .old,.readout .old{color:#ff7a2f}
@@ -56,31 +56,37 @@
 </nav>
 <aside class="panel">
   <h1>为什么 <span class="nowrap">1 千克</span>的薄层水，仍可能让挡板承受 <span class="nowrap">1000 吨力</span>？</h1>
-  <p>斜面上一楔子水压在挡板上，合力约 <span class="old">1000 吨力</span>。紧挨着再插一块板，两板之间只剩约 <span class="mass">1 千克</span>水。</p>
+  <p>斜面上一楔子水压在挡板上，合力约 <span class="old nowrap">1000 吨力</span>。紧挨着再插一块板，两板之间只剩约 <span class="mass nowrap">1 千克</span>水。</p>
   <p class="answer">原挡板仍承受约 1000 吨力。静止的水，压强只看深度，不看水层厚薄。</p>
-  <div class="controls">
-    <div class="row">
-      <button id="insertBtn" type="button" aria-pressed="false">插入新挡板</button>
-      <button id="solidBtn" type="button" aria-pressed="false">换成固体</button>
+  <div class="deck">
+    <div class="controls">
+      <div class="row">
+        <button id="insertBtn" type="button" aria-pressed="false">插入新挡板</button>
+        <button id="solidBtn" type="button" aria-pressed="false">换成固体</button>
+      </div>
+      <div class="ctl" id="ctl" aria-disabled="true">
+        <label for="dist">两板距离</label>
+        <input id="dist" type="range" min="0" max="3" step="0.01" value="0" autocomplete="off" disabled>
+        <output id="distOut" for="dist">1 mm</output>
+      </div>
     </div>
-    <div class="ctl" id="ctl" aria-disabled="true">
-      <label for="dist">两板距离</label>
-      <input id="dist" type="range" min="0" max="3" step="0.01" value="0" autocomplete="off" disabled>
-      <output id="distOut" for="dist">1 mm</output>
+    <div class="readout" aria-live="polite">
+      <div class="nums"><span class="old" id="fOld">F原 1 000 000 kgf</span><span class="new" id="fNew" hidden></span><span class="mass" id="mLayer" hidden></span></div>
+      <p class="insight" id="insight"></p>
     </div>
-  </div>
-  <div class="readout" aria-live="polite">
-    <div class="nums"><span class="old" id="fOld">F原 1 000 000 kgf</span><span class="new" id="fNew" hidden></span><span class="mass" id="mLayer" hidden></span></div>
-    <p class="insight" id="insight"></p>
   </div>
   <details>
     <summary>为什么</summary>
     <p>静止的水里，一点的压强 <i>p</i> = <i>ρgh</i>，只由它到水面的竖直深度决定。插板没有改变原挡板的浸水面积，也没有改变板上任何一点的深度，所以板上的压强分布和合力一点没变。那层薄水被两个几乎等大、方向相反的大力夹着，两力之差才是它自己沿斜面的重力分量：1 000 000 − 999 999 = 1。固体不一样：它靠形状传力，上坡那一大块的重量交给了新挡板，原挡板只剩薄片自己的一点力。</p>
   </details>
   <div class="legend">
-    <p>拖动旋转。数字为概念示例；kgf 为千克力，1 kgf ≈ 9.8 N。</p>
+    <p>拖动旋转，双击或按 R 复位视角。数字为概念示例；kgf 为千克力，1 kgf ≈ 9.8 N。</p>
     <p>理想条件：斜面光滑、侧壁不沿斜面出力、挡板刚性不漏水、水面与大气相通。</p>
   </div>
+  <nav class="next-nav" aria-label="继续浏览">
+    <a href="./"><span class="label">目录</span>全部 3D 场景</a>
+    <a href="./bistable-sphere"><span class="label">下一篇</span>画面没变，为什么只靠想就能让球倒转？ →</a>
+  </nav>
 </aside>
 <div class="stage">
   <div id="tags" aria-hidden="true">
@@ -99,7 +105,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { fitStage } from './scene.js?v=2';
+import { fitStage, createLoop } from './scene.js?v=3';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
@@ -263,8 +269,8 @@ function render() {
   arrG.visible = inserted; arrG.setLength(.45); arrG.position.set(dVis / 2 + .22, Math.min(Y_TOP, surfY(dVis)) * .62, 0);
   // 标签锚点（局部坐标）
   anchors.old.set(-.06, BOARD_H + .05, 0); anchors.new.set(dVis + .06, -.55, 0);
-  anchors.fOld.set(-BOARD_T - lOld * .55, yOld + .12, 0);
-  anchors.fNew.set(dVis + BOARD_T + lNew * .55, surfY(dVis) / 3 + .12, 0);
+  anchors.fOld.set(-BOARD_T - lOld * .55, yOld + .34, 0);
+  anchors.fNew.set(dVis + BOARD_T + lNew * .55, surfY(dVis) / 3 + .34, 0);
   anchors.mass.set(dVis / 2, Math.min(Y_TOP, surfY(dVis)) * .62 - .3, 0);
   tags.new.hidden = !inserted; tags.fNew.hidden = !(fNew > 0); tags.mass.hidden = !inserted;
   tags.fOld.textContent = inserted && solid ? `F原 ${fmt(fOld)} kgf` : 'F原 ≈ 1000 吨力';
@@ -293,13 +299,8 @@ function placeTags() {
 }
 
 // --- 布局 / 循环 ---
-// 场景放进文字块和底栏之外的空白区（共用 scene.js）
 fitStage({ camera, renderer, controls, radius: 3.3 });
-const clock = new THREE.Clock();
-let running = false, raf = 0;
-function frame() {
-  raf = 0;
-  const dt = Math.min(clock.getDelta(), .05);
+const loop = createLoop(dt => {
   if (insertAnim) {                               // 新挡板从上方落下
     insertAnim.t = Math.min(1, insertAnim.t + dt / .7);
     const k = 1 - Math.pow(1 - insertAnim.t, 3);
@@ -309,12 +310,9 @@ function frame() {
   controls.update();
   renderer.render(scene, camera);
   placeTags();
-  if (running) raf = requestAnimationFrame(frame);
-}
-function start() { if (running) return; running = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame); }
-function stop() { running = false; }
-document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
-render(); start();
+}, { canvas: renderer.domElement });
+render();
+loop.start();
 </script>
 </body>
 </html>

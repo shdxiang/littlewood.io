@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Littlewood · 直觉之外，另有秩序</title>
-<meta name="description" content="Littlewood：每篇只问一个看起来不可能的科学问题，先猜，再用几张图把它画明白。">
+<meta name="description" content="Littlewood：每篇只问一个看起来不可能的科学问题，用一个可以转、可以动手的 3D 场景把它讲明白。">
 <link rel="canonical" href="https://littlewood.io/">
 <meta name="theme-color" content="#050510">
 <meta property="og:type" content="website">
@@ -12,14 +12,14 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://littlewood.io/">
 <meta property="og:title" content="Littlewood · 直觉之外，另有秩序">
-<meta property="og:description" content="每次只问一个看起来“不可能”的科学问题，用几张图把它画明白。">
+<meta property="og:description" content="每篇只问一个看起来不可能的科学问题，用一个可以转、可以动手的 3D 场景把它讲明白。">
 <meta property="og:image" content="https://littlewood.io/og-index.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Littlewood：直觉之外，另有秩序">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Littlewood · 直觉之外，另有秩序">
-<meta name="twitter:description" content="每次只问一个看起来“不可能”的科学问题，用几张图把它画明白。">
+<meta name="twitter:description" content="每篇只问一个看起来不可能的科学问题，用一个可以转、可以动手的 3D 场景把它讲明白。">
 <meta name="twitter:image" content="https://littlewood.io/og-index.png">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=6">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6">
@@ -47,13 +47,15 @@ body{overflow-x:hidden}
 .js .hero-copy>*{animation:up .8s cubic-bezier(.2,.75,.2,1) backwards}
 .js .hero-copy>*:nth-child(2){animation-delay:.1s}
 
-/* 图解列表 */
+/* 图解列表：默认 3 列可扩展，恰好 4 篇时自动 2×2 平衡排布 */
 #list{max-width:1120px;margin:0 auto;padding:28px 24px 104px;scroll-margin-top:24px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.grid:has(> :nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 a.card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:16px;color:var(--chalk);text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s}
 a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:rgba(102,255,204,.55);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 24px rgba(102,255,204,.12)}
 .card .thumb{display:block;width:100%;height:auto;aspect-ratio:320/156;object-fit:cover;background:var(--panel-solid);border-bottom:1px solid var(--line)}
-.card .body{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1;padding:22px 24px 26px}
+.card .body{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;padding:20px 24px 24px}
+.card .tag{font-size:.78rem;line-height:1.2;font-weight:600;letter-spacing:.08em;color:#8899cc}
 .card h3{margin:0;font-size:1.2rem;line-height:1.5;font-weight:700;color:var(--heading);text-wrap:balance}
 .nowrap{white-space:nowrap}
 
@@ -68,7 +70,7 @@ a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:rgba(1
   .card h3{font-size:1.3rem}
 }
 @media (max-width:960px){
-  .grid{grid-template-columns:1fr;gap:16px}
+  .grid,.grid:has(> :nth-child(4):last-child){grid-template-columns:1fr;gap:16px}
   a.card{flex-direction:row;align-items:stretch}
   .card .thumb{width:44%;max-width:360px;height:auto;align-self:stretch;object-fit:cover;border-bottom:0;border-right:1px solid var(--line)}
   .card .body{justify-content:center;padding:20px 24px}
@@ -100,29 +102,33 @@ a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:rgba(1
     <div class="grid">
 
   <a class="card glass" href="./bistable-sphere">
-    <img class="thumb" src="./thumb-bistable-sphere.webp?v=1" width="960" height="468" alt="布满彩色短纹的双稳态旋转球，平行投影下前后两层朝相反方向交错运动" loading="lazy" decoding="async">
+    <img class="thumb" src="./thumb-bistable-sphere.webp?v=1" width="960" height="468" alt="布满彩色短纹的双稳态旋转球，平行投影下前后两层朝相反方向交错运动">
     <div class="body">
+      <span class="tag">感知与视觉</span>
       <h3>画面没变，为什么<span class="nowrap">只靠想</span>就能让球倒转？</h3>
     </div>
   </a>
 
   <a class="card glass" href="./riemann-hypothesis">
-    <img class="thumb" src="./thumb-riemann-hypothesis.webp?v=1" width="960" height="468" alt="黎曼 ζ 函数的零点地形，前 20 个零点落在谷底的临界线上" loading="lazy" decoding="async">
+    <img class="thumb" src="./thumb-riemann-hypothesis.webp?v=1" width="960" height="468" alt="黎曼 ζ 函数的零点地形，前 20 个零点落在谷底的临界线上">
     <div class="body">
+      <span class="tag">数论</span>
       <h3>黎曼猜想：<span class="nowrap">所有零点</span>都在一条线上吗？</h3>
     </div>
   </a>
 
   <a class="card glass" href="./space-acrophobia">
-    <img class="thumb" src="./thumb-space-acrophobia.png?v=1" width="960" height="468" alt="航天员抓着空间站扶手，脚下是地球" loading="lazy" decoding="async">
+    <img class="thumb" src="./thumb-space-acrophobia.webp?v=2" width="960" height="468" alt="航天员抓着空间站扶手，脚下是地球，红色箭头标出大脑认定的“下”">
     <div class="body">
+      <span class="tag">感知与参照系</span>
       <h3>在太空失重，还会恐高吗？</h3>
     </div>
   </a>
 
   <a class="card glass" href="./hydrostatic-paradox">
-    <img class="thumb" src="./thumb-hydrostatic-paradox.png?v=1" width="960" height="468" alt="斜面水槽里插入第二块挡板，两板之间只剩一层薄水，橙色和紫色箭头从两侧顶住" loading="lazy" decoding="async">
+    <img class="thumb" src="./thumb-hydrostatic-paradox.webp?v=2" width="960" height="468" alt="斜面水槽里插入第二块挡板，两板之间只剩一层薄水，橙色和紫色箭头从两侧顶住">
     <div class="body">
+      <span class="tag">流体静力学</span>
       <h3>为什么 <span class="nowrap">1 千克</span>的薄层水，仍可能让挡板承受 <span class="nowrap">1000 吨力</span>？</h3>
     </div>
   </a>
@@ -179,25 +185,29 @@ const SCALE_X = 6, SCALE_Z = 18 / T_RANGE;
 const sigmaToX = s => (s - 0.5) * SCALE_X;
 const tToZ = t => (t - T_CENTER) * SCALE_Z;
 
-// 临界线
-const linePts = [];
-for (let i = 0; i <= 200; i++) linePts.push(new THREE.Vector3(sigmaToX(0.5), 0, tToZ(T_MIN + (i / 200) * T_RANGE)));
-world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(linePts), new THREE.LineBasicMaterial({ color: 0x66ffcc })));
-const glowLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(linePts), new THREE.LineBasicMaterial({ color: 0x33ffaa, transparent: true, opacity: 0.3 }));
-glowLine.scale.set(1.005, 1, 1);
+// 临界线：细发光圆柱 + 外层光晕（与黎曼页保持一致）
+const LINE_LEN = tToZ(T_MAX) - tToZ(T_MIN);
+const criticalLine = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, LINE_LEN, 10), new THREE.MeshBasicMaterial({ color: 0xa0ffe0 }));
+criticalLine.rotation.x = Math.PI / 2;
+criticalLine.position.set(sigmaToX(0.5), 0, (tToZ(T_MAX) + tToZ(T_MIN)) / 2);
+world.add(criticalLine);
+const glowLine = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, LINE_LEN, 10), new THREE.MeshBasicMaterial({ color: 0x33ffaa, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+glowLine.rotation.copy(criticalLine.rotation);
+glowLine.position.copy(criticalLine.position);
 world.add(glowLine);
 
-// 零点：发光球 + 光晕
-function glowTexture() {
+// 零点：发光球 + 光晕；圆点纹理给地形使用
+function glowTexture(inner = '255,220,100', mid = '255,180,50', outer = '255,150,0') {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d').createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,220,100,1)'); g.addColorStop(0.4, 'rgba(255,180,50,.6)'); g.addColorStop(1, 'rgba(255,150,0,0)');
+  g.addColorStop(0, `rgba(${inner},1)`); g.addColorStop(0.4, `rgba(${mid},.6)`); g.addColorStop(1, `rgba(${outer},0)`);
   const ctx = c.getContext('2d'); ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);
 }
 const sphereGeom = new THREE.SphereGeometry(0.15, 16, 16);
 const sphereMat = new THREE.MeshStandardMaterial({ color: 0xffd966, emissive: 0xffaa00, emissiveIntensity: 2, roughness: 0.2, metalness: 0.1 });
 const glowMap = glowTexture();
+const dotMap = glowTexture('255,255,255', '255,255,255', '255,255,255');
 const spheres = [], sprites = [];
 zeroHeights.forEach((t, i) => {
   const m = new THREE.Mesh(sphereGeom, sphereMat);
@@ -208,7 +218,7 @@ zeroHeights.forEach((t, i) => {
   world.add(sp); sprites.push(sp);
 });
 
-// 粒子地形（概念示例）
+// 粒子地形（圆点 + 半透明曲面，与黎曼页统一）
 const GX = 80, GZ = 150, N = GX * GZ;
 const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
 const low = new THREE.Color(0x33ffaa), high = new THREE.Color(0x6688ff), mix = new THREE.Color();
@@ -224,10 +234,21 @@ for (let ix = 0; ix < GX; ix++) for (let iz = 0; iz < GZ; iz++) {
   col[idx * 3] = mix.r; col[idx * 3 + 1] = mix.g; col[idx * 3 + 2] = mix.b;
   idx++;
 }
+const posAttr = new THREE.BufferAttribute(pos, 3), colAttr = new THREE.BufferAttribute(col, 3);
 const terrainGeom = new THREE.BufferGeometry();
-terrainGeom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-terrainGeom.setAttribute('color', new THREE.BufferAttribute(col, 3));
-world.add(new THREE.Points(terrainGeom, new THREE.PointsMaterial({ size: 0.08, vertexColors: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })));
+terrainGeom.setAttribute('position', posAttr);
+terrainGeom.setAttribute('color', colAttr);
+const surfIdx = [];
+for (let ix = 0; ix < GX - 1; ix++) for (let iz = 0; iz < GZ - 1; iz++) {
+  const a = ix * GZ + iz, b = a + 1, c = a + GZ, d = c + 1;
+  surfIdx.push(a, c, b, b, c, d);
+}
+const surfGeom = new THREE.BufferGeometry();
+surfGeom.setAttribute('position', posAttr); surfGeom.setAttribute('color', colAttr); surfGeom.setIndex(surfIdx);
+const surf = new THREE.Mesh(surfGeom, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthWrite: false }));
+surf.renderOrder = -1;
+world.add(surf);
+world.add(new THREE.Points(terrainGeom, new THREE.PointsMaterial({ size: 0.15, map: dotMap, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
 
 // 谷底漂浮粒子
 const EXTRA = 600, ePos = new Float32Array(EXTRA * 3), eCol = new Float32Array(EXTRA * 3);
@@ -240,7 +261,7 @@ for (let i = 0; i < EXTRA; i++) {
 const extraGeom = new THREE.BufferGeometry();
 extraGeom.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
 extraGeom.setAttribute('color', new THREE.BufferAttribute(eCol, 3));
-const extra = new THREE.Points(extraGeom, new THREE.PointsMaterial({ size: 0.06, vertexColors: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+const extra = new THREE.Points(extraGeom, new THREE.PointsMaterial({ size: 0.1, map: dotMap, vertexColors: true, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
 world.add(extra);
 
 // 布局：桌面把地形放到右下，手机放到下半屏

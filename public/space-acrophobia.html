@@ -28,11 +28,14 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=6">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=6">
-<link rel="stylesheet" href="./scene.css?v=4">
+<link rel="stylesheet" href="./scene.css?v=5">
 <style>
 /* 本页：恐惧读数用报警橙，“下”用红 */
 .readout .fear{color:#ff7a2f}
 .panel .down{color:#ff6b6b;font-weight:600}
+#tags{position:absolute;inset:0;z-index:2;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.02em;background:rgba(8,8,20,.78);border:1px solid rgba(255,107,107,.45);color:#ff6b6b;white-space:nowrap;transition:opacity .25s}
+.tag[hidden]{display:none}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Article","headline":"在太空失重，还会恐高吗？","inLanguage":"zh-CN","datePublished":"2026-09-07","dateModified":"2026-10-30","author":{"@type":"Organization","name":"Littlewood"},"publisher":{"@type":"Organization","name":"Littlewood"},"mainEntityOfPage":"https://littlewood.io/space-acrophobia","image":"https://littlewood.io/og-space-acrophobia.png"}
@@ -47,31 +50,41 @@
   <h1>在太空失重，还会恐高吗？</h1>
   <p>空间站离地 <span class="nowrap">400 km</span>。舱内没人怕；出舱面朝地球，有人确信自己正在掉下去。</p>
   <p class="answer">转个身，就不怕了。恐高怕的不是高度，是大脑认定的<span class="down">“下”</span>在哪边。</p>
-  <div class="controls">
-    <div class="row">
-      <button id="viewBtn" type="button" aria-pressed="false">航天员眼中</button>
-      <button id="gazeBtn" type="button" aria-pressed="false">盯着扶手</button>
+  <div class="deck">
+    <div class="controls">
+      <div class="row">
+        <button id="viewBtn" type="button" aria-pressed="false">航天员眼中</button>
+        <button id="gazeBtn" type="button" aria-pressed="false">盯着扶手</button>
+      </div>
+      <div class="ctl">
+        <label for="theta">身体朝向</label>
+        <input id="theta" type="range" min="0" max="180" step="1" value="0" autocomplete="off">
+        <output id="thetaOut" for="theta">地球在脚下</output>
+      </div>
     </div>
-    <div class="ctl">
-      <label for="theta">身体朝向</label>
-      <input id="theta" type="range" min="0" max="180" step="1" value="0" autocomplete="off">
-      <output id="thetaOut" for="theta">地球在脚下</output>
+    <div class="readout" aria-live="polite">
+      <div class="nums"><span class="fear" id="fearVal">恐惧 92 / 100</span></div>
+      <p class="insight" id="insight">地球在脚下：眼睛说“下面是 400 km 深渊”，前庭沉默不反驳。报警。</p>
     </div>
-  </div>
-  <div class="readout" aria-live="polite">
-    <div class="nums"><span class="fear" id="fearVal">恐惧 92 / 100</span></div>
-    <p class="insight" id="insight">地球在脚下：眼睛说“下面是 400 km 深渊”，前庭沉默不反驳。报警。</p>
   </div>
   <details>
     <summary>为什么</summary>
     <p>地面上，“下”由内耳的前庭直接报告，眼睛只是帮腔。失重里人和站一起自由落体，前庭沉默，定“下”的只剩眼睛：哪一面看起来像地板，哪一面就是“下”。出舱面朝地球，脚下的 400 km 就成了深渊；转个身让地球到侧面或头顶，“下”换了地方，恐惧跟着消失。</p>
   </details>
   <div class="legend">
-    <p>拖动旋转。恐惧指示为概念示例，不是测量值。</p>
+    <p>拖动旋转，双击或按 R 复位视角，第一人称下按 Esc 退出。恐惧指示为概念示例，不是测量值。</p>
     <p>出处：Jerry Linenger《Off the Planet》(2000)；Charles Oman 关于 EVA height vertigo 的研究。</p>
   </div>
+  <nav class="next-nav" aria-label="继续浏览">
+    <a href="./"><span class="label">目录</span>全部 3D 场景</a>
+    <a href="./hydrostatic-paradox"><span class="label">下一篇</span>为什么 1 千克的薄层水，仍可能让挡板承受 1000 吨力？ →</a>
+  </nav>
 </aside>
-<div class="stage"></div>
+<div class="stage">
+  <div id="tags" aria-hidden="true">
+    <span class="tag" id="downTag">大脑认定的“下”</span>
+  </div>
+</div>
 
 <!-- Three.js r128 自托管（CSP 只允许 self） -->
 <script type="importmap">
@@ -80,7 +93,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { fitStage } from './scene.js?v=2';
+import { fitStage, createLoop } from './scene.js?v=3';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
@@ -173,7 +186,26 @@ const earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R, 128, 96), earthMa
 earth.position.set(0, -EARTH_D, 0);
 earth.rotation.z = Math.PI / 2;   // 极轴横过来：航天员脚下是赤道一带的海陆，不是极冠
 scene.add(earth);
-const atmo = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.03, 96, 64), new THREE.MeshBasicMaterial({ color: 0x6fb4ff, transparent: true, opacity: .5, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+// 大气边缘辉光：Fresnel 柔和衰减，呈现轨道蓝晕
+const atmoMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  vertexShader: `
+    varying vec3 vN; varying vec3 vW;
+    void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `
+    precision highp float;
+    varying vec3 vN; varying vec3 vW;
+    void main(){
+      vec3 v = normalize(cameraPosition - vW);
+      float rim = clamp(1.0 - max(dot(-normalize(vN), v), 0.0), 0.0, 1.0);
+      float glow = pow(rim, 3.2) * 1.15;
+      gl_FragColor = vec4(vec3(0.32, 0.68, 1.0) * glow, glow * 0.85);
+    }`
+});
+const atmo = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.038, 96, 64), atmoMat);
 atmo.position.copy(earth.position);
 scene.add(atmo);
 
@@ -264,6 +296,21 @@ for (const sx of [-1, 1]) {
 scene.add(astro);
 const bodyCore = [torso, pack, head, ...arms];   // 第一人称时不画，免得挡住视线
 
+// --- 大脑认定的“下”：红色 3D 箭头（第三人称可见，随视线与身体朝向变化） ---
+const downGroup = new THREE.Group();
+const downMat = new THREE.MeshStandardMaterial({ color: 0xff6b6b, emissive: 0xff3030, emissiveIntensity: 0.7, roughness: 0.35, transparent: true, opacity: 0.95 });
+const downShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.0, 14), downMat);
+downShaft.position.y = -0.5;
+const downHead = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.34, 16), downMat);
+downHead.rotation.x = Math.PI;
+downHead.position.y = -1.16;
+downGroup.add(downShaft, downHead);
+downGroup.position.set(1.25, -0.15, 0.42);
+scene.add(downGroup);
+const downTag = $('downTag');
+const downProj = new THREE.Vector3();
+const stageEl = document.querySelector('.stage');
+
 // --- 状态 ---
 let theta = 0;              // 身体朝向：0 地球在脚下，180 地球在头顶
 let gaze = 'earth';         // 眼睛：earth 望向地球 / rail 盯着扶手
@@ -318,21 +365,23 @@ function firstPersonPose() {
 let blend = 0, blendTarget = 0;                 // 0 = 第三人称，1 = 第一人称
 const savedPos = new THREE.Vector3(), savedQuat = new THREE.Quaternion();
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const layout = fitStage({ camera, renderer, controls, radius: 3.4, canMove: () => !firstPerson && blend === 0 });
+
 $('viewBtn').addEventListener('click', () => {
   firstPerson = !firstPerson;
   if (firstPerson) { savedPos.copy(camera.position); savedQuat.copy(camera.quaternion); controls.enabled = false; }
   blendTarget = firstPerson ? 1 : 0;
+  layout.setLocked(firstPerson);
   renderStatus();
+});
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && firstPerson) $('viewBtn').click();
 });
 
 // --- 布局 / 循环 ---
-// 场景放进文字块和底栏之外的空白区（共用 scene.js）；第一人称时相机由镜头切换接管，不动它
-fitStage({ camera, renderer, controls, radius: 3.4, canMove: () => !firstPerson && blend === 0 });
-const clock = new THREE.Clock();
-let running = false, raf = 0;
-function frame() {
-  raf = 0;
-  const dt = Math.min(clock.getDelta(), .05);
+let downDirX = 0, downDirY = -1, downDirZ = 0;
+const downQuat = new THREE.Quaternion(), downFrom = new THREE.Vector3(0, -1, 0), downTo = new THREE.Vector3();
+const loop = createLoop(dt => {
   astro.rotation.z = theta * Math.PI / 180;
   if (blend !== blendTarget) {
     const speed = reduceMotion ? 1 / .01 : 1 / .9;
@@ -350,14 +399,39 @@ function frame() {
     controls.update();
   }
   for (const m of bodyCore) m.visible = blend < .6;   // 相机进了头盔就别画躯干和头
+
+  // 更新红色“大脑认定的下”箭头与标签
+  const showArrow = blend < .35;
+  downGroup.visible = showArrow;
+  if (showArrow) {
+    const fearNorm = (fearOf(theta, gaze) - 6) / 86;
+    const targetDir = gaze === 'rail' ? [0, 0, -1] : [0, -1, 0];
+    const rate = reduceMotion ? 1 : Math.min(1, dt * 8);
+    downDirX += (targetDir[0] - downDirX) * rate;
+    downDirY += (targetDir[1] - downDirY) * rate;
+    downDirZ += (targetDir[2] - downDirZ) * rate;
+    downTo.set(downDirX, downDirY, downDirZ).normalize();
+    downQuat.setFromUnitVectors(downFrom, downTo);
+    downGroup.quaternion.copy(downQuat);
+    const s = 0.58 + 0.62 * fearNorm;
+    downGroup.scale.set(1, s, 1);
+    downMat.opacity = (0.45 + 0.55 * fearNorm) * (1 - blend / .35);
+    downTag.textContent = gaze === 'rail' ? '“下”回到舱壁' : (fearNorm > 0.35 ? '大脑认定的“下”' : '深渊感减弱');
+    downProj.copy(downGroup.position).addScaledVector(downTo, 1.38 * s + 0.25).project(camera);
+    downTag.style.left = `${(downProj.x * .5 + .5) * stageEl.clientWidth}px`;
+    downTag.style.top = `${(-downProj.y * .5 + .5) * stageEl.clientHeight}px`;
+    downTag.style.opacity = String(downProj.z > 1 ? 0 : downMat.opacity);
+    downTag.hidden = false;
+  } else {
+    downTag.hidden = true;
+  }
+
   earth.rotation.x += dt * .0025; earthMat.uniforms.uTime.value += dt;   // 地面慢慢从脚下滑过，云也在动
   renderer.render(scene, camera);
-  if (running) raf = requestAnimationFrame(frame);
-}
-function start() { if (running) return; running = true; clock.getDelta(); if (!raf) raf = requestAnimationFrame(frame); }
-function stop() { running = false; }
-document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
-renderStatus(); start();
+}, { canvas: renderer.domElement });
+
+renderStatus();
+loop.start();
 </script>
 </body>
 </html>

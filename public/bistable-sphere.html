@@ -28,7 +28,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=6">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=6">
-<link rel="stylesheet" href="./scene.css?v=4">
+<link rel="stylesheet" href="./scene.css?v=5">
 <style>
 /* 本页语义色：前层薄荷 #66ffcc，后层紫 #9775fa，锁定橙 #ff7a2f，转轴金 #ffd966 */
 .panel .front,.readout .front{color:#66ffcc}
@@ -59,29 +59,35 @@
   <h1>画面没变，为什么<span class="nowrap">只靠想</span>就能让球倒转？</h1>
   <p>盯着这颗彩色短纹球看几秒，再想象自己“站进”球体内部、从里往外盯着对面的内壁——你会看见它突然倒着转。</p>
   <p class="answer">屏幕上的像素一点没变。平面画面丢掉了<span class="front">前</span><span class="back">后</span>深度，正转和反转投出来的二维运动完全一样，大脑只能自己选一个。</p>
-  <div class="controls">
-    <div class="row">
-      <button id="splitBtn" type="button" aria-pressed="false">分清前后</button>
-      <button id="insideBtn" type="button" aria-pressed="false">站进球内</button>
+  <div class="deck">
+    <div class="controls">
+      <div class="row">
+        <button id="splitBtn" type="button" aria-pressed="false">分清前后</button>
+        <button id="insideBtn" type="button" aria-pressed="false">站进球内</button>
+      </div>
+      <div class="ctl" id="cueCtl">
+        <label for="cue">深度线索</label>
+        <input id="cue" type="range" min="0" max="100" step="1" value="0" autocomplete="off">
+        <output id="cueOut" for="cue">0%（无景深）</output>
+      </div>
     </div>
-    <div class="ctl" id="cueCtl">
-      <label for="cue">深度线索</label>
-      <input id="cue" type="range" min="0" max="100" step="1" value="0" autocomplete="off">
-      <output id="cueOut" for="cue">0%（无景深）</output>
+    <div class="readout" aria-live="polite">
+      <div class="nums" id="nums"><span class="bi">双稳态 · 可意念翻转</span></div>
+      <p class="insight" id="insight">平行投影下，前层与后层大小、亮度完全相同。把哪一层当成“近的”，球就朝哪边转。</p>
     </div>
-  </div>
-  <div class="readout" aria-live="polite">
-    <div class="nums" id="nums"><span class="bi">双稳态 · 可意念翻转</span></div>
-    <p class="insight" id="insight">平行投影下，前层与后层大小、亮度完全相同。把哪一层当成“近的”，球就朝哪边转。</p>
   </div>
   <details>
     <summary>为什么</summary>
     <p>把三维球体平行投到二维屏幕上，每个点的深度 <i>z</i> 被彻底抹掉了。如果把整颗球沿屏幕前后镜像翻转（<i>z</i> → −<i>z</i>），同时把旋转方向倒过来（<i>ω</i> → −<i>ω</i>），屏幕上每一个点的位置和二维速度都丝毫不差。大脑平时默认在看凸起的外表面；当你刻意想象自己站在球内看凹陷的内壁，等于强行把“前”和“后”对调，旋转方向也就跟着翻了过来。一旦加上近大远小或近亮远暗的深度线索，前后不再对称，错觉立刻瓦解。</p>
   </details>
   <div class="legend">
-    <p>拖动可从任意角度观察；双稳态提示为概念示例。</p>
+    <p>拖动可从任意角度观察，双击或按 R 复位视角，按空格暂停旋转，球内按 Esc 退出。双稳态提示为概念示例。</p>
     <p>出处：Wallach &amp; O'Connell (1953)《The Kinetic Depth Effect》；双稳态运动深度知觉（Structure-from-Motion）。</p>
   </div>
+  <nav class="next-nav" aria-label="继续浏览">
+    <a href="./"><span class="label">目录</span>全部 3D 场景</a>
+    <a href="./riemann-hypothesis"><span class="label">下一篇</span>黎曼猜想：所有零点都在一条线上吗？ →</a>
+  </nav>
 </aside>
 <div class="stage">
   <div id="tags" aria-hidden="true">
@@ -97,7 +103,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { fitStage } from './scene.js?v=2';
+import { fitStage, createLoop } from './scene.js?v=3';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
@@ -476,7 +482,19 @@ insideBtn.addEventListener('click', () => {
     cueInput.disabled = false;
     cueCtl.removeAttribute('aria-disabled');
   }
+  layout.setLocked(insideOn);
   updateUI();
+});
+
+let paused = false;
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && insideOn) insideBtn.click();
+  if (e.code === 'Space' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'BUTTON' || tag === 'TEXTAREA') return;
+    e.preventDefault();
+    paused = !paused;
+  }
 });
 
 cueInput.addEventListener('input', () => {
@@ -576,8 +594,7 @@ function updateHelpers() {
   }
 }
 
-// --- 动画循环 ---
-let last = performance.now();
+// --- 动画循环（统一用 createLoop，切后台自动暂停省电） ---
 let angle = 0;
 
 function smoothstep(a, b, x) {
@@ -585,12 +602,8 @@ function smoothstep(a, b, x) {
   return t * t * (3 - 2 * t);
 }
 
-function animate(now) {
-  requestAnimationFrame(animate);
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-
-  if (!reduceMotion) {
+const loop = createLoop(dt => {
+  if (!reduceMotion && !paused) {
     angle += OMEGA * dt;
     sphereGroup.setRotationFromAxisAngle(AXIS, angle);
   }
@@ -632,9 +645,9 @@ function animate(now) {
 
   updateHelpers();
   renderer.render(scene, camera);
-}
+}, { canvas: renderer.domElement });
 
-requestAnimationFrame(animate);
+loop.start();
 </script>
 </body>
 </html>

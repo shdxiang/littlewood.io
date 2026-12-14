@@ -3,33 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>黎曼猜想 · 临界线锁定 · Littlewood</title>
-    <meta name="description" content="黎曼猜想的三维示意：ζ 函数前 20 个非平凡零点全部落在临界线 Re(s)=1/2 上。">
+    <title>黎曼猜想：所有零点都在一条线上吗？ · Littlewood</title>
+    <meta name="description" content="黎曼猜想的三维示意：ζ 函数前 20 个非平凡零点全部落在临界线 Re(s)=1/2 上，试着加零点或放一个假想反例，看它为何被迫四个一组出现。">
     <link rel="canonical" href="https://littlewood.io/riemann-hypothesis">
     <meta name="theme-color" content="#050510">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="article">
     <meta property="og:site_name" content="Littlewood">
     <meta property="og:locale" content="zh_CN">
     <meta property="og:url" content="https://littlewood.io/riemann-hypothesis">
-    <meta property="og:title" content="黎曼猜想 · 临界线锁定">
-    <meta property="og:description" content="ζ 函数前 20 个非平凡零点全部落在临界线 Re(s)=1/2 上。">
+    <meta property="og:title" content="黎曼猜想：所有零点都在一条线上吗？">
+    <meta property="og:description" content="ζ 函数前 20 个非平凡零点全部落在临界线 Re(s)=1/2 上；离开这条线的假想反例被迫四个一组出现。">
     <meta property="og:image" content="https://littlewood.io/og-riemann-hypothesis.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="黎曼 ζ 函数的零点地形，前 20 个零点落在谷底的临界线上">
+    <meta property="article:published_time" content="2026-10-29">
+    <meta property="article:modified_time" content="2026-12-14">
+    <meta property="article:section" content="数论">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="黎曼猜想：所有零点都在一条线上吗？">
+    <meta name="twitter:description" content="ζ 函数前 20 个非平凡零点全部落在临界线 Re(s)=1/2 上。">
+    <meta name="twitter:image" content="https://littlewood.io/og-riemann-hypothesis.png">
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=6">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6">
     <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=6">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=6">
-    <link rel="stylesheet" href="./scene.css?v=4">
+    <link rel="stylesheet" href="./scene.css?v=5">
     <style>
-        /* 本页：反例按钮用红 */
+        /* 本页：反例按钮与滑块用红 */
         .controls #cxToggle { color: #ff8899; border-color: rgba(255, 85, 119, 0.45); background: rgba(255, 85, 119, 0.1); }
-        .controls #cxToggle:hover { background: rgba(255, 85, 119, 0.2); }
+        .controls #cxToggle:hover:not(:disabled) { background: rgba(255, 85, 119, 0.2); }
         .controls #cxToggle[aria-pressed="true"] { background: #ff8899; color: #2a0a12; border-color: #ff8899; }
-        .controls #cxPanel input { accent-color: #ff5577; }
+        .controls #cxPanel input { --slider-accent: #ff5577; }
         .controls #cxPanel output { color: #ff8899; }
     </style>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Article","headline":"黎曼猜想：所有零点都在一条线上吗？","inLanguage":"zh-CN","datePublished":"2026-10-29","dateModified":"2026-12-14","author":{"@type":"Organization","name":"Littlewood"},"publisher":{"@type":"Organization","name":"Littlewood"},"mainEntityOfPage":"https://littlewood.io/riemann-hypothesis","image":"https://littlewood.io/og-riemann-hypothesis.png"}
+    </script>
 </head>
 <body>
     <nav class="topbar" aria-label="站点">
@@ -38,27 +48,38 @@
     </nav>
     <aside class="panel">
         <h1>黎曼猜想：<span class="nowrap">所有零点</span>都在一条线上吗？</h1>
-        <p>猜想说：ζ 函数的所有<span class="highlight">非平凡零点</span>都落在<span class="critical nowrap">临界线 Re(s) = 1/2</span> 上。地形是概念示例：高度 ∝ 偏离临界线的距离，零点被<span class="nowrap">“锁定”</span>在谷底。</p>
-        <div class="controls">
-            <div class="row">
-                <button id="addZero" type="button">＋ 加一个零点</button>
-                <button id="cxToggle" type="button" aria-pressed="false">放一个反例</button>
+        <p>猜想说：ζ 函数的所有<span class="highlight">非平凡零点</span>都落在<span class="critical nowrap">临界线 Re(s) = 1/2</span> 上。地形为概念示例：高度 ∝ 偏离临界线的距离。</p>
+        <p class="answer">已验算的前 10 万亿个零点无一例外，但至今无人证明不会出现反例。</p>
+        <div class="deck">
+            <div class="controls">
+                <div class="row">
+                    <button id="addZero" type="button">＋ 加一个零点</button>
+                    <button id="cxToggle" type="button" aria-pressed="false">放一个反例</button>
+                </div>
+                <div class="ctl" id="cxPanel" hidden>
+                    <label for="cxSigma">反例 σ</label>
+                    <input id="cxSigma" type="range" min="0.05" max="0.95" step="0.01" value="0.75" autocomplete="off">
+                    <output for="cxSigma" id="cxOut">0.75</output>
+                </div>
             </div>
-            <div class="ctl" id="cxPanel" hidden>
-                <label for="cxSigma">反例 σ</label>
-                <input id="cxSigma" type="range" min="0.05" max="0.95" step="0.01" value="0.75" autocomplete="off">
-                <output for="cxSigma" id="cxOut">0.75</output>
+            <div class="readout">
+                <p class="insight" id="statusText" aria-live="polite">拖动旋转，轻点或按空格暂停 · 前 20 个零点全部落在 <i>临界线</i>&nbsp;上</p>
+                <p class="insight" id="cxNote" hidden>离开临界线的零点一定四个一组：左右关于临界线对称，上下关于实轴对称。这个高度早已验算过，没有反例；真要有，只能在 t &gt; 3×10¹² 以上。</p>
             </div>
         </div>
-        <div class="readout">
-            <p class="insight" id="statusText" aria-live="polite">拖动旋转，轻点暂停 · 前 20 个零点全部落在 <i>临界线</i>&nbsp;上</p>
-            <p class="insight" id="cxNote" hidden>离开临界线的零点一定四个一组：左右关于临界线对称，上下关于实轴对称。这个高度早已验算过，没有反例；真要有，只能在 t &gt; 3×10¹² 以上。</p>
-        </div>
+        <details>
+            <summary>为什么</summary>
+            <p>黎曼 ζ 函数的函数方程给出双重对称：若 <i>s</i> = <i>σ</i> + <i>it</i> 是零点，则共轭 <i>σ</i> − <i>it</i> 与镜像 (1 − <i>σ</i>) ± <i>it</i> 也必然都是零点。只有当 <i>σ</i> = 1/2 时，左右镜像才重合到同一条临界线上；一旦偏离，就必须成四个一组出现。而素数的分布误差与这些零点的实部直接挂钩——全部落在 1/2 上，意味着素数的起伏被压到理论最紧的边界。</p>
+        </details>
         <div class="legend">
-            <p><span style="color:#ffd966;">●</span> 发光点：已知非平凡零点 (1/2 + i·t)</p>
+            <p><span style="color:#ffd966;">●</span> 发光点：已知非平凡零点 (1/2 + i·t)　<span style="color:#66ffcc;">━</span> 亮线：临界线 σ = 0.5</p>
             <p id="legendAdded" hidden><span style="color:#c08cff;">●</span> 紫点：你加的零点</p>
-            <p><span style="color:#66ffcc;">━</span> 亮线：临界线 σ = 0.5</p>
+            <p>拖动旋转，轻点画布或按空格暂停，双击或按 R 复位视角。地形高度为概念示例。</p>
         </div>
+        <nav class="next-nav" aria-label="继续浏览">
+            <a href="./"><span class="label">目录</span>全部 3D 场景</a>
+            <a href="./space-acrophobia"><span class="label">下一篇</span>在太空失重，还会恐高吗？ →</a>
+        </nav>
     </aside>
     <div class="stage"></div>
 
@@ -75,7 +96,7 @@
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-        import { fitStage } from './scene.js?v=2';
+        import { fitStage, createLoop } from './scene.js?v=3';
 
         // --- 初始化场景、相机、渲染器 ---
         const scene = new THREE.Scene();
@@ -374,12 +395,11 @@
         const extraParticles = new THREE.Points(extraParticlesGeom, extraParticlesMat);
         scene.add(extraParticles);
 
-        // --- 动画 ---
-        const clock = new THREE.Clock();
+        // --- 动画（统一用 createLoop，切后台自动暂停省电） ---
+        let elapsed = 0;
 
-        function animate() {
-            clock.getDelta();   // 推进 elapsedTime，脉动和落点动画都读它
-            const elapsed = clock.getElapsedTime();
+        function tick(dt) {
+            elapsed += dt;
 
             // 零点球体和光晕精灵脉动
             if (!reduceMotion) {
@@ -393,12 +413,8 @@
                         child.scale.set(s, s, 1);
                     }
                 });
+                extraParticles.rotation.y += dt * 0.03;
             }
-
-            // 粒子地形轻微上下浮动 (通过顶点着色器或直接修改 attribute 会比较耗性能，
-            // 这里让整个粒子系统轻微旋转或移动来产生动态感)
-            // 让额外粒子缓慢旋转
-            extraParticles.rotation.y += 0.0005;
 
             // 新零点自由落体，落地后加入零点列表
             if (falling) {
@@ -411,11 +427,8 @@
                 }
             }
 
-            // 控制自动旋转
             controls.update();
-
             renderer.render(scene, camera);
-            requestAnimationFrame(animate);
         }
 
         // --- 窗口自适应：场景放进文字块和底栏之外的空白区（共用 scene.js）---
@@ -430,7 +443,7 @@
         addButton.addEventListener('click', () => {
             if (falling || !moreZeros.length) return;
             const t = moreZeros.shift();
-            falling = { t, start: clock.elapsedTime, ...addZero(t, zeroSpheres.length, DROP_HEIGHT, true) };
+            falling = { t, start: elapsed, ...addZero(t, zeroSpheres.length, DROP_HEIGHT, true) };
             addButton.disabled = true;
         });
 
@@ -542,10 +555,10 @@
             document.getElementById('cxNote').hidden = !cxOn;
         }
 
-        animate();
+        const loop = createLoop(tick, { canvas: renderer.domElement });
+        loop.start();
 
-        // 轻点画面暂停/恢复自动旋转。不用 click：OrbitControls 在 touchstart 里 preventDefault，
-        // 手机上收不到 click；鼠标拖动松手又会多发一个 click。按下后挪动超过 5px 的不算轻点
+        // 轻点画面或按空格暂停/恢复自动旋转
         let downX = 0, downY = 0;
         renderer.domElement.addEventListener('pointerdown', e => {
             if (!e.isPrimary) return;
@@ -554,6 +567,14 @@
         });
         renderer.domElement.addEventListener('pointerup', e => {
             if (e.isPrimary && Math.hypot(e.clientX - downX, e.clientY - downY) < 5) controls.autoRotate = !controls.autoRotate;
+        });
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                const tag = e.target && e.target.tagName;
+                if (tag === 'INPUT' || tag === 'BUTTON' || tag === 'TEXTAREA') return;
+                e.preventDefault();
+                controls.autoRotate = !controls.autoRotate;
+            }
         });
     </script>
 </body>
