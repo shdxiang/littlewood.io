@@ -111,7 +111,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { fitStage, createLoop } from './scene.js?v=4';
+import { fitStage, createLoop } from './scene.js?v=5';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
@@ -462,31 +462,34 @@ const rayLines = new THREE.LineSegments(
 );
 bothHelpers.add(planeDisc, planeRing, rayLines);
 
-// --- 交互状态 ---
+// --- 交互状态（任意视角间全程无缝插值，零跳变） ---
 let mode = 'default'; // 'default' | 'both' | 'inside'
 let bothT = 0;
 let insideT = 0;
-let cueVal = 0; // 0..1
+let cueVal = 0, cueCur = 0; // 深度线索平滑阻尼
 let paused = false;
+let omegaCur = OMEGA;       // 暂停/继续平滑加减速
 
-const SPLIT_Z = 0.78; // 看清凹凸时把凸冠与凹碗沿 z 轴拉开的距离，让“(|  |  |)”轮廓一目了然
-const defaultCamPos = new THREE.Vector3(0, 0, 7.0);
-const savedCamPos = new THREE.Vector3(0, 0, 7.0);
-const transStartPos = new THREE.Vector3(0, 0, 7.0);
+const SPLIT_Z = 0.78;
+const savedFrontPos = new THREE.Vector3(0, 0, 7.0);
 const sideCamPos = new THREE.Vector3(-10.8, 0.9, 2.6);
 const insideCamPos = new THREE.Vector3(0, 0, 0.62);
 const insideLookAt = new THREE.Vector3(0, 0, -R);
 const originTarget = new THREE.Vector3(0, 0, 0);
+
+// 统一相机飞行状态：从任意当前机位/注视点/FOV 平滑飞往目标模式
+let camFlight = null;
+const curLook = new THREE.Vector3(0, 0, 0);
 
 const layout = fitStage({
   camera,
   renderer,
   controls,
   radius: R * 1.15,
-  canMove: () => mode === 'default' && bothT < 0.001 && insideT < 0.001,
+  canMove: () => mode === 'default' && !camFlight && bothT < 0.001 && insideT < 0.001,
   onTogglePause: () => { paused = !paused; return paused; },
 });
-defaultCamPos.copy(camera.position);
+savedFrontPos.copy(camera.position);
 
 const bothBtn = $('bothBtn');
 const insideBtn = $('insideBtn');
@@ -499,6 +502,7 @@ const tagConvex = $('tagConvex');
 const tagConcave = $('tagConcave');
 const tagPlane = $('tagPlane');
 const tagEye = $('tagEye');
+for (const el of [tagConvex, tagConcave, tagPlane, tagEye]) el.style.transition = 'none';
 const stage = document.querySelector('.stage');
 
 function updateUI() {
@@ -541,17 +545,27 @@ function updateUI() {
 
 function setMode(next) {
   if (mode === 'default' && next !== 'default') {
-    savedCamPos.copy(camera.position);
+    savedFrontPos.copy(camera.position);
   }
-  if (mode === 'both' && next === 'default') {
-    transStartPos.copy(camera.position);
-  } else {
-    transStartPos.copy(sideCamPos);
-  }
+  const toPos = next === 'inside' ? insideCamPos : (next === 'both' ? sideCamPos : savedFrontPos);
+  const toLook = next === 'inside' ? insideLookAt : originTarget;
+  const toFov = next === 'inside' ? INSIDE_FOV : OUTSIDE_FOV;
+
+  // 记录当前真实注视点，确保“看清凹凸 ↔ 站进球内 ↔ 回到正面”任意切换均无跳帧
+  const fromLook = mode === 'inside' ? insideLookAt.clone() : controls.target.clone();
+  camFlight = {
+    fromPos: camera.position.clone(),
+    toPos: toPos.clone(),
+    fromLook,
+    toLook: toLook.clone(),
+    fromFov: camera.fov,
+    toFov,
+    t: reduceMotion ? 1 : 0,
+    dur: 0.62,
+  };
+
   mode = next;
-  if (mode === 'inside' || mode === 'both') {
-    controls.enabled = false;
-  }
+  controls.enabled = false;
   updateUI();
 }
 
@@ -605,53 +619,45 @@ function smoothstep(a, b, x) {
   return t * t * (3 - 2 * t);
 }
 
-const lookTmp = new THREE.Vector3();
 const loop = createLoop(dt => {
-  if (!reduceMotion && !paused) {
-    angle -= OMEGA * dt; // 负角速度：前半球（z > 0）全部从右下向左上（↖）流动
+  // 平滑加减速暂停/继续
+  const targetOmega = (reduceMotion || paused) ? 0 : OMEGA;
+  omegaCur += (targetOmega - omegaCur) * (reduceMotion ? 1 : Math.min(1, dt * 9));
+  if (Math.abs(omegaCur) > 0.001) {
+    angle -= omegaCur * dt;
     convexGroup.setRotationFromAxisAngle(AXIS, angle);
-    concaveSpin.setRotationFromAxisAngle(AXIS, angle); // 在 scale.z = -1 镜像组下等价于 +OMEGA 反向旋转！
+    concaveSpin.setRotationFromAxisAngle(AXIS, angle);
   }
 
-  const rate = reduceMotion ? 1 : Math.min(1, dt * 4.5);
-  const prevBoth = bothT, prevInside = insideT;
+  // 深度线索平滑阻尼
+  cueCur += (cueVal - cueCur) * (reduceMotion ? 1 : Math.min(1, dt * 11));
+  if (Math.abs(cueCur - cueVal) < 0.0005) cueCur = cueVal;
+
+  const rate = reduceMotion ? 1 : Math.min(1, dt * 5.2);
   bothT += ((mode === 'both' ? 1 : 0) - bothT) * rate;
   insideT += ((mode === 'inside' ? 1 : 0) - insideT) * rate;
   if (Math.abs(bothT - (mode === 'both' ? 1 : 0)) < 0.001) bothT = mode === 'both' ? 1 : 0;
   if (Math.abs(insideT - (mode === 'inside' ? 1 : 0)) < 0.001) insideT = mode === 'inside' ? 1 : 0;
 
-  // 相机过渡
-  if (mode === 'inside' || insideT > 0) {
-    const k = smoothstep(0, 1, insideT);
-    camera.position.lerpVectors(savedCamPos, insideCamPos, k);
-    lookTmp.lerpVectors(originTarget, insideLookAt, k);
-    camera.lookAt(lookTmp);
-    const fov = OUTSIDE_FOV + (INSIDE_FOV - OUTSIDE_FOV) * k;
+  // 统一平滑相机飞行（任意两种模式间零跳变）
+  if (camFlight) {
+    camFlight.t = Math.min(1, camFlight.t + dt / camFlight.dur);
+    const k = smoothstep(0, 1, camFlight.t);
+    camera.position.lerpVectors(camFlight.fromPos, camFlight.toPos, k);
+    curLook.lerpVectors(camFlight.fromLook, camFlight.toLook, k);
+    camera.lookAt(curLook);
+    const fov = camFlight.fromFov + (camFlight.toFov - camFlight.fromFov) * k;
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
-  } else if (mode === 'both' || bothT > 0) {
-    if (mode === 'both' && bothT === 1) {
-      if (!controls.enabled) {
-        camera.position.copy(sideCamPos);
+    if (camFlight.t >= 1) {
+      camFlight = null;
+      if (mode !== 'inside') {
         controls.target.copy(originTarget);
         controls.enabled = true;
+        controls.update();
       }
-      controls.update();
-    } else {
-      const k = smoothstep(0, 1, bothT);
-      camera.position.lerpVectors(savedCamPos, mode === 'both' ? sideCamPos : transStartPos, k);
-      camera.lookAt(originTarget);
     }
-    if (Math.abs(camera.fov - OUTSIDE_FOV) > 0.01) { camera.fov = OUTSIDE_FOV; camera.updateProjectionMatrix(); }
-  } else {
-    if (prevBoth > 0 || prevInside > 0) {
-      camera.position.copy(savedCamPos);
-      controls.target.copy(originTarget);
-      controls.enabled = true;
-      controls.update();
-      layout();
-    } else {
-      controls.update();
-    }
+  } else if (mode !== 'inside') {
+    controls.update();
   }
 
   // 配置凸/凹两个球壳的可见性与着色器参数
@@ -659,7 +665,6 @@ const loop = createLoop(dt => {
   const inBoth = bothT > 0.01;
 
   if (inInside) {
-    // 球内视角：只画凹内壁（同向 ↖ 流动，真实广角透视包裹）
     convexGroup.visible = false;
     convexGroup.position.z = 0;
     concaveMirror.visible = true;
@@ -668,9 +673,8 @@ const loop = createLoop(dt => {
     concaveMat.uniforms.uPersp.value = 1.0;
     concaveMat.uniforms.uShade.value = 0.0;
     concaveMat.uniforms.uTintMix.value = 0.0;
-    concaveMat.uniforms.uCullMode.value = 2.0; // 球内全壁可见
+    concaveMat.uniforms.uCullMode.value = 2.0;
   } else if (inBoth) {
-    // 看清凹凸：沿 z 轴拉开 +Z 薄荷凸冠 与 -Z 紫色凹碗，中间是金色屏幕投影面！
     const k = smoothstep(0.0, 1.0, bothT);
     convexGroup.visible = true;
     concaveMirror.visible = true;
@@ -681,25 +685,24 @@ const loop = createLoop(dt => {
     convexMat.uniforms.uPersp.value = persp * 0.78;
     convexMat.uniforms.uShade.value = 0.0;
     convexMat.uniforms.uTintMix.value = bothT;
-    convexMat.uniforms.uCullMode.value = 1.0; // 仅 +Z 凸冠
+    convexMat.uniforms.uCullMode.value = 1.0;
 
     concaveMat.uniforms.uInside.value = 0.0;
     concaveMat.uniforms.uPersp.value = persp * 0.78;
     concaveMat.uniforms.uShade.value = 0.0;
     concaveMat.uniforms.uTintMix.value = bothT;
-    concaveMat.uniforms.uCullMode.value = -1.0; // 仅 -Z 凹碗
+    concaveMat.uniforms.uCullMode.value = -1.0;
   } else {
-    // 默认错觉态：仅画凸外壁的面向相机单层（100% 单向右下 → 左上 ↖ 流动！）
     convexGroup.visible = true;
     convexGroup.position.z = 0;
     concaveMirror.visible = false;
     concaveMirror.position.z = 0;
     const enterPersp = smoothstep(0.0, 0.25, insideT);
     convexMat.uniforms.uInside.value = 0.0;
-    convexMat.uniforms.uPersp.value = Math.max(cueVal, enterPersp);
-    convexMat.uniforms.uShade.value = cueVal * (1.0 - enterPersp);
+    convexMat.uniforms.uPersp.value = Math.max(cueCur, enterPersp);
+    convexMat.uniforms.uShade.value = cueCur * (1.0 - enterPersp);
     convexMat.uniforms.uTintMix.value = 0.0;
-    convexMat.uniforms.uCullMode.value = 0.0; // 仅面向相机前半球，单向流！
+    convexMat.uniforms.uCullMode.value = 0.0;
   }
 
   updateBothTags(bothT);

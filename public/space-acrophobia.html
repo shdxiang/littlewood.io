@@ -103,7 +103,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { fitStage, createLoop } from './scene.js?v=4';
+import { fitStage, createLoop } from './scene.js?v=5';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
@@ -322,9 +322,10 @@ const downProj = new THREE.Vector3();
 const stageEl = document.querySelector('.stage');
 
 // --- 状态 ---
-let theta = 0;              // 身体朝向：0 地球在脚下，180 地球在头顶
-let gaze = 'earth';         // 眼睛：earth 望向地球 / rail 盯着扶手
+let theta = 0, thetaCur = 0;  // 身体朝向平滑插值：0 地球在脚下，180 地球在头顶
+let gaze = 'earth';           // 眼睛：earth 望向地球 / rail 盯着扶手
 let firstPerson = false;
+downTag.style.transition = 'color .2s, border-color .2s'; // opacity 交给逐帧动画控制，杜绝切视角闪动
 const insights = {
   'earth-feet': '地球在脚下：眼睛说“下面是 400 km 深渊”，前庭沉默不反驳。报警。',
   'earth-low': '地球斜在脚下：“下”还指着深渊，报警略弱，但仍在响。',
@@ -349,25 +350,28 @@ function renderStatus() {
 $('theta').addEventListener('input', e => { theta = +e.target.value; renderStatus(); });
 $('gazeBtn').addEventListener('click', () => { gaze = gaze === 'earth' ? 'rail' : 'earth'; renderStatus(); });
 
-// --- 第一人称：相机放到头盔里，顺着身体的朝向看向地球或扶手；在两种视角之间平滑过渡 ---
+// --- 第一人称：相机放到头盔里，顺着身体的朝向平滑转头看向地球或扶手 ---
 const EYE = new THREE.Vector3(0, .62, .42);
-const FOV_ORBIT = 62, FOV_EARTH = 70, FOV_RAIL = 46;   // 望向地球用广角把深渊收进来，盯扶手是窄视野
+const FOV_ORBIT = 62, FOV_EARTH = 70, FOV_RAIL = 46;
 const fpPos = new THREE.Vector3(), fpQuat = new THREE.Quaternion();
 const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpUp = new THREE.Vector3(), tmpM = new THREE.Matrix4(), tmpT = new THREE.Vector3();
 const clamp = THREE.MathUtils.clamp;
-function firstPersonPose() {
+let fpYawCur = 0, fpPitchCur = -1.15;
+function firstPersonPose(dt) {
   astro.updateMatrixWorld();
   fpPos.copy(EYE).applyMatrix4(astro.matrixWorld);
-  let yaw = 0, pitch;
+  let yawTarget = 0, pitchTarget;
   if (gaze === 'earth') {
-    // 地球方向换算到身体坐标系，再按脖子能转的范围看过去：低头最多 66°，抬头最多 40°（头盔里仰不了太多）
     tmpV.set(0, -1, 0).applyQuaternion(tmpQ.copy(astro.quaternion).invert());
-    yaw = clamp(Math.atan2(-tmpV.x, -tmpV.z), -1.1, 1.1);
-    pitch = clamp(Math.asin(clamp(tmpV.y, -1, 1)), -1.15, 0.7);
+    yawTarget = clamp(Math.atan2(-tmpV.x, -tmpV.z), -1.1, 1.1);
+    pitchTarget = clamp(Math.asin(clamp(tmpV.y, -1, 1)), -1.15, 0.7);
   } else {
-    pitch = -0.7;                                 // 盯着扶手和舱壁：低头，舱壁占上半，手和扶手在下半
+    pitchTarget = -0.7;
   }
-  tmpV.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).applyQuaternion(astro.quaternion);
+  const gazeRate = reduceMotion ? 1 : Math.min(1, dt * 8.5);
+  fpYawCur += (yawTarget - fpYawCur) * gazeRate;
+  fpPitchCur += (pitchTarget - fpPitchCur) * gazeRate;
+  tmpV.set(-Math.sin(fpYawCur) * Math.cos(fpPitchCur), Math.sin(fpPitchCur), -Math.cos(fpYawCur) * Math.cos(fpPitchCur)).applyQuaternion(astro.quaternion);
   tmpUp.set(0, 1, 0).applyQuaternion(astro.quaternion);
   tmpM.lookAt(fpPos, tmpT.copy(fpPos).add(tmpV), tmpUp);
   fpQuat.setFromRotationMatrix(tmpM);
@@ -389,18 +393,25 @@ window.addEventListener('keydown', e => {
 });
 
 // --- 布局 / 循环 ---
-let downDirX = 0, downDirY = -1, downDirZ = 0;
+let downDirX = 0, downDirY = -1, downDirZ = 0, railT = 0, downScaleCur = 1.2;
+const colAlarm = new THREE.Color(0xff6b6b), colCalm = new THREE.Color(0x5ef5cc);
+const emAlarm = new THREE.Color(0xff3030), emCalm = new THREE.Color(0x168060);
 const downQuat = new THREE.Quaternion(), downFrom = new THREE.Vector3(0, -1, 0), downTo = new THREE.Vector3();
 const loop = createLoop(dt => {
-  astro.rotation.z = theta * Math.PI / 180;
+  // 航天员失重转身平滑阻尼，避免拖滑块时生硬跳变
+  const rollRate = reduceMotion ? 1 : Math.min(1, dt * 8.5);
+  thetaCur += (theta - thetaCur) * rollRate;
+  if (Math.abs(theta - thetaCur) < 0.05) thetaCur = theta;
+  astro.rotation.z = thetaCur * Math.PI / 180;
+
   if (blend !== blendTarget) {
-    const speed = reduceMotion ? 1 / .01 : 1 / .9;
+    const speed = reduceMotion ? 1 / .01 : 1 / .85;
     blend = blendTarget > blend ? Math.min(1, blend + dt * speed) : Math.max(0, blend - dt * speed);
   }
   const fovTarget = blend > .5 ? (gaze === 'earth' ? FOV_EARTH : FOV_RAIL) : FOV_ORBIT;
-  if (Math.abs(camera.fov - fovTarget) > .05) { camera.fov += (fovTarget - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
+  if (Math.abs(camera.fov - fovTarget) > .05) { camera.fov += (fovTarget - camera.fov) * Math.min(1, dt * 6.5); camera.updateProjectionMatrix(); }
   if (blend > 0) {
-    firstPersonPose();
+    firstPersonPose(dt);
     const k = ease(blend);
     camera.position.lerpVectors(savedPos, fpPos, k);
     camera.quaternion.slerpQuaternions(savedQuat, fpQuat, k);
@@ -408,42 +419,47 @@ const loop = createLoop(dt => {
     controls.enabled = true;
     controls.update();
   }
-  for (const m of bodyCore) m.visible = blend < .6;   // 相机进了头盔就别画躯干和头
+  for (const m of bodyCore) m.visible = blend < .6;
 
-  // 更新“大脑认定的下”箭头与标签（盯扶手时转为青绿色指向舱壁，始终清晰可读）
+  // 更新“大脑认定的下”箭头与标签：颜色、方向、长度、高度全连续插值
   const showArrow = blend < .35;
   downGroup.visible = showArrow;
   if (showArrow) {
-    const fearNorm = (fearOf(theta, gaze) - 6) / 86;
+    const fearNorm = (fearOf(thetaCur, gaze) - 6) / 86;
     const isRail = gaze === 'rail';
+    const rate = reduceMotion ? 1 : Math.min(1, dt * 9);
+    railT += ((isRail ? 1 : 0) - railT) * rate;
     const targetDir = isRail ? [0, 0, -1] : [0, -1, 0];
-    const rate = reduceMotion ? 1 : Math.min(1, dt * 8);
     downDirX += (targetDir[0] - downDirX) * rate;
     downDirY += (targetDir[1] - downDirY) * rate;
     downDirZ += (targetDir[2] - downDirZ) * rate;
     downTo.set(downDirX, downDirY, downDirZ).normalize();
     downQuat.setFromUnitVectors(downFrom, downTo);
     downGroup.quaternion.copy(downQuat);
-    const s = isRail ? 0.78 : (0.58 + 0.62 * fearNorm);
-    downGroup.scale.set(1, s, 1);
+
+    const sTarget = 0.58 + 0.62 * fearNorm + (0.78 - (0.58 + 0.62 * fearNorm)) * railT;
+    downScaleCur += (sTarget - downScaleCur) * rate;
+    downGroup.scale.set(1, downScaleCur, 1);
+
     const fadeOut = 1 - blend / .35;
-    downMat.color.setHex(isRail ? 0x5ef5cc : 0xff6b6b);
-    downMat.emissive.setHex(isRail ? 0x168060 : 0xff3030);
-    downMat.opacity = (isRail ? 0.92 : (0.55 + 0.45 * fearNorm)) * fadeOut;
-    downTag.classList.toggle('calm', isRail);
+    downMat.color.copy(colAlarm).lerp(colCalm, railT);
+    downMat.emissive.copy(emAlarm).lerp(emCalm, railT);
+    downMat.opacity = (0.55 + 0.45 * fearNorm + (0.92 - (0.55 + 0.45 * fearNorm)) * railT) * fadeOut;
+
+    downTag.classList.toggle('calm', railT > 0.5);
     downTag.textContent = isRail ? '“下”回到舱壁' : (fearNorm > 0.35 ? '大脑认定的“下”' : '深渊感减弱');
-    downProj.copy(downGroup.position).addScaledVector(downTo, 1.38 * s + 0.28);
-    if (isRail) downProj.y += 0.42;
+    downProj.copy(downGroup.position).addScaledVector(downTo, 1.38 * downScaleCur + 0.28);
+    downProj.y += 0.42 * railT;
     downProj.project(camera);
     downTag.style.left = `${(downProj.x * .5 + .5) * stageEl.clientWidth}px`;
     downTag.style.top = `${(-downProj.y * .5 + .5) * stageEl.clientHeight}px`;
-    downTag.style.opacity = String(downProj.z > 1 ? 0 : Math.min(1, (isRail ? 0.96 : (0.82 + 0.18 * fearNorm)) * fadeOut));
+    downTag.style.opacity = String(downProj.z > 1 ? 0 : Math.min(1, (0.82 + 0.18 * Math.max(fearNorm, railT)) * fadeOut));
     downTag.hidden = false;
   } else {
     downTag.hidden = true;
   }
 
-  earth.rotation.x += dt * .0025; earthMat.uniforms.uTime.value += dt;   // 地面慢慢从脚下滑过，云也在动
+  earth.rotation.x += dt * .0025; earthMat.uniforms.uTime.value += dt;
   renderer.render(scene, camera);
 }, { canvas: renderer.domElement });
 

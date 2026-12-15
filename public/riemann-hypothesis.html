@@ -104,7 +104,7 @@
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-        import { fitStage, createLoop } from './scene.js?v=4';
+        import { fitStage, createLoop } from './scene.js?v=5';
 
         // --- 初始化场景、相机、渲染器 ---
         const scene = new THREE.Scene();
@@ -164,7 +164,8 @@
         // 假想反例：放在 t=35（两个真零点之间），σ 由滑块控制；
         // 必然带出镜像 1−σ，以及下半边 t=−35 的一对共轭，一共 4 个
         const CX_T = 35;
-        let cxOn = false, cxS = 0.75;
+        let cxOn = false, cxS = 0.75, cxSCur = 0.75, cxBlend = 0;
+        let landingDip = null; // 正在落地的紫点柔滑压出谷底凹陷
 
         // --- 复平面网格 (σ 从 -0.2 到 1.2, t 从 -40 到 90) ---
         // 为了视觉效果，将 t 轴压缩到 -9 到 9 的视觉范围内（通过缩放）
@@ -306,12 +307,20 @@
                     const dipFactor = Math.exp(-minDistToZero * minDistToZero / 1.2);
                     height *= (1 - 0.85 * dipFactor); // 零点附近高度降低 85%
 
-                    // 假想反例：在 (σ, t) 和镜像 (1−σ, t) 各挖一个坑
-                    if (cxOn) {
-                        for (const s of [cxS, 1 - cxS]) {
+                    // 正在落地的紫点：最后阶段柔滑压出谷底凹陷，避免落地瞬间地形跳变
+                    if (landingDip) {
+                        const d = Math.abs(t - landingDip.t);
+                        const dip = Math.exp(-d * d / 1.2) * landingDip.k;
+                        height *= (1 - 0.85 * dip);
+                    }
+
+                    // 假想反例：平滑沉降 4 个镜像凹坑（cxBlend: 0 -> 1）
+                    if (cxBlend > 0.002) {
+                        const cxEase = cxBlend * cxBlend * (3 - 2 * cxBlend);
+                        for (const s of [cxSCur, 1 - cxSCur]) {
                             for (const ct of [CX_T, -CX_T]) {
                                 const d2 = ((sigma - s) / 0.06) ** 2 + ((t - ct) / 1.1) ** 2;
-                                height *= 1 - 0.95 * Math.exp(-d2);
+                                height *= 1 - 0.95 * cxEase * Math.exp(-d2);
                             }
                         }
                     }
@@ -424,16 +433,44 @@
                 extraParticles.rotation.y += dt * 0.03;
             }
 
-            // 新零点自由落体，落地后加入零点列表
+            let needTerrain = false;
+
+            // 新零点自由落体，接近谷底时地形平滑下凹迎接
             if (falling) {
                 const p = Math.min((elapsed - falling.start) / DROP_TIME, 1);
                 falling.sphere.position.y = falling.sprite.position.y = DROP_HEIGHT * (1 - p * p);
+                const dipK = Math.max(0, Math.min(1, (p - 0.55) / 0.45));
+                if (dipK > 0) {
+                    landingDip = { t: falling.t, k: dipK * dipK * (3 - 2 * dipK) };
+                    needTerrain = true;
+                }
                 if (p === 1) {
                     const t = falling.t;
                     falling = null;
+                    landingDip = null;
                     landZero(t);
+                    needTerrain = false;
                 }
             }
+
+            // 假想反例：出现/收起与滑块拖动全部平滑插值
+            const cxTarget = cxOn ? 1 : 0;
+            const prevBlend = cxBlend, prevS = cxSCur;
+            if (reduceMotion) {
+                cxBlend = cxTarget;
+                cxSCur = cxS;
+            } else {
+                const step = dt / 0.42;
+                cxBlend = cxTarget > cxBlend ? Math.min(1, cxBlend + step) : Math.max(0, cxBlend - step);
+                cxSCur += (cxS - cxSCur) * Math.min(1, dt * 14);
+                if (Math.abs(cxSCur - cxS) < 0.0005) cxSCur = cxS;
+            }
+            if (Math.abs(cxBlend - prevBlend) > 0.0001 || (cxBlend > 0.002 && Math.abs(cxSCur - prevS) > 0.0001)) {
+                placeCx();
+                needTerrain = true;
+            }
+
+            if (needTerrain) refreshTerrain();
 
             controls.update();
             renderer.render(scene, camera);
@@ -470,7 +507,6 @@
             document.getElementById('legendAdded').hidden = false;
             refreshTerrain();
             renderStatus();
-            layout();
         }
 
         function refreshTerrain() {
@@ -488,7 +524,9 @@
             emissive: 0xff2244,
             emissiveIntensity: 2.0,
             roughness: 0.2,
-            metalness: 0.1
+            metalness: 0.1,
+            transparent: true,
+            opacity: 0
         });
         const cxGroup = new THREE.Group();
         const cxGeom = new THREE.SphereGeometry(0.19, 16, 16);
@@ -498,6 +536,7 @@
                 map: zeroGlow,
                 color: 0xff5577,
                 transparent: true,
+                opacity: 0,
                 blending: THREE.AdditiveBlending,
                 depthWrite: false
             }));
@@ -508,25 +547,34 @@
         // 上下各一条细线连起左右镜像，正好被临界线平分
         const cxLine = new THREE.LineSegments(
             new THREE.BufferGeometry().setFromPoints([0, 1, 2, 3].map(() => new THREE.Vector3())),
-            new THREE.LineBasicMaterial({ color: 0xff6688, transparent: true, opacity: 0.88 })
+            new THREE.LineBasicMaterial({ color: 0xff6688, transparent: true, opacity: 0 })
         );
         cxGroup.add(cxLine);
         cxGroup.visible = false;
         scene.add(cxGroup);
 
         function placeCx() {
+            const ease = cxBlend * cxBlend * (3 - 2 * cxBlend);
+            cxGroup.visible = ease > 0.002;
+            if (!cxGroup.visible) return;
             const line = cxLine.geometry.attributes.position;
-            [[cxS, CX_T], [1 - cxS, CX_T], [cxS, -CX_T], [1 - cxS, -CX_T]].forEach(([s, t], i) => {
+            const sScale = 0.25 + 0.75 * ease;
+            cxMat.opacity = ease;
+            [[cxSCur, CX_T], [1 - cxSCur, CX_T], [cxSCur, -CX_T], [1 - cxSCur, -CX_T]].forEach(([s, t], i) => {
                 const { sphere, sprite } = cxPoints[i];
                 sphere.position.set(sigmaToX(s), 0, tToZ(t));
+                sphere.scale.setScalar(sScale);
                 sprite.position.copy(sphere.position);
+                sprite.scale.set(1.05 * ease, 1.05 * ease, 1);
+                sprite.material.opacity = ease;
                 line.setXYZ(i, sphere.position.x, 0, sphere.position.z);
             });
             line.needsUpdate = true;
             // σ = 0.5 时左右镜像重合，只剩上下一对
-            const off = !onLine();
+            const off = Math.abs(cxSCur - 0.5) >= 0.005;
             for (const i of [1, 3]) cxPoints[i].sphere.visible = cxPoints[i].sprite.visible = off;
             cxLine.visible = off;
+            cxLine.material.opacity = 0.88 * ease;
         }
 
         function onLine() {
@@ -535,19 +583,16 @@
 
         cxToggle.addEventListener('click', () => {
             cxOn = !cxOn;
-            cxGroup.visible = cxOn;
-            refreshTerrain();
+            if (reduceMotion) { cxBlend = cxOn ? 1 : 0; placeCx(); refreshTerrain(); }
             renderStatus();
-            layout();
         });
         cxInput.addEventListener('input', () => {
             document.getElementById('cxOut').value = (+cxInput.value).toFixed(2);
             cxS = +cxInput.value;
-            placeCx();
-            refreshTerrain();
+            if (reduceMotion) { cxSCur = cxS; placeCx(); refreshTerrain(); }
             renderStatus();
         });
-        cxS = +cxInput.value;
+        cxS = cxSCur = +cxInput.value;
         placeCx();
 
         function renderStatus() {

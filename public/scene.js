@@ -41,13 +41,42 @@ export function fitStage({
     controls.maxDistance = Math.max(controls.maxDistance, d * 1.6);
   }
 
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let resetAnim = null;
+
+  function cancelReset() { resetAnim = null; }
+  renderer.domElement.addEventListener('pointerdown', cancelReset);
+  renderer.domElement.addEventListener('wheel', cancelReset, { passive: true });
+
   function resetView() {
     if (!canMove()) return;
     fitDist = calcDist();
-    controls.target.copy(initTarget);
-    camera.position.copy(initTarget).addScaledVector(initDir, fitDist);
-    controls.update();
+    const endPos = initTarget.clone().addScaledVector(initDir, fitDist);
+    if (reduceMotion) {
+      controls.target.copy(initTarget);
+      camera.position.copy(endPos);
+      controls.update();
+      if (onReset) onReset();
+      return;
+    }
+    const startPos = camera.position.clone();
+    const startTarget = controls.target.clone();
+    const startTime = performance.now();
+    const duration = 420;
+    const token = {};
+    resetAnim = token;
     if (onReset) onReset();
+    function stepReset(now) {
+      if (resetAnim !== token || !canMove()) return;
+      const t = Math.min(1, (now - startTime) / duration);
+      const k = 1 - Math.pow(1 - t, 3);
+      camera.position.lerpVectors(startPos, endPos, k);
+      controls.target.lerpVectors(startTarget, initTarget, k);
+      controls.update();
+      if (t < 1) requestAnimationFrame(stepReset);
+      else resetAnim = null;
+    }
+    requestAnimationFrame(stepReset);
   }
 
   // Quiet bottom-left instrument HUD inside the obsidian 3D chamber
