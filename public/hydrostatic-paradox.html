@@ -156,11 +156,13 @@ const G = new THREE.Group(); G.rotation.z = THETA; scene.add(G);
 const slate = new THREE.MeshStandardMaterial({ color: 0x1c2140, roughness: .85, metalness: .1 });
 const glass = new THREE.MeshPhysicalMaterial({ color: 0x9ab8ff, transparent: true, opacity: .09, roughness: .05, metalness: 0, depthWrite: false, side: THREE.DoubleSide });
 const boardOld = new THREE.MeshStandardMaterial({ color: 0xd6dcef, roughness: .5, metalness: .2 });
-const boardNew = new THREE.MeshStandardMaterial({ color: 0xc9b8ff, roughness: .5, metalness: .2, emissive: 0x2a1a60, emissiveIntensity: .5 });
+const boardNew = new THREE.MeshStandardMaterial({ color: 0xc9b8ff, roughness: .5, metalness: .2, emissive: 0x2a1a60, emissiveIntensity: .5, transparent: true, opacity: 1 });
 const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x2f86ea, transparent: true, opacity: .7, roughness: .1, metalness: 0, depthWrite: false, emissive: 0x0a2e6e, emissiveIntensity: .7 });
-const layerWaterMat = new THREE.MeshPhysicalMaterial({ color: 0x9ad8ff, transparent: true, opacity: .82, roughness: .12, metalness: 0, depthWrite: false, emissive: 0x1a4a8a, emissiveIntensity: .35 });
+const layerWaterMat = new THREE.MeshPhysicalMaterial({ color: 0x2f86ea, transparent: true, opacity: .7, roughness: .12, metalness: 0, depthWrite: false, emissive: 0x0a2e6e, emissiveIntensity: .7 });
 const solidMat = new THREE.MeshStandardMaterial({ color: 0xaab4c0, roughness: .8, metalness: .05 });
 const layerSolidMat = new THREE.MeshStandardMaterial({ color: 0xd5dbe3, roughness: .8, metalness: .05, emissive: 0x303848, emissiveIntensity: .5 });
+const waterBaseCol = new THREE.Color(0x2f86ea), waterBaseEm = new THREE.Color(0x0a2e6e);
+const waterHiCol = new THREE.Color(0x9ad8ff), waterHiEm = new THREE.Color(0x1a4a8a);
 
 const ramp = new THREE.Mesh(new THREE.BoxGeometry(7.6, .3, W + .4), slate); ramp.position.set(1.9, -.15, 0); G.add(ramp);
 for (const sz of [-1, 1]) {           // 侧壁：玻璃
@@ -170,20 +172,29 @@ for (const sz of [-1, 1]) {           // 侧壁：玻璃
 }
 const BOARD_H = 2.7, BOARD_T = .12;
 const oldBoard = new THREE.Mesh(new THREE.BoxGeometry(BOARD_T, BOARD_H, W + .3), boardOld); oldBoard.position.set(-BOARD_T / 2, BOARD_H / 2 - .02, 0); G.add(oldBoard);
-const newBoard = new THREE.Mesh(new THREE.BoxGeometry(BOARD_T, BOARD_H, W + .3), boardNew); newBoard.visible = false; G.add(newBoard);
+const newBoard = new THREE.Mesh(new THREE.BoxGeometry(BOARD_T, BOARD_H, W + .3), boardNew); newBoard.visible = false; newBoard.renderOrder = 2; G.add(newBoard);
 // 原挡板迎水面上的压强色带：水面处透明，越深越蓝。这就是“压强只看深度”——插板前后它一点不变
 const gradTex = (() => {
   const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(77,171,247,0)'); g.addColorStop(.15, 'rgba(77,171,247,.25)'); g.addColorStop(1, 'rgba(30,110,230,.95)');
   x.fillStyle = g; x.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 })();
-const pressFace = new THREE.Mesh(new THREE.PlaneGeometry(W, 1), new THREE.MeshBasicMaterial({ map: gradTex, transparent: true, depthWrite: false }));
+const pressFaceMat = new THREE.MeshBasicMaterial({ map: gradTex, transparent: true, opacity: 1, depthWrite: false });
+const pressFace = new THREE.Mesh(new THREE.PlaneGeometry(W, 1), pressFaceMat);
 pressFace.rotation.y = Math.PI / 2; pressFace.renderOrder = 2; G.add(pressFace);
-// 水面的亮边：沿两侧玻璃和挡板画一圈细线，一眼看出液面没变
+pressFace.scale.y = Y_TOP; pressFace.position.set(.004, Y_TOP / 2, 0);
+// 水面的亮边：沿两侧玻璃和挡板画一圈细线，一眼看出液面没变（只需建一次，不再反复销毁重建）
 const surfLineMat = new THREE.LineBasicMaterial({ color: 0x9ad8ff, transparent: true, opacity: .9 });
-let surfLine = null;
+{
+  const pts = [];
+  for (const z of [-W / 2, W / 2]) pts.push(new THREE.Vector3(0, Y_TOP, z), new THREE.Vector3(X_END, 0, z));
+  pts.push(new THREE.Vector3(0, Y_TOP, -W / 2), new THREE.Vector3(0, Y_TOP, W / 2));
+  const surfLine = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), surfLineMat);
+  surfLine.renderOrder = 2;
+  G.add(surfLine);
+}
 
-// --- 水体：局部 xy 平面里的多边形，沿 z 拉伸成槽宽 ---
+// --- 水体：局部 xy 平面里的多边形，沿 z 拉伸成槽宽；与新挡板严格错开 0.003，彻底消除 Z-fighting 闪烁 ---
 function prism(points, mat) {
   const shape = new THREE.Shape(points.map(p => new THREE.Vector2(p[0], p[1])));
   const g = new THREE.ExtrudeGeometry(shape, { depth: W, bevelEnabled: false }); g.translate(0, 0, -W / 2);
@@ -191,23 +202,23 @@ function prism(points, mat) {
 }
 const surfY = x => Y_TOP - x * tanT;  // 水面在局部坐标里的高度
 let bulk = null, layer = null;
-function rebuildWater(dVis, solid) {
+let builtKey = '';
+function rebuildWater(dVis, slotW, solid) {
+  const key = `${dVis.toFixed(3)}|${slotW.toFixed(3)}|${solid ? 1 : 0}`;
+  if (key === builtKey) return;
+  builtKey = key;
   for (const m of [bulk, layer]) if (m) { G.remove(m); m.geometry.dispose(); }
-  if (dVis <= 0) {
-    bulk = prism([[0, 0], [X_END, 0], [0, Y_TOP]], solid ? solidMat : waterMat); layer = null;
+  if (dVis <= 0.005 || slotW <= 0.001) {
+    bulk = prism([[0, 0], [X_END, 0], [0, Y_TOP]], solid ? solidMat : waterMat);
+    layer = null;
   } else {
-    layer = prism([[0, 0], [dVis, 0], [dVis, surfY(dVis)], [0, Y_TOP]], solid ? layerSolidMat : layerWaterMat);
-    bulk = prism([[dVis, 0], [X_END, 0], [dVis, surfY(dVis)]], solid ? solidMat : waterMat);
+    const xL = Math.max(.02, dVis - .003);
+    const xR = Math.min(X_END - .05, dVis + slotW + .003);
+    layer = prism([[0, 0], [xL, 0], [xL, surfY(xL)], [0, Y_TOP]], solid ? layerSolidMat : layerWaterMat);
+    bulk = prism([[xR, 0], [X_END, 0], [xR, surfY(xR)]], solid ? solidMat : waterMat);
     G.add(layer);
   }
   G.add(bulk);
-  // 压强色带只在水的情况下显示，高度 = 挡板浸水高度（插板前后都是 Y_TOP）
-  pressFace.visible = !solid; pressFace.scale.y = Y_TOP; pressFace.position.set(.004, Y_TOP / 2, 0);
-  if (surfLine) { G.remove(surfLine); surfLine.geometry.dispose(); }
-  const pts = [];
-  for (const z of [-W / 2, W / 2]) pts.push(new THREE.Vector3(0, Y_TOP, z), new THREE.Vector3(X_END, 0, z));
-  pts.push(new THREE.Vector3(0, Y_TOP, -W / 2), new THREE.Vector3(0, Y_TOP, W / 2));
-  surfLine = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), surfLineMat); surfLine.renderOrder = 2; G.add(surfLine);
 }
 
 // --- 箭头：圆柱 + 圆锥，比 ArrowHelper 的细线看得清 ---
@@ -219,6 +230,7 @@ function fatArrow(color, r, headLen, headR) {
   const head = new THREE.Mesh(new THREE.ConeGeometry(headR, headLen, 16), mat);
   shaft.renderOrder = head.renderOrder = 3;
   g.add(shaft, head);
+  g.mat = mat;
   // 箭头沿本组的 +x 方向：尾在原点，尖在 x = len
   g.setLength = len => {
     const sl = Math.max(.02, len - headLen);
@@ -242,11 +254,23 @@ const arrOld = fatArrow(0xff7a2f, .07, .34, .18); G.add(arrOld);
 const arrNew = fatArrow(0x9775fa, .07, .34, .18); arrNew.rotation.y = Math.PI; arrNew.visible = false; G.add(arrNew);
 const arrG = fatArrow(0x3fcf6a, .035, .16, .09); arrG.rotation.y = Math.PI; arrG.visible = false; G.add(arrG);
 
-// --- 状态 ---
+// --- 状态与连续动画插值（零跳变、零 1 帧闪烁） ---
 let inserted = false, solid = false, v = 0;      // v: 滑块 0..3（对数），d = 10^v mm
-let dVis = 0, insertAnim = null;
 const dMM = () => Math.max(1, Math.round(Math.pow(10, v)));
-const visGap = () => .45 + 1.35 * (v / 3);       // 两板距离的画面间距：为了看得见，不按真实比例
+const targetGap = () => .45 + 1.35 * (v / 3);    // 两板距离的画面间距：为了看得见，不按真实比例
+
+let insertT = 0;          // 0 = 未插板，1 = 完全插入
+let solidT = 0;           // 0 = 水，1 = 固体
+let gapVis = targetGap(); // 平滑跟随滑块的两板视觉间距
+let oldLenCur = LEN0;     // 平滑插值的 F原 箭头长度
+let oldYCur = Y_TOP / 3;  // 平滑插值的 F原 压力中心
+
+function smoothstep(a, b, x) {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
 function insight() {
   const w = dMM();
   if (!inserted) return solid ? '换成固体：合力一样，也是约 1000 吨力。沿斜面的重力分量全交给原挡板。' : '一楔子水靠在挡板上：沿斜面的重力分量全由原挡板顶住，约 1000 吨力。蓝色箭头是压强分布，越深越大。';
@@ -254,8 +278,10 @@ function insight() {
   return `两板之间只剩 ${fmt(w)} kg 水，原挡板的力纹丝不动：每一点的深度都没变。F原 − F新 = 这层水的重力分量 ${fmt(w)} kgf。`;
 }
 const tags = {}; for (const el of document.querySelectorAll('.tag')) tags[el.dataset.tag] = el;
+const tagAlpha = { old: 1, new: 0, fOld: 1, fNew: 0, mass: 0 };
 const anchors = { old: new THREE.Vector3(), new: new THREE.Vector3(), fOld: new THREE.Vector3(), fNew: new THREE.Vector3(), mass: new THREE.Vector3() };
-function render() {
+
+function updateTextUI() {
   const w = dMM(), m = w;
   const fOld = inserted && solid ? w : F0, fNew = inserted && !solid ? F0 - w : 0;
   $('fOld').textContent = `F原 ${fmt(fOld)} kgf`;
@@ -266,62 +292,143 @@ function render() {
   $('dist').disabled = !inserted; $('ctl').setAttribute('aria-disabled', String(!inserted));
   $('insertBtn').setAttribute('aria-pressed', String(inserted)); $('insertBtn').textContent = inserted ? '抽掉新挡板' : '插入新挡板';
   $('solidBtn').setAttribute('aria-pressed', String(solid)); $('solidBtn').textContent = solid ? '换回水' : '换成固体';
-
-  dVis = inserted ? visGap() : 0;
-  rebuildWater(dVis, solid);
-  newBoard.visible = inserted; newBoard.position.set(dVis + BOARD_T / 2, BOARD_H / 2 - .02, 0);
-  for (const a of pArrows) a.visible = !solid;
-  const lOld = Math.max(.3, LEN0 * fOld / F0), lNew = Math.max(.3, LEN0 * fNew / F0);
-  const yOld = inserted ? (Y_TOP + surfY(dVis)) / 6 : Y_TOP / 3;      // 压力中心大致在浸水高度的 1/3
-  arrOld.setLength(lOld); arrOld.position.set(-BOARD_T - lOld, yOld, 0);
-  arrNew.visible = fNew > 0; arrNew.setLength(lNew); arrNew.position.set(dVis + BOARD_T + lNew, surfY(dVis) / 3, 0);
-  arrG.visible = inserted; arrG.setLength(.45); arrG.position.set(dVis / 2 + .22, Math.min(Y_TOP, surfY(dVis)) * .62, 0);
-  // 标签锚点（局部坐标）：错开位置，水/固体及手机窄屏下均不互相遮挡
-  anchors.old.set(-.68, BOARD_H + .36, 0);
-  anchors.new.set(dVis + .32, -.62, 0);
-  anchors.fOld.set(-BOARD_T - Math.max(lOld * .62, 1.15), yOld + .22, 0);
-  anchors.fNew.set(dVis + BOARD_T + Math.max(lNew * .62, 1.15), surfY(dVis) / 3 + .38, 0);
-  anchors.mass.set(dVis / 2 + .35, BOARD_H + .18, 0);
-  tags.new.hidden = !inserted; tags.fNew.hidden = !(fNew > 0); tags.mass.hidden = !inserted;
   tags.fOld.textContent = inserted && solid ? `F原 ${fmt(fOld)} kgf` : 'F原 ≈ 1000 吨力';
   tags.fNew.textContent = `F新 ${fmt(fNew)} kgf`;
   tags.mass.textContent = `${fmt(m)} kg`;
 }
-$('insertBtn').addEventListener('click', () => {
-  inserted = !inserted; render();
-  if (inserted && !reduceMotion) insertAnim = { t: 0 };
-});
-$('solidBtn').addEventListener('click', () => { solid = !solid; render(); });
-$('dist').addEventListener('input', e => { v = +e.target.value; render(); });
 
-// --- 标签跟着 3D 锚点走 ---
+// 禁用 .tag 自身的 CSS opacity transition，完全由每帧动画同步控制，避免显示瞬间闪到左上角
+for (const k in tags) tags[k].style.transition = 'none';
+
+$('insertBtn').addEventListener('click', () => {
+  inserted = !inserted;
+  if (reduceMotion) insertT = inserted ? 1 : 0;
+  updateTextUI();
+});
+$('solidBtn').addEventListener('click', () => {
+  solid = !solid;
+  if (reduceMotion) solidT = solid ? 1 : 0;
+  updateTextUI();
+});
+$('dist').addEventListener('input', e => {
+  v = +e.target.value;
+  if (reduceMotion) gapVis = targetGap();
+  updateTextUI();
+});
+
+// --- 标签跟着 3D 锚点走（先定位再显隐，彻底杜绝 (0,0) 闪现） ---
 const proj = new THREE.Vector3();
 let stageW = 1, stageH = 1;
 function placeTags() {
   stageW = renderer.domElement.clientWidth; stageH = renderer.domElement.clientHeight;
   for (const k in anchors) {
-    const el = tags[k]; if (el.hidden) continue;
+    const el = tags[k];
+    const a = tagAlpha[k];
+    if (a < 0.01) { el.hidden = true; continue; }
     proj.copy(anchors[k]); G.localToWorld(proj); proj.project(camera);
     const behind = proj.z > 1;
-    el.style.left = `${(proj.x * .5 + .5) * stageW}px`; el.style.top = `${(-proj.y * .5 + .5) * stageH}px`;
-    el.style.opacity = behind ? 0 : 1;
+    el.style.left = `${(proj.x * .5 + .5) * stageW}px`;
+    el.style.top = `${(-proj.y * .5 + .5) * stageH}px`;
+    el.style.opacity = behind ? '0' : a.toFixed(3);
+    el.hidden = false;
   }
+}
+
+// --- 每帧同步全部 3D 几何、材质、箭头与标签 ---
+function syncScene(dt) {
+  const insSpeed = inserted ? (1 / .58) : (1 / .42);
+  if (reduceMotion) {
+    insertT = inserted ? 1 : 0;
+    solidT = solid ? 1 : 0;
+    gapVis = targetGap();
+  } else {
+    insertT = inserted ? Math.min(1, insertT + dt * insSpeed) : Math.max(0, insertT - dt * insSpeed);
+    const sTarget = solid ? 1 : 0;
+    solidT += (sTarget - solidT) * Math.min(1, dt * 10);
+    if (Math.abs(solidT - sTarget) < 0.002) solidT = sTarget;
+    const gTarget = targetGap();
+    gapVis += (gTarget - gapVis) * Math.min(1, dt * 14);
+    if (Math.abs(gapVis - gTarget) < 0.0005) gapVis = gTarget;
+  }
+
+  const dropEase = easeOutCubic(insertT);               // 挡板下落轨迹
+  const splitReady = insertT >= 0.55;                   // 挡板落入水中遮住接缝后再切分水体，彻底杜绝接缝闪动
+  const seatT = smoothstep(0.55, 1.0, insertT);         // 挡板到位后柔和亮起薄水层、展开力箭头与标签
+  const waterFade = 1 - solidT;                         // 水 ↔ 固体平滑淡入淡出
+
+  // 1. 水体（或固体）：只在挡板完全遮住缝隙时切分一次，与新挡板保持 0.003 净空，零 Z-fighting
+  rebuildWater(splitReady ? gapVis : 0, splitReady ? BOARD_T : 0, solid);
+  layerWaterMat.color.copy(waterBaseCol).lerp(waterHiCol, seatT);
+  layerWaterMat.emissive.copy(waterBaseEm).lerp(waterHiEm, seatT);
+  layerWaterMat.opacity = 0.70 + 0.14 * seatT;
+  layerWaterMat.emissiveIntensity = 0.70 - 0.35 * seatT;
+
+  // 2. 新挡板：从槽口上方柔滑降落并淡入；抽掉时原路柔滑升起淡出
+  newBoard.visible = insertT > 0.002;
+  boardNew.opacity = smoothstep(0.0, 0.25, insertT);
+  boardNew.depthWrite = boardNew.opacity > 0.85;
+  newBoard.position.set(gapVis + BOARD_T / 2, BOARD_H / 2 - .02 + (1 - dropEase) * 2.85, 0);
+
+  // 3. 蓝色静水压强箭头与深度色带：换固体时平滑淡出，换回水时平滑淡入
+  pressFace.visible = waterFade > 0.01;
+  pressFaceMat.opacity = waterFade;
+  surfLineMat.opacity = 0.9 * waterFade;
+  for (const a of pArrows) {
+    a.visible = waterFade > 0.01;
+    a.mat.opacity = waterFade;
+  }
+
+  // 4. 三支力箭头：F原（橙）、F新（紫）、重力分量（绿）全部平滑伸缩与淡入淡出
+  const w = dMM();
+  const fOldTarget = inserted && solid ? w : F0;
+  const lOldTarget = Math.max(.32, LEN0 * fOldTarget / F0);
+  const yOldTarget = Y_TOP / 3 + ((Y_TOP + surfY(gapVis)) / 6 - Y_TOP / 3) * seatT;
+  const arrRate = reduceMotion ? 1 : Math.min(1, dt * 11);
+  oldLenCur += (lOldTarget - oldLenCur) * arrRate;
+  oldYCur += (yOldTarget - oldYCur) * arrRate;
+  arrOld.setLength(oldLenCur);
+  arrOld.position.set(-BOARD_T - oldLenCur, oldYCur, 0);
+
+  const fNewVis = seatT * waterFade;
+  const fNewVal = Math.max(0, F0 - w);
+  const lNewFull = Math.max(.32, LEN0 * fNewVal / F0);
+  const lNewCur = 0.25 + (lNewFull - 0.25) * seatT;
+  arrNew.visible = fNewVis > 0.01;
+  arrNew.mat.opacity = fNewVis;
+  arrNew.setLength(lNewCur);
+  arrNew.position.set(gapVis + BOARD_T + lNewCur, surfY(gapVis) / 3, 0);
+
+  arrG.visible = seatT > 0.01;
+  arrG.mat.opacity = seatT;
+  arrG.setLength(.45 * (0.4 + 0.6 * seatT));
+  arrG.position.set(gapVis / 2 + .22, Math.min(Y_TOP, surfY(gapVis)) * .62, 0);
+
+  // 5. 浮动标签锚点与平滑透明度
+  anchors.old.set(-.68, BOARD_H + .36, 0);
+  anchors.new.set(gapVis + .32, -.62, 0);
+  anchors.fOld.set(-BOARD_T - Math.max(oldLenCur * .62, 1.15), oldYCur + .22, 0);
+  anchors.fNew.set(gapVis + BOARD_T + Math.max(lNewFull * .62, 1.15), surfY(gapVis) / 3 + .38, 0);
+  anchors.mass.set(gapVis / 2 + .35, BOARD_H + .18, 0);
+
+  tagAlpha.old = 1;
+  tagAlpha.fOld = 1;
+  tagAlpha.new = seatT;
+  tagAlpha.mass = seatT;
+  tagAlpha.fNew = fNewVis;
 }
 
 // --- 布局 / 循环 ---
 fitStage({ camera, renderer, controls, radius: 3.3 });
 const loop = createLoop(dt => {
-  if (insertAnim) {                               // 新挡板从上方落下
-    insertAnim.t = Math.min(1, insertAnim.t + dt / .7);
-    const k = 1 - Math.pow(1 - insertAnim.t, 3);
-    newBoard.position.y = BOARD_H / 2 - .02 + (1 - k) * 3.2;
-    if (insertAnim.t >= 1) insertAnim = null;
-  }
+  syncScene(dt);
   controls.update();
   renderer.render(scene, camera);
   placeTags();
 }, { canvas: renderer.domElement });
-render();
+updateTextUI();
+syncScene(0);
+renderer.render(scene, camera);
+placeTags();
 loop.start();
 </script>
 </body>
