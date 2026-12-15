@@ -19,9 +19,9 @@
 
 静态站点，无构建步骤，全部在 `public/`：
 
-- `index.html` 首页：标语 + 图解卡片，背景是黎曼页的 three.js 场景
-- `bistable-sphere.html`、`riemann-hypothesis.html`、`space-acrophobia.html`、`hydrostatic-paradox.html` 四个全屏 3D 场景页，共用 `scene.css`（上下结构：顶栏、场景、文字面板）和 `scene.js`（把场景装进舞台）
-- `site.css` 全站令牌和深色主题；`mark.svg` / `favicon.svg` / `logo.svg` 同一个标志
+- `index.html` 首页：暖纸面编辑部封面 + 实时黎曼 3D 观测窗 + 可按主题筛选的图版目录
+- `bistable-sphere.html`、`riemann-hypothesis.html`、`space-acrophobia.html`、`hydrostatic-paradox.html` 四个 3D 实验工作台，共用 `design.css`（统一设计令牌）、`scene.css`（桌面左暗室 3D 舞台 / 右暖纸面面板 + 顶部一键切换栏，移动端上下自然滚动）和 `scene.js`（舞台自适应、HUD 复位/暂停控件与后台节能）
+- `mark.svg` / `favicon.svg` / `logo.svg` 同源几何标志（墨黑方章 + 朱红临界线 + 锁定零点）
 - three.js r128 自托管在 `vendor/`，CSP 只允许本站资源
 
 ## 部署

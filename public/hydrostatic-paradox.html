@@ -6,7 +6,7 @@
 <title>为什么 1 千克的薄层水，仍可能让挡板承受 1000 吨力？ · Littlewood</title>
 <meta name="description" content="两块挡板之间只夹着约 1 千克水，原挡板却仍顶着约 1000 吨力——没算错。一个可以插板、拖距离、换材料的 3D 场景：静止的水压强只看深度，不看水层厚薄。">
 <link rel="canonical" href="https://littlewood.io/hydrostatic-paradox">
-<meta name="theme-color" content="#060712">
+<meta name="theme-color" content="#F5F2EB">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Littlewood">
 <meta property="og:locale" content="zh_CN">
@@ -24,37 +24,54 @@
 <meta name="twitter:title" content="为什么 1 千克的薄层水，仍可能让挡板承受 1000 吨力？">
 <meta name="twitter:description" content="静止的水，压强只看深度，不看水层厚薄。">
 <meta name="twitter:image" content="https://littlewood.io/og-hydrostatic-paradox.png">
-<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=7">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=7">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=7">
-<link rel="stylesheet" href="./scene.css?v=6">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=8">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=8">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="./design.css?v=1">
+<link rel="stylesheet" href="./scene.css?v=7">
 <style>
-/* 本页语义色与全站图例一致：F原 橙、F新 紫、重力 绿、压强 蓝、水 #4aa3ff */
-.panel .old,.readout .old{color:#ff7a2f}
-.panel .mass,.readout .mass{color:#4aa3ff}
-.readout .new{color:#9775fa}
+/* 本页高对比纸面语义色：F原 橘橙、F新 深紫、水体 钴蓝 */
+.panel .old,.readout .old{color:var(--sem-orange)}
+.panel .mass,.readout .mass{color:var(--sem-blue)}
+.readout .new{color:var(--sem-violet)}
 .panel .old,.panel .mass{font-weight:600}
-.controls #solidBtn[aria-pressed="true"]{background:#aab4c0;border-color:#aab4c0;color:#101424}
-.controls #insertBtn{color:#ffd966;border-color:rgba(255,217,102,.5);background:rgba(255,217,102,.1)}
-.controls #insertBtn:hover{background:rgba(255,217,102,.2)}
-.controls #insertBtn[aria-pressed="true"]{background:#ffd966;color:#1a1400;border-color:#ffd966}
-/* 跟着 3D 点走的小标签（在 .stage 里定位） */
-#tags{position:absolute;inset:0;z-index:2;pointer-events:none}
-.tag{position:absolute;transform:translate(-50%,-120%);padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.02em;background:rgba(8,8,20,.72);border:1px solid rgba(120,140,255,.25);color:#e0e0ff;white-space:nowrap;transition:opacity .3s}
-.tag.old{color:#ff7a2f}.tag.new{color:#9775fa}.tag.mass{color:#4aa3ff}.tag.dim{color:#b8c0e0;font-weight:600}
-.tag[hidden]{display:none}
+.controls #insertBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#FFF}
+.controls #solidBtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+/* 暗室内的 3D 浮动标签维持高对比亮色 */
+.tag{transform:translate(-50%,-120%)}
+.tag.old{color:#ff8a47;border-color:rgba(255,122,47,.48)}
+.tag.new{color:#b79cff;border-color:rgba(151,117,250,.5)}
+.tag.mass{color:#66b8ff;border-color:rgba(74,163,255,.48)}
+.tag.dim{color:#d8d5cc}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Article","headline":"为什么 1 千克的薄层水，仍可能让挡板承受 1000 吨力？","inLanguage":"zh-CN","datePublished":"2026-09-04","dateModified":"2026-10-30","author":{"@type":"Organization","name":"Littlewood"},"publisher":{"@type":"Organization","name":"Littlewood"},"mainEntityOfPage":"https://littlewood.io/hydrostatic-paradox","image":"https://littlewood.io/og-hydrostatic-paradox.png"}
 </script>
 </head>
 <body>
-<nav class="topbar" aria-label="站点">
-  <a class="home" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=3#mark"/></svg>Littlewood</a>
+<header class="topbar">
+  <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=4#mark"/></svg><span>Littlewood</span></a>
+  <nav class="exp-nav" aria-label="切换实验">
+    <a href="./bistable-sphere"><span class="num">01</span>旋转球</a>
+    <a href="./riemann-hypothesis"><span class="num">02</span>黎曼猜想</a>
+    <a href="./space-acrophobia"><span class="num">03</span>太空恐高</a>
+    <a href="./hydrostatic-paradox" aria-current="page"><span class="num">04</span>静水压强</a>
+  </nav>
   <span class="series">流体静力学</span>
-</nav>
+</header>
+<main class="workspace">
+<div class="stage">
+  <div id="tags" aria-hidden="true">
+    <span class="tag dim" data-tag="old">原挡板</span>
+    <span class="tag dim" data-tag="new" hidden>新挡板</span>
+    <span class="tag old" data-tag="fOld">F原 ≈ 1000 吨力</span>
+    <span class="tag new" data-tag="fNew" hidden>F新</span>
+    <span class="tag mass" data-tag="mass" hidden>1 kg</span>
+  </div>
+</div>
 <aside class="panel">
+  <p class="eyebrow">EXPERIMENT 04 · 流体静力学</p>
   <h1>为什么 <span class="nowrap">1 千克</span>的薄层水，仍可能让挡板承受 <span class="nowrap">1000 吨力</span>？</h1>
   <p>斜面上一楔子水压在挡板上，合力约 <span class="old nowrap">1000 吨力</span>。紧挨着再插一块板，两板之间只剩约 <span class="mass nowrap">1 千克</span>水。</p>
   <p class="answer">原挡板仍承受约 1000 吨力。静止的水，压强只看深度，不看水层厚薄。</p>
@@ -76,27 +93,19 @@
     </div>
   </div>
   <details>
-    <summary>为什么</summary>
+    <summary>为什么会这样？</summary>
     <p>静止的水里，一点的压强 <i>p</i> = <i>ρgh</i>，只由它到水面的竖直深度决定。插板没有改变原挡板的浸水面积，也没有改变板上任何一点的深度，所以板上的压强分布和合力一点没变。那层薄水被两个几乎等大、方向相反的大力夹着，两力之差才是它自己沿斜面的重力分量：1 000 000 − 999 999 = 1。固体不一样：它靠形状传力，上坡那一大块的重量交给了新挡板，原挡板只剩薄片自己的一点力。</p>
   </details>
   <div class="legend">
-    <p>拖动旋转，双击或按 R 复位视角。数字为概念示例；kgf 为千克力，1 kgf ≈ 9.8 N。</p>
+    <p>数字为概念示例；kgf 为千克力，1 kgf ≈ 9.8 N；按 R 复位视角。</p>
     <p>理想条件：斜面光滑、侧壁不沿斜面出力、挡板刚性不漏水、水面与大气相通。</p>
   </div>
   <nav class="next-nav" aria-label="继续浏览">
-    <a href="./"><span class="label">目录</span>全部 3D 场景</a>
-    <a href="./bistable-sphere"><span class="label">下一篇</span>画面没变，为什么只靠想就能让球倒转？ →</a>
+    <a href="./"><span class="label">目录</span>全部实验</a>
+    <a href="./bistable-sphere"><span class="label">下一篇</span>双稳态旋转球 →</a>
   </nav>
 </aside>
-<div class="stage">
-  <div id="tags" aria-hidden="true">
-    <span class="tag dim" data-tag="old">原挡板</span>
-    <span class="tag dim" data-tag="new" hidden>新挡板</span>
-    <span class="tag old" data-tag="fOld">F原 ≈ 1000 吨力</span>
-    <span class="tag new" data-tag="fNew" hidden>F新</span>
-    <span class="tag mass" data-tag="mass" hidden>1 kg</span>
-  </div>
-</div>
+</main>
 
 <!-- Three.js r128 自托管（CSP 只允许 self） -->
 <script type="importmap">
@@ -105,7 +114,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { fitStage, createLoop } from './scene.js?v=3';
+import { fitStage, createLoop } from './scene.js?v=4';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
@@ -113,8 +122,8 @@ const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 // --- 场景、相机、渲染器 ---
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x050510);
-scene.fog = new THREE.FogExp2(0x050510, 0.03);
+scene.background = new THREE.Color(0x090a0d);
+scene.fog = new THREE.FogExp2(0x090a0d, 0.03);
 const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 200);
 camera.position.set(3.6, 2.9, 11.2);     // 侧面偏上坡、略俯视：隔着玻璃看楔形剖面，挡板在左、水在右
 const renderer = new THREE.WebGLRenderer({ antialias: true });

@@ -1,10 +1,21 @@
-// 全屏 three.js 示意页共用：
-// 1. fitStage：把渲染器装进 .stage，按尺寸自适应相机，支持双击画布或按 R 复位视角。
-// 2. createLoop：统一管理 requestAnimationFrame、dt 限幅、切后台自动暂停、以及 WebGL 上下文丢失降级提示。
+// Littlewood 3D Stage Runtime
+// 1. fitStage: mounts renderer into .stage, adapts framing via ResizeObserver, adds quiet HUD controls (Reset / Pause) + dblclick/R/Space shortcuts.
+// 2. createLoop: unified requestAnimationFrame manager with dt clamp, visibilitychange pause, and WebGL context-lost fallback.
 
-export function fitStage({ camera, renderer, controls, radius = 5, extent, canMove = () => true, onReset } = {}) {
+export function fitStage({
+  camera,
+  renderer,
+  controls,
+  radius = 5,
+  extent,
+  canMove = () => true,
+  onReset,
+  onTogglePause,
+  initialPaused = false,
+} = {}) {
   const stage = document.querySelector('.stage');
   stage.appendChild(renderer.domElement);
+
   const initTarget = controls.target.clone();
   const initOffset = camera.position.clone().sub(initTarget);
   const base = initOffset.length();
@@ -39,19 +50,70 @@ export function fitStage({ camera, renderer, controls, radius = 5, extent, canMo
     if (onReset) onReset();
   }
 
+  // Quiet bottom-left instrument HUD inside the obsidian 3D chamber
+  const hud = document.createElement('div');
+  hud.className = 'stage-hud';
+  const hint = document.createElement('span');
+  hint.className = 'hud-hint';
+  hint.textContent = '拖动旋转 · 滚轮缩放';
+  hud.appendChild(hint);
+
+  let pauseBtn = null;
+  let pausedState = !!initialPaused;
+  function setPausedUI(p) {
+    pausedState = !!p;
+    if (!pauseBtn) return;
+    pauseBtn.setAttribute('aria-pressed', String(pausedState));
+    pauseBtn.textContent = pausedState ? '继续' : '暂停';
+  }
+
+  if (onTogglePause) {
+    pauseBtn = document.createElement('button');
+    pauseBtn.type = 'button';
+    pauseBtn.title = '暂停或继续动画（快捷键 Space）';
+    setPausedUI(pausedState);
+    pauseBtn.addEventListener('click', () => {
+      const next = onTogglePause();
+      if (typeof next === 'boolean') setPausedUI(next);
+      else setPausedUI(!pausedState);
+    });
+    hud.appendChild(pauseBtn);
+  }
+
+  const resetBtn = document.createElement('button');
+  resetBtn.type = 'button';
+  resetBtn.textContent = '复位视角';
+  resetBtn.title = '回到初始构图（双击画面或按 R）';
+  resetBtn.addEventListener('click', resetView);
+  hud.appendChild(resetBtn);
+  stage.appendChild(hud);
+
   renderer.domElement.addEventListener('dblclick', resetView);
   window.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = e.target && e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (e.key === 'r' || e.key === 'R') resetView();
+    if (e.key === 'r' || e.key === 'R') {
+      resetView();
+    } else if (e.code === 'Space' && onTogglePause && tag !== 'BUTTON') {
+      e.preventDefault();
+      const next = onTogglePause();
+      if (typeof next === 'boolean') setPausedUI(next);
+      else setPausedUI(!pausedState);
+    }
   });
 
   if (window.ResizeObserver) new ResizeObserver(layout).observe(stage);
   else addEventListener('resize', layout);
   layout();
+
   layout.reset = resetView;
-  layout.setLocked = locked => stage.classList.toggle('locked', !!locked);
+  layout.setPaused = setPausedUI;
+  layout.setLocked = locked => {
+    stage.classList.toggle('locked', !!locked);
+    resetBtn.hidden = !!locked;
+    hint.textContent = locked ? '按 Esc 退出视角' : '拖动旋转 · 滚轮缩放';
+  };
   return layout;
 }
 

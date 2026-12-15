@@ -5,39 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>找不到这一页 · Littlewood</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="这一页不在 Littlewood 上。返回首页，继续看图解。">
-<meta name="theme-color" content="#060712">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=7">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=7">
-<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=7">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
-<link rel="stylesheet" href="/site.css?v=4">
+<meta name="description" content="这一页不在 Littlewood 上。返回实验目录，继续探索 3D 科学实验。">
+<meta name="theme-color" content="#F5F2EB">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=8">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=8">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="/design.css?v=1">
 <style>
-/* 404 = 一篇不存在的图解：和场景页一样的顶栏，题目、一句话、一个回首页的按钮 */
-header{max-width:880px;margin:0 auto;padding:16px 16px 8px}
-.topbar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px 16px;padding-bottom:11px}
-.topbar::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,rgba(150,172,255,.06),rgba(150,172,255,.28) 50%,rgba(150,172,255,.06))}
-.topbar .home{display:inline-flex;align-items:center;gap:10px;color:var(--chalk-muted);text-decoration:none;font-weight:700;font-size:1rem;letter-spacing:.06em;transition:color .15s}
-.topbar .home svg{width:32px;height:32px;flex:none;transition:filter .2s}
-.topbar .home:hover,.topbar .home:focus-visible{color:var(--yellow)}
-.topbar .home:hover svg{filter:drop-shadow(0 0 8px rgba(255,216,107,.35))}
-.topbar .series{color:#9fb0de;font-size:.8rem;font-weight:600;letter-spacing:.08em;padding:3px 11px;border-radius:999px;background:rgba(140,165,255,.08);border:1px solid rgba(150,172,255,.18)}
-h1{font-weight:800;font-size:clamp(1.75rem,5vw,2.7rem);line-height:1.35;margin:48px 0 18px;color:var(--yellow);text-shadow:0 0 30px rgba(255,216,107,.16)}
-p{max-width:560px;margin:8px 0;color:var(--chalk-muted)}
-.cta{display:inline-block;margin-top:24px;border-radius:999px;padding:11px 24px;font-weight:800;text-decoration:none;color:var(--board-deep);background:linear-gradient(180deg,#ffe48c 0%,#f5c548 100%);box-shadow:0 0 24px rgba(255,216,107,.24);transition:transform .15s,box-shadow .15s}
-.cta:hover,.cta:focus-visible{transform:translateY(-2px);box-shadow:0 6px 28px rgba(255,216,107,.36)}
-@media (max-width:700px){header{padding-top:12px}h1{margin-top:32px}}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px}
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead .wrap{height:64px;display:flex;align-items:center;justify-content:space-between}
+.masthead .code{font-family:var(--font-mono);font-size:.8rem;color:var(--ink-3);letter-spacing:.08em}
+main{padding:clamp(48px,9vw,96px) 0 72px}
+.eyebrow{font-family:var(--font-mono);font-size:.76rem;letter-spacing:.1em;color:var(--accent);font-weight:600;margin:0 0 14px}
+h1{margin:0 0 16px;font-family:var(--font-serif);font-size:clamp(2rem,4.5vw,3rem);font-weight:700;line-height:1.2;color:var(--ink)}
+.desc{margin:0 0 28px;max-width:34em;color:var(--ink-2);font-size:1.02rem}
+.cta{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 22px;border-radius:var(--radius-md);
+  background:var(--ink);color:var(--paper);
+  font-size:.92rem;font-weight:600;text-decoration:none;
+  transition:background .15s;
+}
+.cta:hover{background:var(--accent)}
+.quick{margin-top:52px;padding-top:24px;border-top:1px solid var(--rule)}
+.quick h2{margin:0 0 14px;font-family:var(--font-mono);font-size:.76rem;letter-spacing:.08em;color:var(--ink-3);font-weight:600}
+.quick ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.quick li a{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:11px 4px;border-bottom:1px solid var(--rule);
+  text-decoration:none;color:var(--ink);font-weight:500;font-size:.95rem;
+  transition:color .14s;
+}
+.quick li a:hover{color:var(--accent)}
+.quick li span{font-family:var(--font-mono);font-size:.78rem;color:var(--ink-3)}
 </style>
 </head>
 <body>
-<header>
-    <nav class="topbar" aria-label="站点">
-      <a class="home" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="/mark.svg?v=3#mark"/></svg>Littlewood</a>
-      <span class="series">404</span>
-    </nav>
-    <h1>这一页还没画出来</h1>
-    <p>地址可能写错了，或者这篇图解还在路上。目录上的每一篇都在。</p>
-    <a class="cta" href="/">回到图解目录</a>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="/mark.svg?v=4#mark"/></svg><span>Littlewood</span></a>
+    <span class="code">ERROR 404</span>
+  </div>
 </header>
+<main>
+  <div class="wrap">
+    <p class="eyebrow">404 · PAGE NOT FOUND</p>
+    <h1>这一页还没画出来。</h1>
+    <p class="desc">地址可能写错了，或者这篇实验还在构思中。目录上的 4 篇 3D 科学实验都在。</p>
+    <a class="cta" href="/">回到实验目录 →</a>
+
+    <div class="quick">
+      <h2>现有 3D 实验</h2>
+      <ul>
+        <li><a href="/bistable-sphere">画面没变，为什么只靠想就能让球倒转？<span>01 · 感知与视觉</span></a></li>
+        <li><a href="/riemann-hypothesis">黎曼猜想：所有零点都在一条线上吗？<span>02 · 数论</span></a></li>
+        <li><a href="/space-acrophobia">在太空失重，还会恐高吗？<span>03 · 感知与参照系</span></a></li>
+        <li><a href="/hydrostatic-paradox">为什么 1 千克的薄层水，仍可能让挡板承受 1000 吨力？<span>04 · 流体静力学</span></a></li>
+      </ul>
+    </div>
+  </div>
+</main>
 </body>
 </html>

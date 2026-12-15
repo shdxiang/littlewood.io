@@ -6,7 +6,7 @@
 <title>画面没变，为什么只靠想就能让球倒转？ · Littlewood</title>
 <meta name="description" content="屏幕上只有一层彩色短纹，始终从右下往左上流动；想象自己站进空心球内部看对面的凹内壁，它会立刻朝反方向转。一个可以看清凹凸、站进球内、调节景深的 3D 场景。">
 <link rel="canonical" href="https://littlewood.io/bistable-sphere">
-<meta name="theme-color" content="#060712">
+<meta name="theme-color" content="#F5F2EB">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Littlewood">
 <meta property="og:locale" content="zh_CN">
@@ -24,39 +24,51 @@
 <meta name="twitter:title" content="画面没变，为什么只靠想就能让球倒转？">
 <meta name="twitter:description" content="平面画面丢掉了凹凸深度，凸外壁向左转与凹内壁向右转投出来的二维运动完全一样。">
 <meta name="twitter:image" content="https://littlewood.io/og-bistable-sphere.png">
-<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=7">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=7">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=7">
-<link rel="stylesheet" href="./scene.css?v=6">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=8">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=8">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="./design.css?v=1">
+<link rel="stylesheet" href="./scene.css?v=7">
 <style>
-/* 本页语义色：凸面解薄荷 #5ef5cc，凹面解紫 #9775fa，锁定橙 #ff7a2f，转轴金 #ffd86b */
-.panel .front,.readout .front{color:#5ef5cc}
-.panel .back,.readout .back{color:#a88bff}
-.readout .lock{color:#ff7a2f}
-.readout .bi{color:#ffd86b}
+/* 本页高对比纸面语义色：凸面青绿、凹面深紫、锁定橘橙、双稳态赭金 */
+.panel .front,.readout .front{color:var(--sem-teal)}
+.panel .back,.readout .back{color:var(--sem-violet)}
+.readout .lock{color:var(--sem-orange)}
+.readout .bi{color:var(--sem-ochre)}
 .panel .front,.panel .back{font-weight:600}
-.controls #bothBtn{color:#5ef5cc;border-color:rgba(94,245,204,.45);background:linear-gradient(180deg,rgba(94,245,204,.14),rgba(94,245,204,.06))}
-.controls #bothBtn:hover:not(:disabled){background:linear-gradient(180deg,rgba(94,245,204,.22),rgba(94,245,204,.12));border-color:rgba(94,245,204,.65)}
-.controls #bothBtn[aria-pressed="true"]{background:linear-gradient(180deg,#7cffda,#4ce8bc);color:#041f18;border-color:#7cffda;box-shadow:0 0 20px rgba(94,245,204,.28)}
-/* 场景内浮动标签（仅在侧看两解时出现） */
-#tags{position:absolute;inset:0;z-index:2;pointer-events:none}
-.tag{position:absolute;transform:translate(-50%,-50%);padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.02em;background:rgba(8,10,24,.82);border:1px solid rgba(150,172,255,.28);color:#edf0ff;white-space:nowrap}
+.controls #bothBtn[aria-pressed="true"]{background:var(--sem-teal);border-color:var(--sem-teal);color:#FFF}
+.controls #insideBtn[aria-pressed="true"]{background:var(--sem-violet);border-color:var(--sem-violet);color:#FFF}
 .tag.front{color:#5ef5cc;border-color:rgba(94,245,204,.45)}
 .tag.back{color:#c4aeff;border-color:rgba(151,117,250,.5)}
-.tag.mid{color:#ffd86b;border-color:rgba(255,216,107,.4);font-size:.74rem}
-.tag[hidden]{display:none}
+.tag.mid{color:#ffd86b;border-color:rgba(255,216,107,.4);font-size:.73rem}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Article","headline":"画面没变，为什么只靠想就能让球倒转？","inLanguage":"zh-CN","datePublished":"2026-12-14","dateModified":"2026-12-14","author":{"@type":"Organization","name":"Littlewood"},"publisher":{"@type":"Organization","name":"Littlewood"},"mainEntityOfPage":"https://littlewood.io/bistable-sphere","image":"https://littlewood.io/og-bistable-sphere.png"}
 </script>
 </head>
 <body>
-<nav class="topbar" aria-label="站点">
-  <a class="home" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=3#mark"/></svg>Littlewood</a>
+<header class="topbar">
+  <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=4#mark"/></svg><span>Littlewood</span></a>
+  <nav class="exp-nav" aria-label="切换实验">
+    <a href="./bistable-sphere" aria-current="page"><span class="num">01</span>旋转球</a>
+    <a href="./riemann-hypothesis"><span class="num">02</span>黎曼猜想</a>
+    <a href="./space-acrophobia"><span class="num">03</span>太空恐高</a>
+    <a href="./hydrostatic-paradox"><span class="num">04</span>静水压强</a>
+  </nav>
   <span class="series">感知与视觉</span>
-</nav>
+</header>
+<main class="workspace">
+<div class="stage">
+  <div id="tags" aria-hidden="true">
+    <span class="tag front" id="tagConvex" hidden>凸外壁 · 向左转</span>
+    <span class="tag back" id="tagConcave" hidden>凹内壁 · 向右转</span>
+    <span class="tag mid" id="tagPlane" hidden>屏幕投影面</span>
+    <span class="tag mid" id="tagEye" hidden>← 正面视线</span>
+  </div>
+</div>
 <aside class="panel">
+  <p class="eyebrow">EXPERIMENT 01 · 感知与视觉</p>
   <h1>画面没变，为什么<span class="nowrap">只靠想</span>就能让球倒转？</h1>
   <p>屏幕上只有一层彩色短纹，始终从右下往左上流动。盯着看几秒，再想象自己“站进”空心球内部、盯着对面凹陷的内壁——整颗球会突然倒着转。</p>
   <p class="answer">屏幕上的像素一点没变。平面画面丢掉了<span class="front">凸</span><span class="back">凹</span>深度，<span class="front">凸外壁</span>向左转与<span class="back">凹内壁</span>向右转，投出来的二维运动完全一样。</p>
@@ -78,26 +90,19 @@
     </div>
   </div>
   <details>
-    <summary>为什么</summary>
+    <summary>为什么会这样？</summary>
     <p>这和常见的透明双层点球不同：这里只有单向流动的一层表面。在没有透视和明暗的平行投影下，向前凸起的外半球（<i>z</i> &gt; 0）向左转，与向后凹陷的内半球（<i>z</i> &lt; 0）向右转，屏幕上每一个点的位置与二维速度都丝毫不差。大脑平时带有强烈的“外凸偏好”（类似空心面具错觉），所以默认看见凸球向左转、很难直接翻过来；当你想象自己站在球体内部盯着凹陷的内壁，等于强行把深度 <i>z</i> 翻成 −<i>z</i>，旋转方向 <i>ω</i> 也随之翻成 −<i>ω</i>。一旦加上近大远小或球面明暗，外凸被立刻坐实，错觉瓦解。</p>
   </details>
   <div class="legend">
-    <p>拖动可自由旋转观察，双击或按 R 复位视角，按空格暂停旋转，按 Esc 退出特殊视角。双稳态提示为概念示例。</p>
-    <p>出处：Wallach &amp; O'Connell (1953)《The Kinetic Depth Effect》；凹凸翻转双稳态知觉（Convex/Concave Bistable SFM）。</p>
+    <p>双稳态提示为概念示例；快捷键 R 复位、Space 暂停、Esc 退出特殊视角。</p>
+    <p>出处：Wallach &amp; O'Connell (1953)《The Kinetic Depth Effect》；凹凸翻转双稳态知觉。</p>
   </div>
   <nav class="next-nav" aria-label="继续浏览">
-    <a href="./"><span class="label">目录</span>全部 3D 场景</a>
-    <a href="./riemann-hypothesis"><span class="label">下一篇</span>黎曼猜想：所有零点都在一条线上吗？ →</a>
+    <a href="./"><span class="label">目录</span>全部实验</a>
+    <a href="./riemann-hypothesis"><span class="label">下一篇</span>黎曼猜想 →</a>
   </nav>
 </aside>
-<div class="stage">
-  <div id="tags" aria-hidden="true">
-    <span class="tag front" id="tagConvex" hidden>凸外壁 · 向左转</span>
-    <span class="tag back" id="tagConcave" hidden>凹内壁 · 向右转</span>
-    <span class="tag mid" id="tagPlane" hidden>屏幕投影面</span>
-    <span class="tag mid" id="tagEye" hidden>← 正面视线</span>
-  </div>
-</div>
+</main>
 
 <!-- Three.js r128 自托管（CSP 只允许 self） -->
 <script type="importmap">
@@ -106,7 +111,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { fitStage, createLoop } from './scene.js?v=3';
+import { fitStage, createLoop } from './scene.js?v=4';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
@@ -468,7 +473,7 @@ const SPLIT_Z = 0.78; // 看清凹凸时把凸冠与凹碗沿 z 轴拉开的距�
 const defaultCamPos = new THREE.Vector3(0, 0, 7.0);
 const savedCamPos = new THREE.Vector3(0, 0, 7.0);
 const transStartPos = new THREE.Vector3(0, 0, 7.0);
-const sideCamPos = new THREE.Vector3(-8.8, 0.8, 2.2);
+const sideCamPos = new THREE.Vector3(-10.8, 0.9, 2.6);
 const insideCamPos = new THREE.Vector3(0, 0, 0.62);
 const insideLookAt = new THREE.Vector3(0, 0, -R);
 const originTarget = new THREE.Vector3(0, 0, 0);
@@ -477,8 +482,9 @@ const layout = fitStage({
   camera,
   renderer,
   controls,
-  radius: R * 1.10,
+  radius: R * 1.15,
   canMove: () => mode === 'default' && bothT < 0.001 && insideT < 0.001,
+  onTogglePause: () => { paused = !paused; return paused; },
 });
 defaultCamPos.copy(camera.position);
 
@@ -558,12 +564,6 @@ cueInput.addEventListener('input', () => {
 
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && mode !== 'default') setMode('default');
-  if (e.code === 'Space' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-    const tag = e.target && e.target.tagName;
-    if (tag === 'INPUT' || tag === 'BUTTON' || tag === 'TEXTAREA') return;
-    e.preventDefault();
-    paused = !paused;
-  }
 });
 
 updateUI();
@@ -584,8 +584,10 @@ function updateBothTags(alpha) {
   const W = stage.clientWidth, H = stage.clientHeight;
   const place = (el, x, y, z) => {
     proj.set(x, y, z).project(camera);
-    el.style.left = `${(proj.x * 0.5 + 0.5) * W}px`;
-    el.style.top = `${(-proj.y * 0.5 + 0.5) * H}px`;
+    const px = Math.max(54, Math.min(W - 58, (proj.x * 0.5 + 0.5) * W));
+    const py = Math.max(24, Math.min(H - 24, (-proj.y * 0.5 + 0.5) * H));
+    el.style.left = `${px}px`;
+    el.style.top = `${py}px`;
     el.style.opacity = String(proj.z > 1 ? 0 : alpha);
     el.hidden = false;
   };
@@ -593,7 +595,7 @@ function updateBothTags(alpha) {
   place(tagConvex, 0, R * 1.18, sep + R * 0.45);
   place(tagConcave, 0, R * 1.18, -(sep + R * 0.45));
   place(tagPlane, 0, -R * 1.24, 0);
-  place(tagEye, 0, 0, sep + R * 1.38);
+  place(tagEye, 0, 0, sep + R * 1.32);
 }
 
 // --- 动画循环 ---

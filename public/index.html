@@ -4,170 +4,352 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Littlewood · 直觉之外，另有秩序</title>
-<meta name="description" content="Littlewood：每篇只问一个看起来不可能的科学问题，用一个可以转、可以动手的 3D 场景把它讲明白。">
+<meta name="description" content="Littlewood：每篇只问一个看起来不可能的科学问题，用一个可以转、可以动手的 3D 实验把它讲明白。">
 <link rel="canonical" href="https://littlewood.io/">
-<meta name="theme-color" content="#060712">
+<meta name="theme-color" content="#F5F2EB">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Littlewood">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://littlewood.io/">
 <meta property="og:title" content="Littlewood · 直觉之外，另有秩序">
-<meta property="og:description" content="每篇只问一个看起来不可能的科学问题，用一个可以转、可以动手的 3D 场景把它讲明白。">
+<meta property="og:description" content="每篇只问一个看起来不可能的科学问题，用一个可以转、可以动手的 3D 实验把它讲明白。">
 <meta property="og:image" content="https://littlewood.io/og-index.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Littlewood：直觉之外，另有秩序">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Littlewood · 直觉之外，另有秩序">
-<meta name="twitter:description" content="每篇只问一个看起来不可能的科学问题，用一个可以转、可以动手的 3D 场景把它讲明白。">
+<meta name="twitter:description" content="每篇只问一个看起来不可能的科学问题，用一个可以转、可以动手的 3D 实验把它讲明白。">
 <meta name="twitter:image" content="https://littlewood.io/og-index.png">
-<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=7">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=7">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=7">
-<link rel="stylesheet" href="./site.css?v=4">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=8">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=8">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="./design.css?v=1">
 <style>
-body{overflow-x:hidden}
-.skip-link{position:fixed;left:16px;top:12px;z-index:100;background:var(--panel-solid);color:var(--chalk);border:1px solid var(--line);padding:8px 14px;border-radius:9px;transform:translateY(-160%);box-shadow:0 4px 18px rgba(0,0,0,.5);transition:transform .15s}
-.skip-link:focus{transform:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
 
-.brand{position:absolute;left:max(24px,calc((100vw - 1120px) / 2 + 24px));top:24px;z-index:5;display:inline-flex;align-items:center;gap:11px;color:var(--chalk-muted);text-decoration:none;font-size:.98rem;font-weight:700;letter-spacing:.06em;transition:color .15s}
-.brand svg{width:36px;height:36px;flex:none;transition:filter .2s,transform .2s}
-.brand:hover,.brand:focus-visible{color:var(--yellow)}
-.brand:hover svg{filter:drop-shadow(0 0 10px rgba(255,216,107,.38));transform:translateY(-.5px)}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Masthead */
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead .wrap{
+  height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.masthead nav{display:flex;align-items:center;gap:24px;font-size:.88rem}
+.masthead nav a{color:var(--ink-2);text-decoration:none;font-weight:500;transition:color .14s}
+.masthead nav a:hover{color:var(--accent)}
+.masthead .count{font-family:var(--font-mono);font-size:.78rem;color:var(--ink-3);letter-spacing:.04em}
 
-/* 首屏：全屏点阵地形 + 一句话 */
-.hero{position:relative;min-height:clamp(440px,60vh,640px);min-height:clamp(440px,60svh,640px);display:flex;align-items:center;overflow:hidden}
+/* Asymmetric Editorial Cover */
+.cover{padding:clamp(36px,6vw,72px) 0 clamp(44px,6vw,76px);border-bottom:1px solid var(--rule)}
+.cover-grid{
+  display:grid;
+  grid-template-columns:minmax(0,.94fr) minmax(0,1.16fr);
+  gap:clamp(28px,4.5vw,64px);
+  align-items:center;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:.76rem;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
+  margin:0 0 18px;
+}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.cover h1{
+  margin:0 0 22px;
+  font-family:var(--font-serif);
+  font-size:clamp(2.5rem,4.6vw,4.1rem);
+  font-weight:700;line-height:1.14;letter-spacing:-.015em;
+  color:var(--ink);
+}
+.cover .lead{
+  margin:0 0 30px;max-width:27em;
+  font-size:1.05rem;line-height:1.78;color:var(--ink-2);
+}
+.cover-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 22px;border-radius:var(--radius-md);
+  background:var(--ink);color:var(--paper);
+  font-size:.92rem;font-weight:600;text-decoration:none;
+  transition:background .15s,transform .15s;
+}
+.btn-primary:hover{background:var(--accent)}
+.btn-primary:active{transform:translateY(1px)}
+.link-quiet{
+  font-size:.9rem;font-weight:500;color:var(--ink-2);
+  text-decoration:none;border-bottom:1px solid var(--rule-strong);padding-bottom:2px;
+  transition:color .14s,border-color .14s;
+}
+.link-quiet:hover{color:var(--ink);border-color:var(--ink)}
+
+/* Framed Obsidian 3D Vitrine */
+.vitrine-frame{
+  border:1px solid var(--ink);
+  border-radius:var(--radius-md);
+  overflow:hidden;
+  background:var(--stage);
+}
+.vitrine-stage{
+  position:relative;aspect-ratio:16 / 10.6;width:100%;background:var(--stage);overflow:hidden;
+}
 #field{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero::after{content:"";position:absolute;inset:auto 0 0;height:130px;background:linear-gradient(transparent,var(--board));pointer-events:none}
-.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(6,7,18,.92) 0%,rgba(6,7,18,.58) 36%,transparent 60%);pointer-events:none}
-.hero-copy{position:relative;z-index:2;width:100%;max-width:1120px;margin:0 auto;padding:90px 24px 56px}
-.hero h1{margin:0;font-weight:800;font-size:clamp(2.2rem,4.8vw,3.9rem);line-height:1.18;letter-spacing:.02em;color:var(--heading);background:linear-gradient(118deg,#ffffff 0%,#dce6ff 46%,#5ef5cc 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
-@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.js .hero-copy>*{animation:up .8s cubic-bezier(.2,.75,.2,1) backwards}
-.js .hero-copy>*:nth-child(2){animation-delay:.1s}
-
-/* 图解列表：默认 3 列可扩展，恰好 4 篇时自动 2×2 平衡排布 */
-#list{max-width:1120px;margin:0 auto;padding:28px 24px 104px;scroll-margin-top:24px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.grid:has(> :nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
-a.card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:18px;color:var(--chalk);text-decoration:none;transition:transform .22s cubic-bezier(.2,.75,.2,1),border-color .22s,box-shadow .22s}
-a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:rgba(94,245,204,.46);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 52px rgba(0,0,0,.62),0 0 28px rgba(94,245,204,.12)}
-.card .thumb-wrap{position:relative;overflow:hidden;background:#050510;border-bottom:1px solid var(--line)}
-.card .thumb-wrap::after{content:"";position:absolute;inset:auto 0 0;height:36px;background:linear-gradient(transparent,rgba(10,12,28,.55));pointer-events:none}
-.card .thumb{display:block;width:100%;height:auto;aspect-ratio:320/156;object-fit:cover;transition:transform .45s cubic-bezier(.2,.75,.2,1)}
-a.card:hover .thumb{transform:scale(1.03)}
-.card .body{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1;padding:18px 24px 24px}
-.card .tag{font-size:.75rem;line-height:1.2;font-weight:600;letter-spacing:.08em;color:#9eb0e0;padding:3px 10px;border-radius:999px;background:rgba(140,165,255,.09);border:1px solid rgba(150,172,255,.16)}
-.card h3{margin:0;font-size:1.2rem;line-height:1.5;font-weight:700;color:var(--heading);text-wrap:balance;transition:color .18s}
-a.card:hover h3{color:var(--yellow)}
-.nowrap{white-space:nowrap}
-
-
-/* 大屏：内容列放宽，标语和卡片跟着放大 */
-@media (min-width:1600px){
-  .hero-copy,#list{max-width:1280px}
-  .brand{left:max(24px,calc((100vw - 1280px) / 2 + 24px))}
-  .hero h1{font-size:clamp(2.2rem,4.8vw,4.4rem)}
-  .grid{gap:28px}
-  #list{padding-top:36px}
-  .card h3{font-size:1.3rem}
+.vitrine-caption{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 14px;
+  background:var(--paper-raised);
+  border-top:1px solid var(--rule);
+  font-size:.78rem;color:var(--ink-3);
 }
+.vitrine-caption .fig{font-family:var(--font-mono);letter-spacing:.02em}
+.vitrine-caption a{
+  color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap;
+  transition:color .14s;
+}
+.vitrine-caption a:hover{color:var(--accent)}
+
+/* Catalogue Section */
+.catalogue{padding:clamp(44px,6vw,72px) 0 clamp(64px,8vw,104px)}
+.cat-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;
+  padding-bottom:16px;margin-bottom:32px;
+  border-bottom:1px solid var(--rule);
+}
+.cat-head h2{
+  margin:0;font-family:var(--font-serif);font-size:1.55rem;font-weight:700;color:var(--ink);
+}
+.filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.filters button{
+  margin:0;padding:5px 12px;border-radius:var(--radius-sm);
+  border:1px solid transparent;background:transparent;
+  color:var(--ink-2);font-size:.84rem;font-weight:500;cursor:pointer;
+  transition:color .14s,background .14s,border-color .14s;
+}
+.filters button:hover{color:var(--ink);background:var(--paper-sunk)}
+.filters button[aria-pressed="true"]{
+  color:var(--paper);background:var(--ink);border-color:var(--ink);font-weight:600;
+}
+
+/* Museum-Plate 2-Column Index (scales cleanly to any number of experiments) */
+.plates{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:28px;
+}
+a.plate{
+  display:flex;flex-direction:column;min-width:0;
+  background:var(--paper-raised);
+  border:1px solid var(--rule);
+  border-radius:var(--radius-md);
+  overflow:hidden;text-decoration:none;
+  transition:border-color .18s,transform .18s;
+}
+a.plate[hidden]{display:none}
+a.plate:hover{border-color:var(--ink);transform:translateY(-2px)}
+.plate-media{
+  position:relative;overflow:hidden;
+  background:var(--stage);
+  aspect-ratio:2 / 1;
+  border-bottom:1px solid var(--rule);
+}
+.plate-media img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .45s cubic-bezier(.2,.75,.2,1);
+}
+a.plate:hover .plate-media img{transform:scale(1.025)}
+.plate-body{
+  display:flex;flex-direction:column;gap:8px;flex:1;
+  padding:20px 22px 24px;
+}
+.plate-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-family:var(--font-mono);font-size:.76rem;color:var(--ink-3);letter-spacing:.03em;
+}
+.plate-meta .arrow{
+  font-family:var(--font-sans);font-size:.95rem;color:var(--ink-3);
+  transition:transform .16s,color .16s;
+}
+a.plate:hover .plate-meta .arrow{color:var(--accent);transform:translate(2px,-2px)}
+.plate h3{
+  margin:0;
+  font-family:var(--font-serif);
+  font-size:1.24rem;font-weight:700;line-height:1.42;
+  color:var(--ink);text-wrap:balance;
+  transition:color .15s;
+}
+a.plate:hover h3{color:var(--accent)}
+.plate .summary{
+  margin:2px 0 0;font-size:.87rem;line-height:1.62;color:var(--ink-2);
+}
+
 @media (max-width:960px){
-  .grid,.grid:has(> :nth-child(4):last-child){grid-template-columns:1fr;gap:16px}
-  a.card{flex-direction:row;align-items:stretch}
-  .card .thumb-wrap{width:44%;max-width:360px;align-self:stretch;border-bottom:0;border-right:1px solid var(--line)}
-  .card .thumb{height:100%}
-  .card .body{justify-content:center;padding:20px 24px}
-  .card h3{font-size:1.25rem}
+  .cover-grid{grid-template-columns:1fr;gap:32px}
+  .cover .lead{max-width:none}
 }
-@media (max-width:640px){
-  body{font-size:15px}.brand{left:16px;top:16px}.brand svg{width:32px;height:32px}.hero{min-height:clamp(440px,60vh,600px);min-height:clamp(440px,60svh,600px);align-items:flex-start}.hero-copy{padding:72px 16px 0}
-  .hero h1{font-size:clamp(2.1rem,9.2vw,2.6rem)}
-  a.card{flex-direction:column}.card .thumb-wrap{width:100%;max-width:none;border-right:0;border-bottom:1px solid var(--line)}.card .thumb{height:auto}.card .body{padding:16px 20px 20px}.card h3{font-size:1.12rem}#list{padding:20px 16px 72px}.grid{gap:16px}
-  .hero::before{background:linear-gradient(180deg,rgba(6,7,18,.5) 0%,rgba(6,7,18,.86) 42%,rgba(6,7,18,.35) 62%,transparent 80%)}
+@media (max-width:740px){
+  .masthead .count{display:none}
+  .plates{grid-template-columns:1fr;gap:20px}
+  .plate-body{padding:16px 18px 20px}
+  .plate h3{font-size:1.15rem}
 }
 </style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Littlewood","url":"https://littlewood.io/","description":"直觉之外，另有秩序。每篇只问一个看起来不可能的科学问题，用一个可以转、可以动手的 3D 实验把它讲明白。","inLanguage":"zh-CN"}
+</script>
 </head>
 <body>
-<script>document.documentElement.className+=" js";</script>
-<a class="skip-link" href="#list">跳到图解列表</a>
+<a class="skip-link" href="#catalogue">跳到实验目录</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Littlewood 首页">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=4#mark"/></svg>
+      <span>Littlewood</span>
+    </a>
+    <nav aria-label="主导航">
+      <a href="#catalogue">实验目录</a>
+      <span class="count">04 篇 3D 实验</span>
+    </nav>
+  </div>
+</header>
 
 <main id="main-content">
-  <section class="hero" aria-labelledby="site-title">
-    <canvas id="field" aria-hidden="true"></canvas>
-    <a class="brand" href="./" aria-label="Littlewood 首页"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=3#mark"/></svg>Littlewood</a>
-    <div class="hero-copy">
-      <h1 id="site-title">直觉之外，<br>另有秩序。</h1>
+  <section class="cover" aria-labelledby="site-title">
+    <div class="wrap cover-grid">
+      <div class="cover-copy">
+        <p class="eyebrow">Interactive 3D Science</p>
+        <h1 id="site-title">直觉之外，<br>另有秩序。</h1>
+        <p class="lead">每篇只问一个看起来不可能的科学问题，用一个可以旋转、可以动手的 3D 实验，把它背后的几何与物理规律讲明白。</p>
+        <div class="cover-actions">
+          <a class="btn-primary" href="./bistable-sphere">开始最新实验 →</a>
+          <a class="link-quiet" href="#catalogue">浏览全部 4 篇</a>
+        </div>
+      </div>
+
+      <figure class="vitrine-frame" style="margin:0">
+        <div class="vitrine-stage">
+          <canvas id="field" aria-hidden="true"></canvas>
+        </div>
+        <figcaption class="vitrine-caption">
+          <span class="fig">FIG. 00 · 黎曼 ζ 函数零点地形示意</span>
+          <a href="./riemann-hypothesis">打开实验 ↗</a>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <section id="list" aria-labelledby="list-title">
-    <h2 id="list-title" class="sr-only">图解</h2>
-    <div class="grid">
+  <section id="catalogue" class="catalogue" aria-labelledby="catalogue-title">
+    <div class="wrap">
+      <div class="cat-head">
+        <h2 id="catalogue-title">全部实验</h2>
+        <div class="filters" role="group" aria-label="按主题筛选">
+          <button type="button" data-filter="all" aria-pressed="true">全部 · 4</button>
+          <button type="button" data-filter="perception" aria-pressed="false">感知与视觉</button>
+          <button type="button" data-filter="math" aria-pressed="false">数论</button>
+          <button type="button" data-filter="physics" aria-pressed="false">流体静力学</button>
+        </div>
+      </div>
 
-  <a class="card glass" href="./bistable-sphere">
-    <div class="thumb-wrap"><img class="thumb" src="./thumb-bistable-sphere.webp?v=3" width="960" height="468" alt="单向流动彩色短纹的双稳态旋转球，外凸与内凹两种立体解投影完全相同"></div>
-    <div class="body">
-      <span class="tag">感知与视觉</span>
-      <h3>画面没变，为什么<span class="nowrap">只靠想</span>就能让球倒转？</h3>
-    </div>
-  </a>
+      <div class="plates" id="plates">
+        <a class="plate" href="./bistable-sphere" data-cat="perception">
+          <div class="plate-media">
+            <img src="./thumb-bistable-sphere.webp?v=3" width="960" height="468" alt="单向流动彩色短纹的双稳态旋转球">
+          </div>
+          <div class="plate-body">
+            <div class="plate-meta"><span>01 · 感知与视觉</span><span class="arrow" aria-hidden="true">↗</span></div>
+            <h3>画面没变，为什么<span class="nowrap">只靠想</span>就能让球倒转？</h3>
+            <p class="summary">只有一层单向流动的彩色短纹：从侧面拉开看清外凸与内凹两解，或直接“站进球内”感受反转。</p>
+          </div>
+        </a>
 
-  <a class="card glass" href="./riemann-hypothesis">
-    <div class="thumb-wrap"><img class="thumb" src="./thumb-riemann-hypothesis.webp?v=1" width="960" height="468" alt="黎曼 ζ 函数的零点地形，前 20 个零点落在谷底的临界线上"></div>
-    <div class="body">
-      <span class="tag">数论</span>
-      <h3>黎曼猜想：<span class="nowrap">所有零点</span>都在一条线上吗？</h3>
-    </div>
-  </a>
+        <a class="plate" href="./riemann-hypothesis" data-cat="math">
+          <div class="plate-media">
+            <img src="./thumb-riemann-hypothesis.webp?v=1" width="960" height="468" alt="黎曼 ζ 函数的零点地形，前 20 个零点落在谷底的临界线上">
+          </div>
+          <div class="plate-body">
+            <div class="plate-meta"><span>02 · 数论</span><span class="arrow" aria-hidden="true">↗</span></div>
+            <h3>黎曼猜想：<span class="nowrap">所有零点</span>都在一条线上吗？</h3>
+            <p class="summary">把零点逐个投入临界线谷底，或放进一个假想反例，看它为何被迫对称地四个一组出现。</p>
+          </div>
+        </a>
 
-  <a class="card glass" href="./space-acrophobia">
-    <div class="thumb-wrap"><img class="thumb" src="./thumb-space-acrophobia.webp?v=2" width="960" height="468" alt="航天员抓着空间站扶手，脚下是地球，红色箭头标出大脑认定的“下”"></div>
-    <div class="body">
-      <span class="tag">感知与参照系</span>
-      <h3>在太空失重，还会恐高吗？</h3>
-    </div>
-  </a>
+        <a class="plate" href="./space-acrophobia" data-cat="perception">
+          <div class="plate-media">
+            <img src="./thumb-space-acrophobia.webp?v=2" width="960" height="468" alt="航天员抓着空间站扶手，脚下是地球，红色箭头标出大脑认定的“下”">
+          </div>
+          <div class="plate-body">
+            <div class="plate-meta"><span>03 · 感知与参照系</span><span class="arrow" aria-hidden="true">↗</span></div>
+            <h3>在太空失重，还会恐高吗？</h3>
+            <p class="summary">切到航天员头盔视角低头望向 400 km 下的地球，再把身体转到头朝下，看恐惧如何瞬间消失。</p>
+          </div>
+        </a>
 
-  <a class="card glass" href="./hydrostatic-paradox">
-    <div class="thumb-wrap"><img class="thumb" src="./thumb-hydrostatic-paradox.webp?v=2" width="960" height="468" alt="斜面水槽里插入第二块挡板，两板之间只剩一层薄水，橙色和紫色箭头从两侧顶住"></div>
-    <div class="body">
-      <span class="tag">流体静力学</span>
-      <h3>为什么 <span class="nowrap">1 千克</span>的薄层水，仍可能让挡板承受 <span class="nowrap">1000 吨力</span>？</h3>
-    </div>
-  </a>
-
+        <a class="plate" href="./hydrostatic-paradox" data-cat="physics">
+          <div class="plate-media">
+            <img src="./thumb-hydrostatic-paradox.webp?v=2" width="960" height="468" alt="斜面水槽里插入第二块挡板，两板之间只剩一层薄水">
+          </div>
+          <div class="plate-body">
+            <div class="plate-meta"><span>04 · 流体静力学</span><span class="arrow" aria-hidden="true">↗</span></div>
+            <h3>为什么 <span class="nowrap">1 千克</span>的薄层水，仍可能让挡板承受 <span class="nowrap">1000 吨力</span>？</h3>
+            <p class="summary">在斜面水槽里插进第二块挡板、拖动缝隙宽度、一键换成固体，看清静水压强为何只看深度。</p>
+          </div>
+        </a>
+      </div>
     </div>
   </section>
 </main>
 
-<!-- Three.js r128 自托管（CSP 只允许 self）：首屏背景用黎曼页同一个场景 -->
+<footer class="site-footer">
+  <div class="inner">
+    <a class="brand" href="./" aria-label="Littlewood">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=4#mark"/></svg>
+      <span>Littlewood</span>
+    </a>
+    <div class="meta">
+      <span>直觉之外，另有秩序</span>
+      <span>·</span>
+      <span>浏览器本地 3D 实时渲染</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// 主题筛选（无依赖，随未来案例增加自动适用）
+const filterBtns = document.querySelectorAll('.filters button');
+const plates = document.querySelectorAll('#plates .plate');
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const f = btn.dataset.filter;
+    filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    plates.forEach(p => { p.hidden = f !== 'all' && p.dataset.cat !== f; });
+  });
+});
+</script>
+
+<!-- Three.js r128 自托管（CSP 只允许 self）：封面观测窗里的实时黎曼地形 -->
 <script type="importmap">
 {"imports":{"three":"./vendor/three-r128/build/three.module.js"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
-// 首屏背景：黎曼页的地形搬过来做背景。高度 ∝ 偏离临界线的距离，零点锁在谷底；自动环绕，鼠标轻微视差。
+
 const canvas = document.getElementById('field');
-const hero = canvas.parentElement;
+const box = canvas.parentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = !window.matchMedia('(pointer: coarse)').matches;
 
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
 } catch (e) { canvas.remove(); throw e; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setClearColor(0x000000, 0);
+renderer.setClearColor(0x090a0d, 1);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x050510, 0.015);
+scene.fog = new THREE.FogExp2(0x090a0d, 0.018);
 const world = new THREE.Group();
 scene.add(world);
 
-const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
+const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 1000);
 const target = new THREE.Vector3();
 
 scene.add(new THREE.AmbientLight(0x404060));
@@ -178,7 +360,6 @@ const pointLight = new THREE.PointLight(0x66ffcc, 1.5, 30);
 pointLight.position.set(0, 2, 0);
 world.add(pointLight);
 
-// 前 20 个非平凡零点的虚部
 const zeroHeights = [
   14.134725, 21.022040, 25.010858, 30.424876, 32.935062,
   37.586178, 40.918719, 43.327073, 48.005151, 49.773832,
@@ -191,7 +372,6 @@ const SCALE_X = 6, SCALE_Z = 18 / T_RANGE;
 const sigmaToX = s => (s - 0.5) * SCALE_X;
 const tToZ = t => (t - T_CENTER) * SCALE_Z;
 
-// 临界线：细发光圆柱 + 外层光晕（与黎曼页保持一致）
 const LINE_LEN = tToZ(T_MAX) - tToZ(T_MIN);
 const criticalLine = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, LINE_LEN, 10), new THREE.MeshBasicMaterial({ color: 0xa0ffe0 }));
 criticalLine.rotation.x = Math.PI / 2;
@@ -202,7 +382,6 @@ glowLine.rotation.copy(criticalLine.rotation);
 glowLine.position.copy(criticalLine.position);
 world.add(glowLine);
 
-// 零点：发光球 + 光晕；圆点纹理给地形使用
 function glowTexture(inner = '255,220,100', mid = '255,180,50', outer = '255,150,0') {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d').createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -224,7 +403,6 @@ zeroHeights.forEach((t, i) => {
   world.add(sp); sprites.push(sp);
 });
 
-// 粒子地形（圆点 + 半透明曲面，与黎曼页统一）
 const GX = 80, GZ = 150, N = GX * GZ;
 const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
 const low = new THREE.Color(0x33ffaa), high = new THREE.Color(0x6688ff), mix = new THREE.Color();
@@ -251,13 +429,12 @@ for (let ix = 0; ix < GX - 1; ix++) for (let iz = 0; iz < GZ - 1; iz++) {
 }
 const surfGeom = new THREE.BufferGeometry();
 surfGeom.setAttribute('position', posAttr); surfGeom.setAttribute('color', colAttr); surfGeom.setIndex(surfIdx);
-const surf = new THREE.Mesh(surfGeom, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthWrite: false }));
+const surf = new THREE.Mesh(surfGeom, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
 surf.renderOrder = -1;
 world.add(surf);
-world.add(new THREE.Points(terrainGeom, new THREE.PointsMaterial({ size: 0.15, map: dotMap, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
+world.add(new THREE.Points(terrainGeom, new THREE.PointsMaterial({ size: 0.16, map: dotMap, vertexColors: true, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false })));
 
-// 谷底漂浮粒子
-const EXTRA = 600, ePos = new Float32Array(EXTRA * 3), eCol = new Float32Array(EXTRA * 3);
+const EXTRA = 500, ePos = new Float32Array(EXTRA * 3), eCol = new Float32Array(EXTRA * 3);
 const mint = new THREE.Color(0x66ffcc), gold = new THREE.Color(0xffd966);
 for (let i = 0; i < EXTRA; i++) {
   ePos[i * 3] = sigmaToX(0.3 + Math.random() * 0.4); ePos[i * 3 + 1] = Math.random() * 0.3 + 0.1; ePos[i * 3 + 2] = tToZ(T_MIN + Math.random() * T_RANGE);
@@ -270,32 +447,31 @@ extraGeom.setAttribute('color', new THREE.BufferAttribute(eCol, 3));
 const extra = new THREE.Points(extraGeom, new THREE.PointsMaterial({ size: 0.1, map: dotMap, vertexColors: true, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
 world.add(extra);
 
-// 布局：桌面把地形放到右下，手机放到下半屏
-let W = 1, H = 1, small = false;
+world.position.set(0, -1.0, 0);
+
+let W = 1, H = 1;
 function resize() {
-  const r = hero.getBoundingClientRect();
-  W = Math.max(1, r.width); H = Math.max(1, r.height); small = W < 700;
+  const r = box.getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height);
   renderer.setSize(W, H, false);
   camera.aspect = W / H; camera.updateProjectionMatrix();
-  world.position.set(small ? 0.5 : 6, small ? -7.5 : -1.5, 0);
 }
 
-// 自动环绕 + 视差
-let angle = 0.42, mx = 0, my = 0, px = 0, py = 0, raf = 0, visible = true, last = performance.now();
+let angle = 0.56, mx = 0, my = 0, px = 0, py = 0, raf = 0, visible = true, last = performance.now();
 const clock = new THREE.Clock();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const elapsed = clock.getElapsedTime();
   if (!reduceMotion) {
-    angle += dt * 0.0628;
-    spheres.forEach(m => { const k = 1 + 0.3 * Math.sin(elapsed * 2.5 + m.userData.phase); m.scale.set(k, k, k); });
-    sprites.forEach(sp => { const k = 0.7 + 0.15 * Math.sin(elapsed * 2 + sp.position.z * 0.5); sp.scale.set(k, k, 1); });
-    extra.rotation.y += 0.0005;
+    angle += dt * 0.08;
+    spheres.forEach(m => { const k = 1 + 0.25 * Math.sin(elapsed * 2.4 + m.userData.phase); m.scale.set(k, k, k); });
+    sprites.forEach(sp => { const k = 0.72 + 0.14 * Math.sin(elapsed * 2 + sp.position.z * 0.5); sp.scale.set(k, k, 1); });
+    extra.rotation.y += dt * 0.03;
   }
-  px += (mx - px) * 0.04; py += (my - py) * 0.04;
-  const radius = small ? 26 : 21;
-  camera.position.set(Math.sin(angle) * radius, 6 + py * 0.8, Math.cos(angle) * radius);
-  target.set(-px * 0.8, 0, 0);
+  px += (mx - px) * 0.05; py += (my - py) * 0.05;
+  const radius = 17.5;
+  camera.position.set(Math.sin(angle) * radius, 5.2 + py * 0.7, Math.cos(angle) * radius);
+  target.set(-px * 0.7, 0.2, 0);
   camera.lookAt(target);
   renderer.render(scene, camera);
   if (!reduceMotion && visible) raf = requestAnimationFrame(frame);
@@ -304,15 +480,17 @@ function start() { if (!raf && !reduceMotion) { last = performance.now(); raf = 
 function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
 
 resize();
-window.addEventListener('resize', () => { resize(); if (reduceMotion) frame(performance.now()); }, { passive: true });
-if (finePointer) window.addEventListener('pointermove', e => { mx = (e.clientX / W - 0.5) * 2; my = (e.clientY / H - 0.5) * 2; }, { passive: true });
+if (window.ResizeObserver) new ResizeObserver(() => { resize(); if (reduceMotion) frame(performance.now()); }).observe(box);
+else window.addEventListener('resize', () => { resize(); if (reduceMotion) frame(performance.now()); }, { passive: true });
+if (finePointer) box.addEventListener('pointermove', e => {
+  const r = box.getBoundingClientRect();
+  mx = ((e.clientX - r.left) / W - 0.5) * 2;
+  my = ((e.clientY - r.top) / H - 0.5) * 2;
+}, { passive: true });
 let inView = true;
 document.addEventListener('visibilitychange', () => { visible = !document.hidden && inView; visible ? start() : stop(); });
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { inView = es[0].isIntersecting; visible = inView && !document.hidden; visible ? start() : stop(); }).observe(canvas);
 if (reduceMotion) frame(performance.now()); else start();
-</script>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"Littlewood","url":"https://littlewood.io/","description":"直觉之外，另有秩序。","inLanguage":"zh-CN"}
 </script>
 </body>
 </html>
