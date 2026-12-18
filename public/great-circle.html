@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地图上绕去北极的大弯航线，为什么反而是最短的直线？ · Littlewood</title>
+<meta name="description" content="从北京飞往纽约，在平面世界地图上航线向北划出一条逼近北极的大弧，看起来绕了一大圈。把 3D 地球亲手摊平为墨卡托地图，让两架等速飞机同步起飞：高纬度的水平拉伸把真正的直线掰弯了。">
+<link rel="canonical" href="https://littlewood.io/great-circle">
+<meta name="theme-color" content="#F5F2EB">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Littlewood">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://littlewood.io/great-circle">
+<meta property="og:title" content="地图上绕去北极的大弯航线，为什么反而是最短的直线？">
+<meta property="og:description" content="在 3D 地球上，逼近北极的大圆航线才是绷得最紧的直线；把球面摊成墨卡托平面，高纬度被剧烈拉宽，才把真直线掰成了大弯。">
+<meta property="og:image" content="https://littlewood.io/og-great-circle.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="一颗可连续展开为墨卡托平面地图的 3D 地球，橙色北极航线与青色地图直线从北京飞往纽约">
+<meta property="article:published_time" content="2026-12-18">
+<meta property="article:modified_time" content="2026-12-18">
+<meta property="article:section" content="几何与投影">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="地图上绕去北极的大弯航线，为什么反而是最短的直线？">
+<meta property="twitter:description" content="把 3D 地球展开成平面地图，看两架同速飞机从北京飞向纽约：北极航线少飞三千多公里。">
+<meta name="twitter:image" content="https://littlewood.io/og-great-circle.png">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=8">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=8">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="./design.css?v=1">
+<link rel="stylesheet" href="./scene.css?v=8">
+<style>
+/* 本页高对比纸面语义色：北极航线朱橙、地图直线青绿、省程提示赭金 */
+.panel .gc,.readout .gc{color:var(--sem-orange);font-weight:600}
+.panel .rhumb,.readout .rhumb{color:var(--sem-teal);font-weight:600}
+.readout .save{color:var(--sem-ochre);font-weight:600}
+.controls #flatBtn[aria-pressed="true"]{background:var(--sem-orange);border-color:var(--sem-orange);color:#FFF}
+.controls #raceBtn:active{background:var(--sem-teal);border-color:var(--sem-teal);color:#FFF}
+.controls .ctl{--slider-accent:var(--sem-orange)}
+.tag.city{color:#F5F2EB;border-color:rgba(245,242,235,.42)}
+.tag.pole{color:#ffd86b;border-color:rgba(255,216,107,.5)}
+.tag.gc{color:#ff8b60;border-color:rgba(255,139,96,.52)}
+.tag.rhumb{color:#5ef5cc;border-color:rgba(94,245,204,.48)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"地图上绕去北极的大弯航线，为什么反而是最短的直线？","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"Littlewood"},"publisher":{"@type":"Organization","name":"Littlewood"},"mainEntityOfPage":"https://littlewood.io/great-circle","image":"https://littlewood.io/og-great-circle.png"}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=4#mark"/></svg><span>Littlewood</span></a>
+  <nav class="exp-nav" aria-label="切换实验">
+    <a href="./bistable-sphere"><span class="num">01</span>旋转球</a>
+    <a href="./riemann-hypothesis"><span class="num">02</span>黎曼猜想</a>
+    <a href="./space-acrophobia"><span class="num">03</span>太空恐高</a>
+    <a href="./hydrostatic-paradox"><span class="num">04</span>静水压强</a>
+    <a href="./tennis-racket-theorem"><span class="num">05</span>太空扳手</a>
+    <a href="./great-circle" aria-current="page"><span class="num">06</span>北极航线</a>
+    <a href="./gravity-assist"><span class="num">07</span>引力弹弓</a>
+    <a href="./straight-line-curve"><span class="num">08</span>直棍穿弯缝</a>
+    <a href="./mobius-cut"><span class="num">09</span>莫比乌斯带</a>
+    <a href="./brachistochrone"><span class="num">10</span>最速降线</a>
+  </nav>
+  <span class="series">几何与投影</span>
+</header>
+<main class="workspace">
+<div class="stage">
+  <div id="tags" aria-hidden="true">
+    <span class="tag city" id="tagBJ">北京</span>
+    <span class="tag city" id="tagNY">纽约</span>
+    <span class="tag pole" id="tagPole">北极</span>
+    <span class="tag gc" id="tagGC">北极航线</span>
+    <span class="tag rhumb" id="tagRhumb">地图直线</span>
+  </div>
+</div>
+<aside class="panel">
+  <p class="eyebrow">EXPERIMENT 06 · 几何与投影</p>
+  <h1>地图上绕去北极的大弯航线，为什么反而是最短的直线？</h1>
+  <p>从北京（40°N）飞往纬度几乎相同的纽约（41°N），墙上的世界地图却把航线画成一条向北冲向北极圈的巨大拱门，看上去平白无故绕了远路。</p>
+  <p class="answer">在 3D 球面上，那条掠过北极的<span class="gc">大圆航线</span>才是绷得最紧的直线；是平面墨卡托地图把高纬度纬圈硬生生横向扯宽，才把真直线掰成了大弯，而地图上笔直的<span class="rhumb">纬线路径</span>反而弯绕在球体腰部。</p>
+  <div class="deck">
+    <div class="controls">
+      <div class="row">
+        <button id="flatBtn" type="button" aria-pressed="false">展开为平面地图</button>
+        <button id="raceBtn" type="button">同步起飞对比</button>
+      </div>
+      <div class="ctl">
+        <label for="flatSlider">展开程度</label>
+        <input id="flatSlider" type="range" min="0" max="100" step="1" value="0" autocomplete="off">
+        <output id="flatOut" for="flatSlider">0%（3D 地球）</output>
+      </div>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="nums" id="nums"><span class="gc">北极航线 10 990 km</span><span class="rhumb">地图直线 14 380 km</span><span class="save">少飞 3 390 km · 快 24%</span></div>
+      <p class="insight" id="insight">在 3D 地球上直接俯瞰：橙色航线干脆利落地斜切过北极点旁，青色“地图直线”反而顺着 40°N 绕了一个大弯。两架同速飞机从北京起飞，橙色飞机会领先四分之一程抵达纽约。</p>
+    </div>
+  </div>
+  <details>
+    <summary>为什么会这样？</summary>
+    <p>球面上任意两点间的最短路径，是经过这两点与地心的平面截球面得到的大圆弧（测地线）。北京（116.4°E）与纽约（74.0°W）经度相差近 170°，几乎处在北半球相对的两侧——像从橘子一侧越过顶部走向对面一样，贴近北极切过去远比沿着 40°N 纬圈绕半圈短得多。</p>
+    <p>但球面无法无拉伸地摊平。墨卡托投影为了保持局部方向角不变，把北纬 <i>φ</i> 处原本只有赤道 cos <i>φ</i> 长的纬圈，强行拉成与赤道一样宽（放大 1 / cos <i>φ</i> 倍，北纬 75° 处被拉宽了近 3.9 倍！）。点击“展开为平面地图”，盯着金色的高纬圆环如何被扯成通天长线——你甚至会看到同速飞行的橙色飞机在高纬图面上突然“加速”，因为那里的每一厘米地图代表的实际距离要短得多。</p>
+  </details>
+  <div class="legend">
+    <p>航程按标准球体地球（<i>R</i> = 6 371 km）精确计算，未含空域绕飞与高空风，速度比例为概念示例；快捷键 R 复位、Space 暂停。</p>
+    <p>直觉之外，另有秩序 · 出处：Gerardus Mercator (1569) 世界海图投影；Carl Friedrich Gauss (1827)《绝妙定理》。</p>
+  </div>
+  <nav class="next-nav" aria-label="继续浏览">
+    <a href="./"><span class="label">目录</span>全部实验</a>
+    <a href="./gravity-assist"><span class="label">下一篇</span>引力弹弓 →</a>
+  </nav>
+</aside>
+</main>
+
+<!-- Three.js r128 自托管（CSP 只允许 self） -->
+<script type="importmap">
+{"imports":{"three":"./vendor/three-r128/build/three.module.js","three/addons/":"./vendor/three-r128/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { fitStage, createLoop } from './scene.js?v=6';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+// --- 场景、相机、渲染器 ---
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060912);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+const GLOBE_CAM_POS = new THREE.Vector3(0.24, 4.35, 4.85);
+const GLOBE_TARGET = new THREE.Vector3(0.05, 0.72, 0);
+const FLAT_CAM_POS = new THREE.Vector3(0.32, 1.48, 7.65);
+const FLAT_TARGET = new THREE.Vector3(0.32, 1.48, 0);
+camera.position.copy(GLOBE_CAM_POS);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(GLOBE_TARGET);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minDistance = 3.4;
+controls.maxDistance = 16;
+
+// --- 柔和星空 ---
+{
+  let seed = 20261218;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const n = 1000;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const u = rand() * 2 - 1;
+    const phi = rand() * Math.PI * 2;
+    const r = 46 + rand() * 36;
+    const s = Math.sqrt(Math.max(0, 1 - u * u));
+    pos[i * 3] = r * s * Math.cos(phi);
+    pos[i * 3 + 1] = r * u;
+    pos[i * 3 + 2] = r * s * Math.sin(phi);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({ color: 0xcfe0ff, size: 1.45, sizeAttenuation: false, transparent: true, opacity: 0.48 })
+  ));
+}
+
+// --- 灯光 ---
+scene.add(new THREE.HemisphereLight(0xb8d0ff, 0x162238, 0.92));
+scene.add(new THREE.AmbientLight(0x283652, 0.65));
+const sunLight = new THREE.DirectionalLight(0xfff7ec, 1.15);
+sunLight.position.set(5, 9, 10);
+scene.add(sunLight);
+
+// --- 球面 ↔ 墨卡托平面连续几何变形 ---
+// 以 180°E（太平洋）为中心，u = lon - π ∈ [-π, π]，确保北京(116.4°E)在左、纽约(286.0°E)在右，
+// 两条航线全程连续无接缝割裂！
+const R = 2.4;
+const R_MAP = 1.18; // 精确 Web 墨卡托比例：宽度 2π·R_MAP，高度 ±π·R_MAP（±85.05°）
+const MAX_MERC_LAT = 85.051129 * Math.PI / 180;
+const EARTH_RADIUS_KM = 6371;
+const DEG = Math.PI / 180;
+
+function lonDegToU(lonDeg) {
+  const lon360 = ((lonDeg % 360) + 360) % 360;
+  return (lon360 - 180) * DEG;
+}
+
+function mercY(latRad) {
+  const clamped = Math.max(-MAX_MERC_LAT, Math.min(MAX_MERC_LAT, latRad));
+  return R_MAP * Math.log(Math.tan(Math.PI * 0.25 + clamped * 0.5));
+}
+
+function invMercY(my) {
+  return 2 * Math.atan(Math.exp(my / R_MAP)) - Math.PI * 0.5;
+}
+
+function smoothstep(a, b, x) {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+// k = 0 为精确 3D 球体，k = 1 为精确平面墨卡托地图，中间过程沿背面本初子午线平滑展开无翻转
+function morphPos(lat, u, k, alt, outPos, outNorm) {
+  const cosLat = Math.cos(lat);
+  const sinLat = Math.sin(lat);
+  const oneMinusK = 1 - k;
+  const bend = Math.max(1e-4, oneMinusK);
+  const rho = R * cosLat * oneMinusK + R_MAP * k;
+  const arcR = rho / bend;
+  const ang = u * bend;
+
+  const sinA = Math.sin(ang);
+  const cosA = Math.cos(ang);
+
+  const sx = arcR * sinA;
+  const sy = R * sinLat * oneMinusK + mercY(lat) * k;
+  const sz = arcR * (cosA - 1) + R * cosLat * oneMinusK;
+
+  let nx = cosLat * sinA * oneMinusK;
+  let ny = sinLat * oneMinusK;
+  let nz = cosLat * cosA * oneMinusK + k;
+  const nLen = Math.hypot(nx, ny, nz) || 1;
+  nx /= nLen; ny /= nLen; nz /= nLen;
+
+  if (outNorm) outNorm.set(nx, ny, nz);
+  outPos.set(sx + nx * alt, sy + ny * alt, sz + nz * alt);
+  return outPos;
+}
+
+// --- 绘制高分辨率太平洋居中暗色制图纹理（2048 × 1024）---
+function createEarthTexture() {
+  const W = 2048, H = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // 海洋深海渐变底色
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0.0, '#102542');
+  bg.addColorStop(0.14, '#0c203c');
+  bg.addColorStop(0.5, '#09182e');
+  bg.addColorStop(0.86, '#0c203c');
+  bg.addColorStop(1.0, '#122642');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 极区微淡海冰晕染
+  const arcticGrad = ctx.createLinearGradient(0, 0, 0, H * 0.13);
+  arcticGrad.addColorStop(0, 'rgba(195, 224, 250, 0.24)');
+  arcticGrad.addColorStop(1, 'rgba(195, 224, 250, 0)');
+  ctx.fillStyle = arcticGrad;
+  ctx.fillRect(0, 0, W, H * 0.13);
+
+  // 简化精准大陆轮廓（[经度°, 纬度°]，支持跨 0° 自动平移绘制）
+  const continents = [
+    // 欧亚大陆主体
+    [[-9,37],[-9,43],[-1,44],[2,51],[9,54],[10,58],[5,61],[14,68],[28,71],[42,67],[60,70],[72,73],[104,77],[126,73],[148,71],[176,66],[188,66],[172,60],[162,59],[156,51],[142,54],[136,44],[129,40],[126,35],[122,38],[118,39],[122,31],[119,24],[109,21],[109,12],[103,2],[99,8],[96,17],[88,22],[80,8],[72,21],[66,25],[57,26],[49,30],[59,22],[44,13],[34,29],[35,36],[26,40],[23,37],[16,40],[13,45],[6,43],[-5,36]],
+    // 英国与爱尔兰
+    [[-6,50],[-5,58],[-2,58],[1,52],[-2,50]],
+    // 冰岛
+    [[-24,64],[-22,66],[-14,66],[-15,63]],
+    // 日本本州与北海道
+    [[130,32],[136,35],[141,38],[141,41],[145,44],[141,45],[139,40],[135,36],[130,34]],
+    // 台湾
+    [[120.2,22.2],[121.8,25.2],[121.6,22.5]],
+    // 菲律宾
+    [[120,14],[122,18],[126,9],[122,7]],
+    // 苏门答腊与爪哇
+    [[96,5],[105,-5],[114,-8],[105,-7],[95,3]],
+    // 婆罗洲
+    [[109,1],[115,6],[119,5],[117,-3],[110,-3]],
+    // 澳大利亚
+    [[114,-22],[122,-18],[131,-12],[136,-12],[142,-11],[146,-18],[153,-26],[150,-37],[141,-38],[135,-34],[125,-34],[115,-34],[113,-26]],
+    // 新西兰
+    [[167,-46],[173,-41],[178,-37],[174,-35],[172,-43],[168,-46]],
+    // 非洲
+    [[-17,15],[-13,28],[-6,35],[10,37],[25,32],[32,31],[43,12],[51,12],[41,-2],[40,-15],[35,-24],[27,-33],[18,-34],[15,-26],[12,-15],[9,-1],[10,4],[2,6],[-8,5],[-15,11]],
+    // 马达加斯加
+    [[44,-25],[49,-13],[50,-16],[47,-25]],
+    // 格陵兰
+    [[-52,60],[-56,72],[-71,78],[-60,82],[-32,83],[-18,78],[-21,70],[-38,65],[-44,60]],
+    // 北美洲
+    [[-166,60],[-166,66],[-156,71],[-135,69],[-110,69],[-94,69],[-82,66],[-92,62],[-80,52],[-64,60],[-56,52],[-60,46],[-67,45],[-70,42],[-74,40.7],[-76,35],[-81,31],[-81,25],[-83,29],[-90,29],[-97,26],[-96,19],[-87,21],[-84,10],[-78,8],[-84,11],[-93,15],[-105,20],[-110,24],[-117,32],[-124,40],[-124,49],[-136,58],[-150,60],[-160,56]],
+    // 加拿大北极群岛（巴芬岛等）
+    [[-82,73],[-68,70],[-62,65],[-72,63],[-80,68]],
+    [[-114,75],[-95,75],[-98,70],[-116,71]],
+    // 古巴
+    [[-84,22],[-75,20],[-77,22],[-83,23]],
+    // 南美洲
+    [[-78,9],[-70,12],[-61,10],[-50,1],[-35,-6],[-38,-14],[-41,-22],[-52,-33],[-65,-42],[-67,-54],[-73,-53],[-74,-42],[-71,-30],[-71,-18],[-81,-5],[-79,2]],
+    // 南极洲
+    [[0,-70],[35,-70],[72,-69],[110,-67],[145,-67],[170,-72],[180,-78],[210,-75],[255,-73],[295,-64],[315,-74],[360,-70],[360,-90],[0,-90]],
+  ];
+
+  function drawPoly(pts, fill, stroke, lineW) {
+    for (const shift of [-W, 0, W]) {
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const x = (pts[i][0] / 360) * W + shift;
+        const y = ((90 - pts[i][1]) / 180) * H;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineW;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // 绘制陆地与优雅的海岸线
+  for (let i = 0; i < continents.length; i++) {
+    const isAntarctica = i === continents.length - 1;
+    const isGreenland = i === 12;
+    const fill = isAntarctica ? '#283d54' : (isGreenland ? '#264458' : '#1b3648');
+    const stroke = isAntarctica ? 'rgba(138, 178, 212, 0.35)' : 'rgba(110, 178, 210, 0.52)';
+    drawPoly(continents[i], fill, stroke, 1.7);
+  }
+
+  // 经纬网格（每 15° 一条，赤道与北极圈微高亮）
+  ctx.lineWidth = 1;
+  for (let lon = 0; lon <= 360; lon += 15) {
+    const x = (lon / 360) * W;
+    ctx.strokeStyle = lon % 45 === 0 ? 'rgba(130, 182, 224, 0.19)' : 'rgba(130, 182, 224, 0.09)';
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+  }
+  for (let lat = -75; lat <= 75; lat += 15) {
+    const y = ((90 - lat) / 180) * H;
+    ctx.strokeStyle = lat === 0 ? 'rgba(165, 206, 240, 0.34)' : 'rgba(130, 182, 224, 0.11)';
+    ctx.lineWidth = lat === 0 ? 1.5 : 1;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+  // 北极圈（66.5°N）细虚线
+  const yArctic = ((90 - 66.5) / 180) * H;
+  ctx.save();
+  ctx.setLineDash([8, 8]);
+  ctx.strokeStyle = 'rgba(255, 216, 107, 0.32)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, yArctic);
+  ctx.lineTo(W, yArctic);
+  ctx.stroke();
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return tex;
+}
+
+// --- 可变形地球表面网格（96 × 64）---
+const NX = 96, NY = 64;
+const earthCount = (NX + 1) * (NY + 1);
+const earthPosArr = new Float32Array(earthCount * 3);
+const earthNormArr = new Float32Array(earthCount * 3);
+const earthUvArr = new Float32Array(earthCount * 2);
+const earthLats = new Float32Array(earthCount);
+const earthUs = new Float32Array(earthCount);
+const earthIndices = [];
+
+for (let j = 0; j <= NY; j++) {
+  const v = j / NY; // 0 = 北极 (+90°), 1 = 南极 (-90°)
+  const lat = (0.5 - v) * Math.PI;
+  for (let i = 0; i <= NX; i++) {
+    const uFrac = i / NX; // 0 = 0°E, 0.5 = 180°E, 1 = 360°E
+    const idx = j * (NX + 1) + i;
+    earthLats[idx] = lat;
+    earthUs[idx] = (uFrac - 0.5) * Math.PI * 2;
+    earthUvArr[idx * 2] = uFrac;
+    earthUvArr[idx * 2 + 1] = 1 - v;
+  }
+}
+for (let j = 0; j < NY; j++) {
+  for (let i = 0; i < NX; i++) {
+    const a = j * (NX + 1) + i;
+    const b = a + 1;
+    const c = a + (NX + 1);
+    const d = c + 1;
+    earthIndices.push(a, c, b, b, c, d);
+  }
+}
+
+const earthGeo = new THREE.BufferGeometry();
+earthGeo.setAttribute('position', new THREE.BufferAttribute(earthPosArr, 3));
+earthGeo.setAttribute('normal', new THREE.BufferAttribute(earthNormArr, 3));
+earthGeo.setAttribute('uv', new THREE.BufferAttribute(earthUvArr, 2));
+earthGeo.setIndex(earthIndices);
+
+const earthTex = createEarthTexture();
+const earthMat = new THREE.MeshStandardMaterial({
+  map: earthTex,
+  roughness: 0.72,
+  metalness: 0.08,
+  side: THREE.DoubleSide,
+});
+const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+scene.add(earthMesh);
+
+// 球体状态下的淡蓝大气边缘辉光（展开时自然隐去）
+const atmoMat = new THREE.ShaderMaterial({
+  uniforms: { uOpacity: { value: 1.0 } },
+  side: THREE.BackSide,
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  vertexShader: `
+    varying vec3 vN; varying vec3 vW;
+    void main() {
+      vN = normalize(mat3(modelMatrix) * normal);
+      vec4 w = modelMatrix * vec4(position, 1.0);
+      vW = w.xyz;
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`,
+  fragmentShader: `
+    uniform float uOpacity;
+    varying vec3 vN; varying vec3 vW;
+    void main() {
+      vec3 v = normalize(cameraPosition - vW);
+      float rim = clamp(1.0 - max(dot(-normalize(vN), v), 0.0), 0.0, 1.0);
+      float g = pow(rim, 3.0) * 0.85 * uOpacity;
+      gl_FragColor = vec4(vec3(0.32, 0.65, 1.0) * g, g);
+    }`,
+});
+const atmoMesh = new THREE.Mesh(new THREE.SphereGeometry(R * 1.055, 64, 48), atmoMat);
+scene.add(atmoMesh);
+
+// --- 城市与航线精确球面采样 ---
+const BJ = { lat: 39.9042 * DEG, u: lonDegToU(116.4074) };
+const NY_CITY = { lat: 40.7128 * DEG, u: lonDegToU(-74.0060) };
+const POLE = { lat: 89.4 * DEG, u: 0.25 };
+
+function unitVec(lat, u) {
+  return new THREE.Vector3(Math.cos(lat) * Math.sin(u), Math.sin(lat), Math.cos(lat) * Math.cos(u));
+}
+
+const ROUTE_N = 128;
+
+// 1. 北极航线（精确球面大圆 Slerp）
+const gcSamples = [];
+const gcCumKm = new Float32Array(ROUTE_N + 1);
+{
+  const v1 = unitVec(BJ.lat, BJ.u);
+  const v2 = unitVec(NY_CITY.lat, NY_CITY.u);
+  const omega = Math.acos(Math.max(-1, Math.min(1, v1.dot(v2))));
+  const sinO = Math.sin(omega);
+  let prev = null;
+  let total = 0;
+  for (let i = 0; i <= ROUTE_N; i++) {
+    const t = i / ROUTE_N;
+    const a = Math.sin((1 - t) * omega) / sinO;
+    const b = Math.sin(t * omega) / sinO;
+    const p = new THREE.Vector3().addScaledVector(v1, a).addScaledVector(v2, b).normalize();
+    const lat = Math.asin(Math.max(-1, Math.min(1, p.y)));
+    const u = Math.atan2(p.x, p.z);
+    gcSamples.push({ lat, u });
+    if (prev) total += EARTH_RADIUS_KM * Math.acos(Math.max(-1, Math.min(1, prev.dot(p))));
+    gcCumKm[i] = total;
+    prev = p;
+  }
+}
+
+// 2. 地图直线（精确墨卡托平面直线，再反算为球面经纬度并累计真实球面里程）
+const rhumbSamples = [];
+const rhumbCumKm = new Float32Array(ROUTE_N + 1);
+{
+  const my1 = mercY(BJ.lat), my2 = mercY(NY_CITY.lat);
+  let prev = null;
+  let total = 0;
+  for (let i = 0; i <= ROUTE_N; i++) {
+    const t = i / ROUTE_N;
+    const u = BJ.u + (NY_CITY.u - BJ.u) * t;
+    const my = my1 + (my2 - my1) * t;
+    const lat = invMercY(my);
+    rhumbSamples.push({ lat, u });
+    const p = unitVec(lat, u);
+    if (prev) total += EARTH_RADIUS_KM * Math.acos(Math.max(-1, Math.min(1, prev.dot(p))));
+    rhumbCumKm[i] = total;
+    prev = p;
+  }
+}
+
+const DIST_GC = Math.round(gcCumKm[ROUTE_N] / 10) * 10;
+const DIST_RHUMB = Math.round(rhumbCumKm[ROUTE_N] / 10) * 10;
+const DIST_DIFF = DIST_RHUMB - DIST_GC;
+const SAVE_PCT = Math.round((1 - gcCumKm[ROUTE_N] / rhumbCumKm[ROUTE_N]) * 100);
+const fmtKm = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+// --- 航线 3D 发光丝带（克服 WebGL 1px 线宽限制，始终清晰锐利）---
+function createRibbon(samples, width, hexColor, dashed) {
+  const n = samples.length;
+  const pos = new Float32Array(n * 2 * 3);
+  const uv = new Float32Array(n * 2 * 2);
+  const idx = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    uv[(i * 2) * 2] = t; uv[(i * 2) * 2 + 1] = -1;
+    uv[(i * 2 + 1) * 2] = t; uv[(i * 2 + 1) * 2 + 1] = 1;
+    if (i < n - 1) {
+      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color(hexColor) },
+      uDash: { value: dashed ? 1.0 : 0.0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uDash;
+      varying vec2 vUv;
+      void main() {
+        float edge = 1.0 - smoothstep(0.45, 1.0, abs(vUv.y));
+        float core = 1.0 - smoothstep(0.0, 0.45, abs(vUv.y));
+        float dashMask = 1.0;
+        if (uDash > 0.5) {
+          float phase = fract(vUv.x * 26.0);
+          dashMask = smoothstep(0.04, 0.12, phase) * (1.0 - smoothstep(0.62, 0.70, phase));
+        }
+        float alpha = edge * (0.28 + 0.72 * dashMask);
+        if (alpha < 0.02) discard;
+        vec3 col = mix(uColor, vec3(1.0), core * 0.35);
+        gl_FragColor = vec4(col, alpha * 0.96);
+      }`,
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 3;
+  scene.add(mesh);
+  return { mesh, geo, pos, samples, width };
+}
+
+const gcRibbon = createRibbon(gcSamples, 0.068, 0xff6e40, false);
+const rhumbRibbon = createRibbon(rhumbSamples, 0.056, 0x45e8c8, true);
+
+// --- 高纬变形参考环（60°N 与 75°N 金色纬线：展开时直观展示极区被剧烈拉宽！）---
+const LAT_RING_N = 128;
+function createLatRing(latDeg, opacity) {
+  const pos = new Float32Array((LAT_RING_N + 1) * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const line = new THREE.Line(
+    geo,
+    new THREE.LineBasicMaterial({ color: 0xffd86b, transparent: true, opacity, depthWrite: false })
+  );
+  line.renderOrder = 2;
+  scene.add(line);
+  return { line, geo, pos, lat: latDeg * DEG };
+}
+const latRing60 = createLatRing(60, 0.34);
+const latRing75 = createLatRing(75, 0.62);
+
+// --- 城市信标与北极点 ---
+function createBeacon(hexColor, size = 0.065) {
+  const g = new THREE.Group();
+  const dot = new THREE.Mesh(
+    new THREE.SphereGeometry(size, 18, 14),
+    new THREE.MeshBasicMaterial({ color: hexColor })
+  );
+  const halo = new THREE.Mesh(
+    new THREE.RingGeometry(size * 1.35, size * 1.85, 28),
+    new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 0.68, side: THREE.DoubleSide, depthWrite: false })
+  );
+  g.add(dot, halo);
+  g.renderOrder = 4;
+  scene.add(g);
+  return g;
+}
+const bjBeacon = createBeacon(0xfff5e0, 0.066);
+const nyBeacon = createBeacon(0xfff5e0, 0.066);
+const poleBeacon = createBeacon(0xffd86b, 0.058);
+
+// --- 两架同速对比飞机模型（锐利发光三角翼）---
+function createAircraft(hexColor) {
+  const g = new THREE.Group();
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0.14);
+  shape.lineTo(0.095, -0.09);
+  shape.lineTo(0, -0.04);
+  shape.lineTo(-0.095, -0.09);
+  shape.closePath();
+
+  const body = new THREE.Mesh(
+    new THREE.ShapeGeometry(shape),
+    new THREE.MeshBasicMaterial({ color: hexColor, side: THREE.DoubleSide })
+  );
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.115, 0.145, 28),
+    new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+  );
+  g.add(body, ring);
+  g.renderOrder = 5;
+  scene.add(g);
+  return { group: g, ring };
+}
+const gcPlane = createAircraft(0xff8457);
+const rhumbPlane = createAircraft(0x5ef5cc);
+
+// --- 实时更新可变形地球、航线丝带与参考环 ---
+const tmpP = new THREE.Vector3();
+const tmpN = new THREE.Vector3();
+const tmpPrev = new THREE.Vector3();
+const tmpNext = new THREE.Vector3();
+const tmpTan = new THREE.Vector3();
+const tmpSide = new THREE.Vector3();
+const tmpUp = new THREE.Vector3();
+const tmpMat4 = new THREE.Matrix4();
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
+
+function updateRibbonGeometry(ribbon, k) {
+  const { samples, pos, geo, width } = ribbon;
+  const n = samples.length;
+  const halfW = width * 0.5;
+  const alt = 0.032;
+
+  for (let i = 0; i < n; i++) {
+    const s = samples[i];
+    morphPos(s.lat, s.u, k, alt, tmpP, tmpN);
+
+    const sPrev = samples[Math.max(0, i - 1)];
+    const sNext = samples[Math.min(n - 1, i + 1)];
+    morphPos(sPrev.lat, sPrev.u, k, alt, tmpPrev);
+    morphPos(sNext.lat, sNext.u, k, alt, tmpNext);
+
+    tmpTan.subVectors(tmpNext, tmpPrev);
+    if (tmpTan.lengthSq() < 1e-10) tmpTan.set(1, 0, 0);
+    else tmpTan.normalize();
+
+    tmpSide.crossVectors(tmpN, tmpTan);
+    if (tmpSide.lengthSq() < 1e-10) tmpSide.set(0, 1, 0);
+    else tmpSide.normalize();
+
+    const iL = (i * 2) * 3;
+    const iR = (i * 2 + 1) * 3;
+    pos[iL] = tmpP.x - tmpSide.x * halfW;
+    pos[iL + 1] = tmpP.y - tmpSide.y * halfW;
+    pos[iL + 2] = tmpP.z - tmpSide.z * halfW;
+
+    pos[iR] = tmpP.x + tmpSide.x * halfW;
+    pos[iR + 1] = tmpP.y + tmpSide.y * halfW;
+    pos[iR + 2] = tmpP.z + tmpSide.z * halfW;
+  }
+  geo.attributes.position.needsUpdate = true;
+}
+
+function updateLatRing(ring, k) {
+  const { pos, geo, lat } = ring;
+  for (let i = 0; i <= LAT_RING_N; i++) {
+    const u = ((i / LAT_RING_N) - 0.5) * Math.PI * 2;
+    morphPos(lat, u, k, 0.018, tmpP);
+    pos[i * 3] = tmpP.x;
+    pos[i * 3 + 1] = tmpP.y;
+    pos[i * 3 + 2] = tmpP.z;
+  }
+  geo.attributes.position.needsUpdate = true;
+}
+
+function placeBeacon(beacon, lat, u, k) {
+  morphPos(lat, u, k, 0.038, tmpP, tmpN);
+  beacon.position.copy(tmpP);
+  beacon.quaternion.setFromUnitVectors(Z_AXIS, tmpN);
+}
+
+let lastMorphK = -1;
+function updateMorphGeometry(k) {
+  if (Math.abs(k - lastMorphK) < 1e-4) return;
+  lastMorphK = k;
+
+  for (let idx = 0; idx < earthCount; idx++) {
+    morphPos(earthLats[idx], earthUs[idx], k, 0, tmpP, tmpN);
+    earthPosArr[idx * 3] = tmpP.x;
+    earthPosArr[idx * 3 + 1] = tmpP.y;
+    earthPosArr[idx * 3 + 2] = tmpP.z;
+    earthNormArr[idx * 3] = tmpN.x;
+    earthNormArr[idx * 3 + 1] = tmpN.y;
+    earthNormArr[idx * 3 + 2] = tmpN.z;
+  }
+  earthGeo.attributes.position.needsUpdate = true;
+  earthGeo.attributes.normal.needsUpdate = true;
+
+  atmoMat.uniforms.uOpacity.value = Math.max(0, 1 - k * 2.2);
+  atmoMesh.visible = k < 0.48;
+
+  updateRibbonGeometry(gcRibbon, k);
+  updateRibbonGeometry(rhumbRibbon, k);
+  updateLatRing(latRing60, k);
+  updateLatRing(latRing75, k);
+
+  placeBeacon(bjBeacon, BJ.lat, BJ.u, k);
+  placeBeacon(nyBeacon, NY_CITY.lat, NY_CITY.u, k);
+  const poleLatVis = POLE.lat * (1 - k) + (84.8 * DEG) * k;
+  placeBeacon(poleBeacon, poleLatVis, POLE.u, k);
+}
+
+// --- 按真实公里数精确定位并朝向飞机 ---
+function sampleRouteAtKm(samples, cumKm, targetKm) {
+  const maxKm = cumKm[ROUTE_N];
+  const km = Math.max(0, Math.min(maxKm, targetKm));
+  let lo = 0, hi = ROUTE_N;
+  while (lo < hi - 1) {
+    const mid = (lo + hi) >> 1;
+    if (cumKm[mid] <= km) lo = mid;
+    else hi = mid;
+  }
+  const segLen = Math.max(1e-6, cumKm[hi] - cumKm[lo]);
+  const frac = (km - cumKm[lo]) / segLen;
+  return {
+    lat: samples[lo].lat + (samples[hi].lat - samples[lo].lat) * frac,
+    u: samples[lo].u + (samples[hi].u - samples[lo].u) * frac,
+    arrived: targetKm >= maxKm,
+  };
+}
+
+function updateAircraft(planeObj, samples, cumKm, progressKm, k, pulseTime) {
+  const cur = sampleRouteAtKm(samples, cumKm, progressKm);
+  const ahead = sampleRouteAtKm(samples, cumKm, Math.min(cumKm[ROUTE_N], progressKm + 140));
+  const behind = sampleRouteAtKm(samples, cumKm, Math.max(0, progressKm - 140));
+
+  morphPos(cur.lat, cur.u, k, 0.068, tmpP, tmpN);
+  morphPos(behind.lat, behind.u, k, 0.068, tmpPrev);
+  morphPos(ahead.lat, ahead.u, k, 0.068, tmpNext);
+
+  tmpTan.subVectors(tmpNext, tmpPrev);
+  if (tmpTan.lengthSq() < 1e-10) tmpTan.set(1, 0, 0);
+  else tmpTan.normalize();
+
+  tmpSide.crossVectors(tmpTan, tmpN).normalize();
+  tmpUp.crossVectors(tmpN, tmpSide).normalize();
+  tmpMat4.makeBasis(tmpSide, tmpUp, tmpN);
+
+  planeObj.group.position.copy(tmpP);
+  planeObj.group.quaternion.setFromRotationMatrix(tmpMat4);
+
+  const pulse = cur.arrived ? (1.15 + 0.3 * Math.sin(pulseTime * 6.5)) : 1.0;
+  planeObj.ring.scale.setScalar(pulse);
+  planeObj.ring.material.opacity = cur.arrived ? 0.85 : 0.45;
+}
+
+// --- 交互与状态 ---
+let flatTarget = 0;
+let flatCur = 0;
+let paused = false;
+let userOrbited = false;
+let camEaseActive = false;
+let raceKm = 0;
+let finishHold = 0;
+let elapsed = 0;
+
+const SPEED_KM_S = 1520; // 两架飞机完全相同的真实地速
+const HOLD_SEC = 1.6;
+
+const flatBtn = $('flatBtn');
+const raceBtn = $('raceBtn');
+const flatSlider = $('flatSlider');
+const flatOut = $('flatOut');
+const numsEl = $('nums');
+const insightEl = $('insight');
+const stage = document.querySelector('.stage');
+
+const tagBJ = $('tagBJ');
+const tagNY = $('tagNY');
+const tagPole = $('tagPole');
+const tagGC = $('tagGC');
+const tagRhumb = $('tagRhumb');
+for (const el of [tagBJ, tagNY, tagPole, tagGC, tagRhumb]) el.style.transition = 'none';
+
+renderer.domElement.addEventListener('pointerdown', () => { userOrbited = true; camEaseActive = false; });
+renderer.domElement.addEventListener('wheel', () => { userOrbited = true; camEaseActive = false; }, { passive: true });
+
+function updateUI() {
+  const pct = Math.round(flatTarget * 100);
+  flatSlider.value = String(pct);
+  flatOut.textContent = pct === 0 ? '0%（3D 地球）' : (pct === 100 ? '100%（墨卡托平面）' : `${pct}%`);
+
+  const isFlat = flatTarget >= 0.5;
+  flatBtn.setAttribute('aria-pressed', String(isFlat));
+  flatBtn.textContent = isFlat ? '合拢为 3D 地球' : '展开为平面地图';
+
+  numsEl.innerHTML =
+    `<span class="gc">北极航线 ${fmtKm(DIST_GC)} km</span>` +
+    `<span class="rhumb">地图直线 ${fmtKm(DIST_RHUMB)} km</span>` +
+    `<span class="save">少飞 ${fmtKm(DIST_DIFF)} km · 快 ${SAVE_PCT}%</span>`;
+
+  if (pct < 20) {
+    insightEl.textContent = '在 3D 地球上直接俯瞰：橙色航线干脆利落地斜切过北极点旁，青色“地图直线”反而顺着 40°N 绕了一个大弯。两架同速飞机从北京起飞，橙色飞机会领先近四分之一程抵达纽约。';
+  } else if (pct < 82) {
+    insightEl.textContent = '注意看金色 75°N 纬圈：原本只是一个包住北极的小圆，展开时正被硬生生拉宽成与赤道等长的横线——高纬度的空间感被彻底拉伸了。';
+  } else {
+    insightEl.textContent = '完全摊平为墨卡托地图后，青色路径变成尺子画出的直线，橙色航线拱成巨大的北极弧——可你眼睁睁看着同速的橙色飞机在极区“飙车”，依然先一步抵达纽约！';
+  }
+}
+
+flatBtn.addEventListener('click', () => {
+  flatTarget = flatTarget >= 0.5 ? 0 : 1;
+  userOrbited = false;
+  camEaseActive = true;
+  updateUI();
+});
+
+flatSlider.addEventListener('input', () => {
+  flatTarget = Number(flatSlider.value) / 100;
+  userOrbited = false;
+  camEaseActive = true;
+  updateUI();
+});
+
+raceBtn.addEventListener('click', () => {
+  raceKm = 0;
+  finishHold = 0;
+  if (paused) {
+    paused = false;
+    layout.setPaused(false);
+  }
+});
+
+const layout = fitStage({
+  camera,
+  renderer,
+  controls,
+  radius: 3.15,
+  canMove: () => !camEaseActive,
+  onReset: () => {
+    flatTarget = 0;
+    userOrbited = true;
+    camEaseActive = false;
+    updateUI();
+  },
+  onTogglePause: () => {
+    paused = !paused;
+    return paused;
+  },
+});
+
+// --- 浮动标签投影与背面遮挡/防重叠 ---
+const proj = new THREE.Vector3();
+const camToPt = new THREE.Vector3();
+const tagSlots = [];
+
+function placeTag(el, lat, u, k, alt, offsetY = 0) {
+  morphPos(lat, u, k, alt, tmpP, tmpN);
+  camToPt.subVectors(camera.position, tmpP).normalize();
+  const facing = tmpN.dot(camToPt);
+  const visFade = k > 0.72 ? 1.0 : smoothstep(-0.18, 0.16, facing);
+
+  proj.copy(tmpP).project(camera);
+  if (proj.z > 1 || visFade < 0.04) {
+    el.hidden = true;
+    return;
+  }
+
+  const W = stage.clientWidth;
+  const H = stage.clientHeight;
+  let px = Math.max(46, Math.min(W - 46, (proj.x * 0.5 + 0.5) * W));
+  let py = Math.max(24, Math.min(H - 46, (-proj.y * 0.5 + 0.5) * H + offsetY));
+
+  for (const prev of tagSlots) {
+    if (Math.hypot(px - prev.x, py - prev.y) < 38) {
+      py = py >= prev.y ? Math.min(H - 46, py + 28) : Math.max(24, py - 28);
+    }
+  }
+  tagSlots.push({ x: px, y: py });
+
+  el.style.left = `${px}px`;
+  el.style.top = `${py}px`;
+  el.style.opacity = String(Math.min(0.95, visFade));
+  el.hidden = false;
+}
+
+function updateTags(k) {
+  tagSlots.length = 0;
+  placeTag(tagBJ, BJ.lat, BJ.u, k, 0.09, -16);
+  placeTag(tagNY, NY_CITY.lat, NY_CITY.u, k, 0.09, -16);
+  const poleLatVis = POLE.lat * (1 - k) + (84.8 * DEG) * k;
+  placeTag(tagPole, poleLatVis, POLE.u, k, 0.1, -14);
+
+  const gcMid = gcSamples[Math.floor(ROUTE_N * 0.26)];
+  const rhMid = rhumbSamples[Math.floor(ROUTE_N * 0.5)];
+  placeTag(tagGC, gcMid.lat, gcMid.u, k, 0.12, -16);
+  placeTag(tagRhumb, rhMid.lat, rhMid.u, k, 0.12, 18);
+}
+
+// --- 初始计算与主动画循环 ---
+updateMorphGeometry(0);
+updateUI();
+
+const camGoalPos = new THREE.Vector3();
+const camGoalTarget = new THREE.Vector3();
+
+const loop = createLoop(dt => {
+  elapsed += dt;
+
+  // 球面 ↔ 墨卡托平滑阻尼
+  const rate = reduceMotion ? 1 : Math.min(1, dt * 6.5);
+  flatCur += (flatTarget - flatCur) * rate;
+  if (Math.abs(flatCur - flatTarget) < 0.0008) flatCur = flatTarget;
+
+  const k = smoothstep(0, 1, flatCur);
+  updateMorphGeometry(k);
+
+  // 相机随展开程度优雅切换（用户手动拖动即刻交还控制权）
+  if (camEaseActive && !userOrbited) {
+    camGoalPos.lerpVectors(GLOBE_CAM_POS, FLAT_CAM_POS, k);
+    camGoalTarget.lerpVectors(GLOBE_TARGET, FLAT_TARGET, k);
+    // 适配窄屏/竖屏，保持展开后的地图完整落入视野
+    const aspect = camera.aspect || 1;
+    if (aspect < 1.15 && k > 0.05) {
+      camGoalPos.z += (1.15 - aspect) * 4.4 * k;
+    }
+    const camRate = reduceMotion ? 1 : Math.min(1, dt * 5.2);
+    camera.position.lerp(camGoalPos, camRate);
+    controls.target.lerp(camGoalTarget, camRate);
+    if (
+      Math.abs(flatCur - flatTarget) < 0.002 &&
+      camera.position.distanceTo(camGoalPos) < 0.025 &&
+      controls.target.distanceTo(camGoalTarget) < 0.015
+    ) {
+      camEaseActive = false;
+    }
+  }
+
+  // 两架同速飞机竞赛循环
+  if (!paused) {
+    const speedScale = reduceMotion ? 0.35 : 1.0;
+    if (raceKm < rhumbCumKm[ROUTE_N]) {
+      raceKm = Math.min(rhumbCumKm[ROUTE_N], raceKm + SPEED_KM_S * speedScale * dt);
+    } else {
+      finishHold += dt;
+      if (finishHold >= HOLD_SEC) {
+        raceKm = 0;
+        finishHold = 0;
+      }
+    }
+  }
+
+  updateAircraft(gcPlane, gcSamples, gcCumKm, raceKm, k, elapsed);
+  updateAircraft(rhumbPlane, rhumbSamples, rhumbCumKm, raceKm, k, elapsed);
+
+  controls.update();
+  updateTags(k);
+  renderer.render(scene, camera);
+}, { canvas: renderer.domElement });
+
+loop.start();
+</script>
+</body>
+</html>

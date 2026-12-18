@@ -16,6 +16,12 @@ export function fitStage({
   const stage = document.querySelector('.stage');
   stage.appendChild(renderer.domElement);
 
+  // Ensure the active experiment tab in the topbar is scrolled cleanly into view
+  const activeNav = document.querySelector('.exp-nav a[aria-current="page"]');
+  if (activeNav && activeNav.scrollIntoView) {
+    activeNav.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'auto' });
+  }
+
   const initTarget = controls.target.clone();
   const initOffset = camera.position.clone().sub(initTarget);
   const base = initOffset.length();

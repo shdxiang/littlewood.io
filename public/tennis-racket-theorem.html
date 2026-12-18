@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>为什么一把 T 形扳手在太空中绕中间轴一转，就会自己反复翻面？ · Littlewood</title>
+<meta name="description" content="在零重力下把一把 T 形扳手绕它的三个主轴分别甩转：短轴与长轴纹丝不动，只有绕中间轴旋转时，它每隔两秒就会自己翻个 180° 跟头。一个可切换转轴、开启慢动作与角动量相空间球的 3D 刚体物理实验。">
+<link rel="canonical" href="https://littlewood.io/tennis-racket-theorem">
+<meta name="theme-color" content="#F5F2EB">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Littlewood">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://littlewood.io/tennis-racket-theorem">
+<meta property="og:title" content="为什么一把 T 形扳手在太空中绕中间轴一转，就会自己反复翻面？">
+<meta property="og:description" content="在失重中绕中间轴旋转的 T 形扳手会周期性自我翻转 180°，而总角动量矢量纹丝不动。直觉之外，另有秩序。">
+<meta property="og:image" content="https://littlewood.io/og-tennis-racket-theorem.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="失重中绕中间轴旋转并反复翻转 180° 的金属 T 形扳手，周围环绕橙色翻转轨迹与金色守恒角动量箭头">
+<meta property="article:published_time" content="2026-12-18">
+<meta property="article:modified_time" content="2026-12-18">
+<meta property="article:section" content="经典力学">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="为什么一把 T 形扳手在太空中绕中间轴一转，就会自己反复翻面？">
+<meta name="twitter:description" content="短轴与长轴是角动量球上的稳定极点，中间轴却是鞍点——一点微扰就足以把转轴推向球面另一端。">
+<meta name="twitter:image" content="https://littlewood.io/og-tennis-racket-theorem.png">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=8">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=8">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="./design.css?v=1">
+<link rel="stylesheet" href="./scene.css?v=8">
+<style>
+/* 本页高对比纸面语义色：中间轴鞍点朱橙、稳定极点青绿、守恒角动量赭金 */
+.panel .saddle,.readout .saddle{color:var(--sem-orange);font-weight:600}
+.panel .stable,.readout .stable{color:var(--sem-teal);font-weight:600}
+.panel .conserved,.readout .conserved{color:var(--sem-ochre);font-weight:600}
+.controls #axis2Btn[aria-pressed="true"]{background:var(--sem-orange);border-color:var(--sem-orange);color:#FFF}
+.controls #axis1Btn[aria-pressed="true"],
+.controls #axis3Btn[aria-pressed="true"]{background:var(--sem-teal);border-color:var(--sem-teal);color:#FFF}
+.controls #sphereBtn[aria-pressed="true"]{background:var(--sem-ochre);border-color:var(--sem-ochre);color:#FFF}
+.tag.gold{color:#ffd86b;border-color:rgba(255,216,107,.5)}
+.tag.saddle{color:#ff8a61;border-color:rgba(255,138,97,.5)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"为什么一把 T 形扳手在太空中绕中间轴一转，就会自己反复翻面？","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"Littlewood"},"publisher":{"@type":"Organization","name":"Littlewood"},"mainEntityOfPage":"https://littlewood.io/tennis-racket-theorem","image":"https://littlewood.io/og-tennis-racket-theorem.png"}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=4#mark"/></svg><span>Littlewood</span></a>
+  <nav class="exp-nav" aria-label="切换实验">
+    <a href="./bistable-sphere"><span class="num">01</span>旋转球</a>
+    <a href="./riemann-hypothesis"><span class="num">02</span>黎曼猜想</a>
+    <a href="./space-acrophobia"><span class="num">03</span>太空恐高</a>
+    <a href="./hydrostatic-paradox"><span class="num">04</span>静水压强</a>
+    <a href="./tennis-racket-theorem" aria-current="page"><span class="num">05</span>太空扳手</a>
+    <a href="./great-circle"><span class="num">06</span>北极航线</a>
+    <a href="./gravity-assist"><span class="num">07</span>引力弹弓</a>
+    <a href="./straight-line-curve"><span class="num">08</span>直棍穿弯缝</a>
+    <a href="./mobius-cut"><span class="num">09</span>莫比乌斯带</a>
+    <a href="./brachistochrone"><span class="num">10</span>最速降线</a>
+  </nav>
+  <span class="series">经典力学</span>
+</header>
+<main class="workspace">
+<div class="stage">
+  <div id="tags" aria-hidden="true">
+    <span class="tag gold" id="tagL">角动量 L 守恒不变</span>
+    <span class="tag saddle" id="tagSaddle" hidden>中间轴鞍点</span>
+  </div>
+</div>
+<aside class="panel">
+  <p class="eyebrow">EXPERIMENT 05 · 经典力学</p>
+  <h1>为什么一把 T 形扳手在太空中绕中间轴一转，就会自己反复翻面？</h1>
+  <p>在零重力舱里，把一把 T 形扳手分别绕着它的三个主轴甩转：绕横杆（短轴）或垂直平面（长轴）旋转时稳如磐石；可一旦绕着<span class="saddle">手柄（中间轴）</span>旋转，哪怕没有一丝外力，它每隔两秒就会突然调头翻个 180° 跟头，再翻回来。</p>
+  <p class="answer">总角动量 <span class="conserved">L</span> 从头到尾纹丝不动。在刚体自己的角动量球上，<span class="stable">短轴与长轴</span>是封闭稳定的极点，而<span class="saddle">中间轴</span>正坐落在一处鞍点上——任意一丝微小扰动，都会把转轴推上穿过球面的 8 字轨道，绕到对面再绕回原处。</p>
+  <div class="deck">
+    <div class="controls">
+      <div class="row-3">
+        <button id="axis1Btn" type="button" aria-pressed="false">短轴</button>
+        <button id="axis2Btn" type="button" aria-pressed="true">中间轴</button>
+        <button id="axis3Btn" type="button" aria-pressed="false">长轴</button>
+      </div>
+      <div class="row">
+        <button id="sphereBtn" type="button" aria-pressed="false">显示角动量球</button>
+        <button id="slowBtn" type="button" aria-pressed="false">慢动作 0.35×</button>
+      </div>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="nums" id="nums"><span class="saddle">中间轴 · 鞍点失稳</span><span class="conserved">已翻转 0 次</span></div>
+      <p class="insight" id="insight">橙色手柄正在绕中间轴旋转：每隔约两秒它会干脆地调头 180°，但金色角动量箭头始终指着同一个方向。</p>
+    </div>
+  </div>
+  <details>
+    <summary>为什么会这样？</summary>
+    <p>自由漂浮的刚体同时受两条守恒律约束：转动动能 <i>T</i> 守恒，角动量大小 |<b>L</b>| 也守恒。如果把角动量 <b>L</b> 画在随扳手一起转动的本体坐标系里，它既必须落在半径恒定的“角动量球面”上，又必须落在“恒定动能椭球面”上——两者交出的曲线（本体极迹）就是转轴的命运。</p>
+    <p>绕转动惯量最小（<i>I</i><sub>1</sub>，短轴）或最大（<i>I</i><sub>3</sub>，长轴）的主轴旋转时，交线是紧紧包住极点的封闭小圈，扰动只带来微小晃动。但绕中间惯量主轴（<i>I</i><sub>2</sub>，手柄方向）旋转时，两条交线在 ±<i>I</i><sub>2</sub> 处交叉成两个巨大的橙色分界大圆（鞍点）。哪怕初始角速度有 1% 的偏斜，本体角动量也会顺着大圆滑向球面另一端，于是扳手在太空中精准翻面 180°，随后又滑回起点，周而复始。在地面把网球拍或手机绕中间轴抛起旋转，看到的正是同一件事（网球拍定理 / 贾尼别科夫效应）。</p>
+  </details>
+  <div class="legend">
+    <p>惯量比（<i>I</i><sub>1</sub> : <i>I</i><sub>2</sub> : <i>I</i><sub>3</sub> = 1.0 : 2.4 : 3.2）与初始扰动为概念示例；积分采用四阶龙格-库塔欧拉刚体方程，快捷键 R 复位、Space 暂停。</p>
+    <p>直觉之外，另有秩序 · 出处：Louis Poinsot (1834)《Théorie nouvelle de la rotation des corps》；Vladimir Dzhanibekov (1985) 礼炮七号失重观测。</p>
+  </div>
+  <nav class="next-nav" aria-label="继续浏览">
+    <a href="./"><span class="label">目录</span>全部实验</a>
+    <a href="./great-circle"><span class="label">下一篇</span>北极航线 →</a>
+  </nav>
+</aside>
+</main>
+
+<!-- Three.js r128 自托管（CSP 只允许 self） -->
+<script type="importmap">
+{"imports":{"three":"./vendor/three-r128/build/three.module.js","three/addons/":"./vendor/three-r128/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { fitStage, createLoop } from './scene.js?v=6';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+// --- 场景、相机、渲染器 ---
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060810);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+camera.position.set(4.1, 2.55, 6.1);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minDistance = 4.2;
+controls.maxDistance = 16;
+
+// --- 灯光：冷调太空主光 + 橙金轮廓光 + 柔补光 ---
+scene.add(new THREE.HemisphereLight(0x9fb8ff, 0x1a1e30, 0.72));
+scene.add(new THREE.AmbientLight(0x1f2438, 0.45));
+
+const keyLight = new THREE.DirectionalLight(0xfff5ea, 2.0);
+keyLight.position.set(8, 11, 9);
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0x6ba8ff, 0.75);
+fillLight.position.set(-9, -4, 6);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xff9f68, 0.62);
+rimLight.position.set(-4, 6, -10);
+scene.add(rimLight);
+
+// --- 静谧星空与参考赤道环 ---
+{
+  let seed = 20261218;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const n = 900;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const u = rand() * 2 - 1;
+    const phi = rand() * Math.PI * 2;
+    const r = 42 + rand() * 38;
+    const s = Math.sqrt(Math.max(0, 1 - u * u));
+    pos[i * 3] = r * s * Math.cos(phi);
+    pos[i * 3 + 1] = r * u;
+    pos[i * 3 + 2] = r * s * Math.sin(phi);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({ color: 0xd5e2ff, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.52 })
+  ));
+
+  const ringPts = [];
+  for (let i = 0; i <= 96; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    ringPts.push(new THREE.Vector3(Math.cos(a) * 3.25, 0, Math.sin(a) * 3.25));
+  }
+  const eqRing = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(ringPts),
+    new THREE.LineBasicMaterial({ color: 0x5c7299, transparent: true, opacity: 0.16 })
+  );
+  scene.add(eqRing);
+}
+
+// --- 刚体主转动惯量（本体坐标系）---
+// 横杆沿 Z 轴：I_z = I1 = 1.0（最小惯量 / 短轴）
+// 手柄沿 X 轴：I_x = I2 = 2.4（中间惯量 / 中间轴，鞍点失稳！）
+// 法线沿 Y 轴：I_y = I3 = 3.2（最大惯量 / 长轴）
+const I1 = 1.0; // Z
+const I2 = 2.4; // X
+const I3 = 3.2; // Y
+
+// --- 金属 T 形太空扳手（质心位于原点） ---
+const wrenchGroup = new THREE.Group();
+scene.add(wrenchGroup);
+
+const steelMat = new THREE.MeshStandardMaterial({
+  color: 0xd8dee9, roughness: 0.24, metalness: 0.84,
+});
+const brushedMat = new THREE.MeshStandardMaterial({
+  color: 0x9aa6bc, roughness: 0.36, metalness: 0.78,
+});
+const darkRibMat = new THREE.MeshStandardMaterial({
+  color: 0x2a3142, roughness: 0.48, metalness: 0.55,
+});
+const vermilionMat = new THREE.MeshStandardMaterial({
+  color: 0xf25b30, emissive: 0x9e2a0c, emissiveIntensity: 0.55, roughness: 0.3, metalness: 0.35,
+});
+const tipGlowMat = new THREE.MeshStandardMaterial({
+  color: 0xff8a60, emissive: 0xff5a28, emissiveIntensity: 0.95, roughness: 0.22, metalness: 0.2,
+});
+const tealRingMat = new THREE.MeshStandardMaterial({
+  color: 0x4ae6be, emissive: 0x167860, emissiveIntensity: 0.5, roughness: 0.32, metalness: 0.4,
+});
+
+// 1. 横杆（沿本体 Z 轴，长 3.1）
+const CROSS_LEN = 3.1;
+const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, CROSS_LEN, 32), steelMat);
+crossbar.rotation.x = Math.PI / 2;
+wrenchGroup.add(crossbar);
+
+// 横杆防滑滚花环与端盖
+for (const sz of [-1, 1]) {
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.165, 0.16, 28), brushedMat);
+  cap.rotation.x = sz > 0 ? Math.PI / 2 : -Math.PI / 2;
+  cap.position.z = sz * (CROSS_LEN * 0.5 + 0.08);
+  wrenchGroup.add(cap);
+
+  for (const offset of [0.68, 0.86, 1.04, 1.22]) {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(0.156, 0.02, 10, 32), darkRibMat);
+    rib.position.z = sz * offset;
+    wrenchGroup.add(rib);
+  }
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.168, 0.168, 0.09, 28), sz > 0 ? tealRingMat : brushedMat);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.z = sz * 1.4;
+  wrenchGroup.add(collar);
+}
+
+// 2. 中心机械套筒与微配重块（视觉上贴合原点质心）
+const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.44, 6), brushedMat);
+hub.rotation.z = Math.PI / 2;
+wrenchGroup.add(hub);
+
+const hubRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.032, 12, 32), darkRibMat);
+hubRing.rotation.y = Math.PI / 2;
+hubRing.position.x = 0.22;
+wrenchGroup.add(hubRing);
+
+const counterStub = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, 0.34, 24), darkRibMat);
+counterStub.rotation.z = Math.PI / 2;
+counterStub.position.x = -0.34;
+wrenchGroup.add(counterStub);
+
+// 3. T 形手柄（沿本体 +X 轴，橙色显眼标识便于观察每次 180° 翻转）
+const STEM_LEN = 1.56;
+const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.148, STEM_LEN, 28), steelMat);
+stem.rotation.z = -Math.PI / 2;
+stem.position.x = 0.22 + STEM_LEN * 0.5;
+wrenchGroup.add(stem);
+
+const orangeBand = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.152, 0.44, 28), vermilionMat);
+orangeBand.rotation.z = -Math.PI / 2;
+orangeBand.position.x = 1.38;
+wrenchGroup.add(orangeBand);
+
+const tipCap = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 18), tipGlowMat);
+tipCap.position.x = 1.82;
+wrenchGroup.add(tipCap);
+
+const TIP_LOCAL = new THREE.Vector3(1.86, 0, 0);
+
+// --- 守恒角动量箭头 L（固定在世界坐标系，证明扳手翻转时总角动量纹丝不动）---
+const lArrowGroup = new THREE.Group();
+scene.add(lArrowGroup);
+
+const goldArrowMat = new THREE.MeshStandardMaterial({
+  color: 0xffd86b, emissive: 0xc28a10, emissiveIntensity: 0.72, roughness: 0.28, metalness: 0.45,
+});
+const L_LEN = 2.9;
+const lShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, L_LEN - 0.32, 16), goldArrowMat);
+lShaft.position.y = (L_LEN - 0.32) * 0.5;
+const lHead = new THREE.Mesh(new THREE.ConeGeometry(0.092, 0.32, 20), goldArrowMat);
+lHead.position.y = L_LEN - 0.16;
+const lTail = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.4, 12), new THREE.MeshBasicMaterial({
+  color: 0xffd86b, transparent: true, opacity: 0.28,
+}));
+lTail.position.y = -0.7;
+lArrowGroup.add(lShaft, lHead, lTail);
+
+// --- 角动量球与本体极迹（随扳手共转的本体相空间球面）---
+const SPHERE_R = 2.34;
+const phaseGroup = new THREE.Group();
+phaseGroup.visible = false;
+wrenchGroup.add(phaseGroup);
+
+const phaseFadeItems = [];
+function registerFade(mat, baseOpacity) {
+  mat.transparent = true;
+  mat.opacity = 0;
+  phaseFadeItems.push({ mat, baseOpacity });
+  return mat;
+}
+
+// 半透明玻璃球壳
+const glassSphere = new THREE.Mesh(
+  new THREE.SphereGeometry(SPHERE_R, 48, 36),
+  registerFade(new THREE.MeshBasicMaterial({
+    color: 0x7aa4e8, depthWrite: false, side: THREE.FrontSide,
+  }), 0.075)
+);
+phaseGroup.add(glassSphere);
+
+// 球面细经纬骨架（三条主坐标大圆）
+for (let axis = 0; axis < 3; axis++) {
+  const pts = [];
+  for (let i = 0; i <= 96; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    const c = Math.cos(a) * SPHERE_R;
+    const s = Math.sin(a) * SPHERE_R;
+    pts.push(axis === 0 ? new THREE.Vector3(0, c, s) : axis === 1 ? new THREE.Vector3(c, 0, s) : new THREE.Vector3(c, s, 0));
+  }
+  phaseGroup.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    registerFade(new THREE.LineBasicMaterial({ color: 0x8ea8d6, depthWrite: false }), 0.16)
+  ));
+}
+
+// 解析绘制精确的本体极迹（Polhodes）：
+// 1. 中间轴鞍点分界大圆（Separatrix）：2T/|L|² = 1/I2 -> L_y = ±sqrt((1/I1 - 1/I2)/(1/I2 - 1/I3)) * L_z
+const sepSlope = Math.sqrt((1 / I1 - 1 / I2) / (1 / I2 - 1 / I3));
+const sepNorm = Math.hypot(1, sepSlope);
+const sepMat = registerFade(new THREE.LineBasicMaterial({ color: 0xff7547, depthWrite: false }), 0.92);
+for (const sign of [-1, 1]) {
+  const pts = [];
+  for (let i = 0; i <= 128; i++) {
+    const t = (i / 128) * Math.PI * 2;
+    const lx = SPHERE_R * Math.cos(t);
+    const perp = SPHERE_R * Math.sin(t);
+    const lz = perp / sepNorm;
+    const ly = sign * sepSlope * lz;
+    pts.push(new THREE.Vector3(lx, ly, lz));
+  }
+  phaseGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), sepMat));
+}
+
+// 2. 短轴 ±Z 周围的稳定闭合圈（1/I2 < c < 1/I1）
+const shortLoopMat = registerFade(new THREE.LineBasicMaterial({ color: 0x4ae6be, depthWrite: false }), 0.56);
+for (const frac of [0.16, 0.42, 0.72]) {
+  const c = (1 / I1) - frac * (1 / I1 - 1 / I2);
+  const ax = SPHERE_R * Math.sqrt((1 / I1 - c) / (1 / I1 - 1 / I2));
+  const ay = SPHERE_R * Math.sqrt((1 / I1 - c) / (1 / I1 - 1 / I3));
+  for (const sz of [-1, 1]) {
+    const pts = [];
+    for (let i = 0; i <= 96; i++) {
+      const t = (i / 96) * Math.PI * 2;
+      const lx = ax * Math.cos(t);
+      const ly = ay * Math.sin(t);
+      const lz = sz * Math.sqrt(Math.max(0, SPHERE_R * SPHERE_R - lx * lx - ly * ly));
+      pts.push(new THREE.Vector3(lx, ly, lz));
+    }
+    phaseGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), shortLoopMat));
+  }
+}
+
+// 3. 长轴 ±Y 周围的稳定闭合圈（1/I3 < c < 1/I2）
+const longLoopMat = registerFade(new THREE.LineBasicMaterial({ color: 0x6cb8ff, depthWrite: false }), 0.56);
+for (const frac of [0.16, 0.42, 0.72]) {
+  const c = (1 / I3) + frac * (1 / I2 - 1 / I3);
+  const ax = SPHERE_R * Math.sqrt((c - 1 / I3) / (1 / I2 - 1 / I3));
+  const az = SPHERE_R * Math.sqrt((c - 1 / I3) / (1 / I1 - 1 / I3));
+  for (const sy of [-1, 1]) {
+    const pts = [];
+    for (let i = 0; i <= 96; i++) {
+      const t = (i / 96) * Math.PI * 2;
+      const lx = ax * Math.cos(t);
+      const lz = az * Math.sin(t);
+      const ly = sy * Math.sqrt(Math.max(0, SPHERE_R * SPHERE_R - lx * lx - lz * lz));
+      pts.push(new THREE.Vector3(lx, ly, lz));
+    }
+    phaseGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), longLoopMat));
+  }
+}
+
+// 鞍点标记（±X）与稳定极点标记（±Z, ±Y）
+const saddleDotMat = registerFade(new THREE.MeshBasicMaterial({ color: 0xff7c4d }), 0.96);
+const shortDotMat = registerFade(new THREE.MeshBasicMaterial({ color: 0x4ae6be }), 0.9);
+const longDotMat = registerFade(new THREE.MeshBasicMaterial({ color: 0x6cb8ff }), 0.9);
+const dotGeo = new THREE.SphereGeometry(0.068, 16, 12);
+for (const s of [-1, 1]) {
+  const mx = new THREE.Mesh(dotGeo, saddleDotMat); mx.position.set(s * SPHERE_R, 0, 0); phaseGroup.add(mx);
+  const mz = new THREE.Mesh(dotGeo, shortDotMat); mz.position.set(0, 0, s * SPHERE_R); phaseGroup.add(mz);
+  const my = new THREE.Mesh(dotGeo, longDotMat); my.position.set(0, s * SPHERE_R, 0); phaseGroup.add(my);
+}
+
+// 球面上的实时金色角动量珠 + 本体极迹尾迹
+const lBead = new THREE.Mesh(
+  new THREE.SphereGeometry(0.095, 20, 16),
+  registerFade(new THREE.MeshBasicMaterial({ color: 0xffe07a }), 1.0)
+);
+phaseGroup.add(lBead);
+
+const SPHERE_TRAIL_N = 180;
+const sTrailPos = new Float32Array(SPHERE_TRAIL_N * 3);
+const sTrailCol = new Float32Array(SPHERE_TRAIL_N * 3);
+const sTrailGeo = new THREE.BufferGeometry();
+sTrailGeo.setAttribute('position', new THREE.BufferAttribute(sTrailPos, 3));
+sTrailGeo.setAttribute('color', new THREE.BufferAttribute(sTrailCol, 3));
+sTrailGeo.setDrawRange(0, 0);
+const sTrailLine = new THREE.Line(
+  sTrailGeo,
+  registerFade(new THREE.LineBasicMaterial({ vertexColors: true, depthWrite: false }), 0.95)
+);
+phaseGroup.add(sTrailLine);
+const sTrailPts = [];
+
+// --- 世界空间中手柄尖端的橙色发光轨迹 ---
+const TRAIL_N = 260;
+const trailPos = new Float32Array(TRAIL_N * 3);
+const trailCol = new Float32Array(TRAIL_N * 3);
+const trailGeo = new THREE.BufferGeometry();
+trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 3));
+trailGeo.setDrawRange(0, 0);
+const trailLine = new THREE.Line(
+  trailGeo,
+  new THREE.LineBasicMaterial({
+    vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false,
+  })
+);
+scene.add(trailLine);
+const trailPts = [];
+
+function clearTrails() {
+  trailPts.length = 0;
+  sTrailPts.length = 0;
+  trailGeo.setDrawRange(0, 0);
+  sTrailGeo.setDrawRange(0, 0);
+}
+
+// --- 精确四阶龙格-库塔（RK4）无外力欧拉刚体积分器 ---
+const omega = new THREE.Vector3();
+const bodyQuat = new THREE.Quaternion();
+const lWorldDir = new THREE.Vector3(1, 0, 0);
+
+function eulerDeriv(wx, wy, wz) {
+  return [
+    ((I3 - I1) / I2) * wy * wz, // d(wx)/dt
+    ((I1 - I2) / I3) * wz * wx, // d(wy)/dt
+    ((I2 - I3) / I1) * wx * wy, // d(wz)/dt
+  ];
+}
+
+function quatDeriv(qx, qy, qz, qw, wx, wy, wz) {
+  return [
+    0.5 * ( qw * wx + qy * wz - qz * wy),
+    0.5 * ( qw * wy + qz * wx - qx * wz),
+    0.5 * ( qw * wz + qx * wy - qy * wx),
+    0.5 * (-qx * wx - qy * wy - qz * wz),
+  ];
+}
+
+function stepRK4(h) {
+  const wx0 = omega.x, wy0 = omega.y, wz0 = omega.z;
+  const qx0 = bodyQuat.x, qy0 = bodyQuat.y, qz0 = bodyQuat.z, qw0 = bodyQuat.w;
+
+  const [kw1x, kw1y, kw1z] = eulerDeriv(wx0, wy0, wz0);
+  const [kq1x, kq1y, kq1z, kq1w] = quatDeriv(qx0, qy0, qz0, qw0, wx0, wy0, wz0);
+
+  const wx1 = wx0 + 0.5 * h * kw1x, wy1 = wy0 + 0.5 * h * kw1y, wz1 = wz0 + 0.5 * h * kw1z;
+  const qx1 = qx0 + 0.5 * h * kq1x, qy1 = qy0 + 0.5 * h * kq1y, qz1 = qz0 + 0.5 * h * kq1z, qw1 = qw0 + 0.5 * h * kq1w;
+  const [kw2x, kw2y, kw2z] = eulerDeriv(wx1, wy1, wz1);
+  const [kq2x, kq2y, kq2z, kq2w] = quatDeriv(qx1, qy1, qz1, qw1, wx1, wy1, wz1);
+
+  const wx2 = wx0 + 0.5 * h * kw2x, wy2 = wy0 + 0.5 * h * kw2y, wz2 = wz0 + 0.5 * h * kw2z;
+  const qx2 = qx0 + 0.5 * h * kq2x, qy2 = qy0 + 0.5 * h * kq2y, qz2 = qz0 + 0.5 * h * kq2z, qw2 = qw0 + 0.5 * h * kq2w;
+  const [kw3x, kw3y, kw3z] = eulerDeriv(wx2, wy2, wz2);
+  const [kq3x, kq3y, kq3z, kq3w] = quatDeriv(qx2, qy2, qz2, qw2, wx2, wy2, wz2);
+
+  const wx3 = wx0 + h * kw3x, wy3 = wy0 + h * kw3y, wz3 = wz0 + h * kw3z;
+  const qx3 = qx0 + h * kq3x, qy3 = qy0 + h * kq3y, qz3 = qz0 + h * kq3z, qw3 = qw0 + h * kq3w;
+  const [kw4x, kw4y, kw4z] = eulerDeriv(wx3, wy3, wz3);
+  const [kq4x, kq4y, kq4z, kq4w] = quatDeriv(qx3, qy3, qz3, qw3, wx3, wy3, wz3);
+
+  omega.set(
+    wx0 + (h / 6) * (kw1x + 2 * kw2x + 2 * kw3x + kw4x),
+    wy0 + (h / 6) * (kw1y + 2 * kw2y + 2 * kw3y + kw4y),
+    wz0 + (h / 6) * (kw1z + 2 * kw2z + 2 * kw3z + kw4z)
+  );
+  bodyQuat.set(
+    qx0 + (h / 6) * (kq1x + 2 * kq2x + 2 * kq3x + kq4x),
+    qy0 + (h / 6) * (kq1y + 2 * kq2y + 2 * kq3y + kq4y),
+    qz0 + (h / 6) * (kq1z + 2 * kq2z + 2 * kq3z + kq4z),
+    qw0 + (h / 6) * (kq1w + 2 * kq2w + 2 * kq3w + kq4w)
+  ).normalize();
+}
+
+// --- 实验模式与交互状态 ---
+let axisMode = 'axis2'; // 'axis1' (短轴 Z) | 'axis2' (中间轴 X) | 'axis3' (长轴 Y)
+let showSphere = false;
+let sphereT = 0;
+let slowMotion = false;
+let timeScaleCur = 1;
+let paused = false;
+let flipCount = 0;
+let lastStemSign = 1;
+
+const UP_Y = new THREE.Vector3(0, 1, 0);
+const tmpV = new THREE.Vector3();
+const tmpLBody = new THREE.Vector3();
+
+function initAxis(mode) {
+  axisMode = mode;
+  flipCount = 0;
+  lastStemSign = 1;
+  bodyQuat.identity();
+
+  if (mode === 'axis1') {
+    // 绕横杆短轴 Z 旋转，附加明显小扰动以展示稳定性
+    omega.set(0.24, 0.22, 6.2);
+  } else if (mode === 'axis2') {
+    // 绕手柄中间轴 X 旋转，微小扰动触发周期性 180° 翻转
+    omega.set(6.2, 0.14, 0.10);
+  } else {
+    // 绕法向长轴 Y 旋转，附加明显小扰动以展示稳定性
+    omega.set(0.24, 6.2, 0.22);
+  }
+
+  // 计算并固定世界坐标系中的守恒角动量方向 L_world
+  tmpLBody.set(I2 * omega.x, I3 * omega.y, I1 * omega.z);
+  lWorldDir.copy(tmpLBody).applyQuaternion(bodyQuat).normalize();
+  lArrowGroup.quaternion.setFromUnitVectors(UP_Y, lWorldDir);
+
+  wrenchGroup.quaternion.copy(bodyQuat);
+  clearTrails();
+  updateUI();
+}
+
+const axis1Btn = $('axis1Btn');
+const axis2Btn = $('axis2Btn');
+const axis3Btn = $('axis3Btn');
+const sphereBtn = $('sphereBtn');
+const slowBtn = $('slowBtn');
+const numsEl = $('nums');
+const insightEl = $('insight');
+const tagL = $('tagL');
+const tagSaddle = $('tagSaddle');
+tagL.style.transition = 'none';
+tagSaddle.style.transition = 'none';
+const stage = document.querySelector('.stage');
+
+function updateUI() {
+  axis1Btn.setAttribute('aria-pressed', String(axisMode === 'axis1'));
+  axis2Btn.setAttribute('aria-pressed', String(axisMode === 'axis2'));
+  axis3Btn.setAttribute('aria-pressed', String(axisMode === 'axis3'));
+  sphereBtn.setAttribute('aria-pressed', String(showSphere));
+  sphereBtn.textContent = showSphere ? '隐藏角动量球' : '显示角动量球';
+  slowBtn.setAttribute('aria-pressed', String(slowMotion));
+
+  if (axisMode === 'axis2') {
+    numsEl.innerHTML = `<span class="saddle">中间轴 · 鞍点失稳</span><span class="conserved">已翻转 ${flipCount} 次</span>`;
+    insightEl.textContent = showSphere
+      ? '看球面上的金色光点：它从 +X 鞍点滑出，顺着橙色 8 字分界线绕过球面抵达 −X，再滑回起点——每滑到对面一次，扳手就干脆翻面 180°。'
+      : '橙色手柄正在绕中间轴旋转：每隔约两秒它会干脆地调头 180°，但金色角动量箭头始终指着同一个方向。';
+  } else if (axisMode === 'axis1') {
+    numsEl.innerHTML = `<span class="stable">短轴 · 稳定极点</span><span class="conserved">已翻转 0 次</span>`;
+    insightEl.textContent = showSphere
+      ? '在短轴（最小惯量轴）极点附近，青绿色等能线是封闭小圈，金色光点被牢牢锁在极点旁打转，扳手只会轻微进动，绝不翻面。'
+      : '绕横杆（短轴）旋转时，即使一开始故意给了一点偏斜，扳手也只是轻微晃动，始终稳稳朝向同一侧。';
+  } else {
+    numsEl.innerHTML = `<span class="stable">长轴 · 稳定极点</span><span class="conserved">已翻转 0 次</span>`;
+    insightEl.textContent = showSphere
+      ? '在长轴（最大惯量轴）极点附近，浅蓝色等能线同样是封闭小圈，金色光点绕极点稳定画圆，无法逃向球面另一端。'
+      : '绕垂直于 T 形平面的长轴旋转时，转动惯量最大，同样是稳定极点——扰动不会放大，扳手稳如陀螺。';
+  }
+}
+
+axis1Btn.addEventListener('click', () => initAxis('axis1'));
+axis2Btn.addEventListener('click', () => initAxis('axis2'));
+axis3Btn.addEventListener('click', () => initAxis('axis3'));
+sphereBtn.addEventListener('click', () => {
+  showSphere = !showSphere;
+  updateUI();
+});
+slowBtn.addEventListener('click', () => {
+  slowMotion = !slowMotion;
+  updateUI();
+});
+
+const layout = fitStage({
+  camera,
+  renderer,
+  controls,
+  radius: 3.15,
+  onTogglePause: () => {
+    paused = !paused;
+    return paused;
+  },
+});
+
+initAxis('axis2');
+
+// --- 轨迹与浮动标签更新 ---
+const projL = new THREE.Vector3();
+const projS = new THREE.Vector3();
+const saddleWorld = new THREE.Vector3();
+const cHead = new THREE.Color(0xff7d47);
+const cTail = new THREE.Color(0x160a14);
+const cGoldHead = new THREE.Color(0xffe680);
+const cGoldTail = new THREE.Color(0x3a2a08);
+const cTmp = new THREE.Color();
+
+function updateTipTrail() {
+  tmpV.copy(TIP_LOCAL).applyQuaternion(bodyQuat);
+  trailPts.push(tmpV.clone());
+  if (trailPts.length > TRAIL_N) trailPts.shift();
+
+  const len = trailPts.length;
+  for (let i = 0; i < len; i++) {
+    const p = trailPts[i];
+    trailPos[i * 3] = p.x;
+    trailPos[i * 3 + 1] = p.y;
+    trailPos[i * 3 + 2] = p.z;
+    const t = len > 1 ? i / (len - 1) : 1;
+    cTmp.copy(cTail).lerp(cHead, t * t);
+    trailCol[i * 3] = cTmp.r;
+    trailCol[i * 3 + 1] = cTmp.g;
+    trailCol[i * 3 + 2] = cTmp.b;
+  }
+  trailGeo.attributes.position.needsUpdate = true;
+  trailGeo.attributes.color.needsUpdate = true;
+  trailGeo.setDrawRange(0, len);
+}
+
+function updateSphereTrail(lNormBody) {
+  const p = lNormBody.clone().multiplyScalar(SPHERE_R);
+  lBead.position.copy(p);
+  sTrailPts.push(p);
+  if (sTrailPts.length > SPHERE_TRAIL_N) sTrailPts.shift();
+
+  const len = sTrailPts.length;
+  for (let i = 0; i < len; i++) {
+    const q = sTrailPts[i];
+    sTrailPos[i * 3] = q.x;
+    sTrailPos[i * 3 + 1] = q.y;
+    sTrailPos[i * 3 + 2] = q.z;
+    const t = len > 1 ? i / (len - 1) : 1;
+    cTmp.copy(cGoldTail).lerp(cGoldHead, t);
+    sTrailCol[i * 3] = cTmp.r;
+    sTrailCol[i * 3 + 1] = cTmp.g;
+    sTrailCol[i * 3 + 2] = cTmp.b;
+  }
+  sTrailGeo.attributes.position.needsUpdate = true;
+  sTrailGeo.attributes.color.needsUpdate = true;
+  sTrailGeo.setDrawRange(0, len);
+}
+
+function updateTags() {
+  const W = stage.clientWidth;
+  const H = stage.clientHeight;
+
+  projL.copy(lWorldDir).multiplyScalar(L_LEN + 0.34).project(camera);
+  const lx = Math.max(72, Math.min(W - 72, (projL.x * 0.5 + 0.5) * W));
+  const ly = Math.max(26, Math.min(H - 46, (-projL.y * 0.5 + 0.5) * H));
+  tagL.style.left = `${lx}px`;
+  tagL.style.top = `${ly}px`;
+  tagL.style.opacity = projL.z > 1 ? '0' : '0.94';
+  tagL.hidden = false;
+
+  if (sphereT > 0.08) {
+    // 挑离相机更近的那个 ±X 鞍点标注
+    saddleWorld.set(SPHERE_R, 0, 0).applyQuaternion(bodyQuat);
+    const dPos = saddleWorld.distanceToSquared(camera.position);
+    tmpV.set(-SPHERE_R, 0, 0).applyQuaternion(bodyQuat);
+    if (tmpV.distanceToSquared(camera.position) < dPos) saddleWorld.copy(tmpV);
+
+    projS.copy(saddleWorld).multiplyScalar(1.08).project(camera);
+    let sx = Math.max(64, Math.min(W - 64, (projS.x * 0.5 + 0.5) * W));
+    let sy = Math.max(26, Math.min(H - 46, (-projS.y * 0.5 + 0.5) * H));
+    if (Math.hypot(sx - lx, sy - ly) < 72) {
+      sy = sy > ly ? Math.min(H - 46, sy + 34) : Math.max(26, sy - 34);
+    }
+    tagSaddle.style.left = `${sx}px`;
+    tagSaddle.style.top = `${sy}px`;
+    tagSaddle.style.opacity = projS.z > 1 ? '0' : String(Math.min(0.95, sphereT));
+    tagSaddle.hidden = false;
+  } else {
+    tagSaddle.hidden = true;
+  }
+}
+
+// --- 动画循环 ---
+const SUBSTEPS = 8;
+let trailAccum = 0;
+
+const loop = createLoop(dt => {
+  const targetScale = paused ? 0 : (reduceMotion ? 0.25 : (slowMotion ? 0.35 : 1.0));
+  timeScaleCur += (targetScale - timeScaleCur) * (reduceMotion ? 1 : Math.min(1, dt * 10));
+  if (Math.abs(timeScaleCur - targetScale) < 0.002) timeScaleCur = targetScale;
+
+  const simDt = dt * timeScaleCur;
+  if (simDt > 1e-5) {
+    const h = simDt / SUBSTEPS;
+    for (let s = 0; s < SUBSTEPS; s++) stepRK4(h);
+    wrenchGroup.quaternion.copy(bodyQuat);
+
+    // 计算本体角动量单位方向并检测中间轴 180° 翻转
+    tmpLBody.set(I2 * omega.x, I3 * omega.y, I1 * omega.z).normalize();
+    if (axisMode === 'axis2') {
+      if (lastStemSign > 0 && tmpLBody.x < -0.58) {
+        lastStemSign = -1;
+        flipCount++;
+        updateUI();
+      } else if (lastStemSign < 0 && tmpLBody.x > 0.58) {
+        lastStemSign = 1;
+        flipCount++;
+        updateUI();
+      }
+    }
+
+    trailAccum += simDt;
+    if (trailAccum >= 0.012 || trailPts.length === 0) {
+      trailAccum = 0;
+      updateTipTrail();
+      updateSphereTrail(tmpLBody);
+    }
+  } else if (trailPts.length === 0) {
+    tmpLBody.set(I2 * omega.x, I3 * omega.y, I1 * omega.z).normalize();
+    updateTipTrail();
+    updateSphereTrail(tmpLBody);
+  }
+
+  // 角动量球平滑淡入/淡出
+  const sphereTarget = showSphere ? 1 : 0;
+  sphereT += (sphereTarget - sphereT) * (reduceMotion ? 1 : Math.min(1, dt * 7.5));
+  if (Math.abs(sphereT - sphereTarget) < 0.002) sphereT = sphereTarget;
+  phaseGroup.visible = sphereT > 0.005;
+  if (phaseGroup.visible) {
+    for (const item of phaseFadeItems) {
+      item.mat.opacity = item.baseOpacity * sphereT;
+    }
+  }
+
+  controls.update();
+  updateTags();
+  renderer.render(scene, camera);
+}, { canvas: renderer.domElement });
+
+loop.start();
+</script>
+</body>
+</html>

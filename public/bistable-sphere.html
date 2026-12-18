@@ -29,7 +29,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=8">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8">
 <link rel="stylesheet" href="./design.css?v=1">
-<link rel="stylesheet" href="./scene.css?v=7">
+<link rel="stylesheet" href="./scene.css?v=8">
 <style>
 /* 本页高对比纸面语义色：凸面青绿、凹面深紫、锁定橘橙、双稳态赭金 */
 .panel .front,.readout .front{color:var(--sem-teal)}
@@ -55,6 +55,12 @@
     <a href="./riemann-hypothesis"><span class="num">02</span>黎曼猜想</a>
     <a href="./space-acrophobia"><span class="num">03</span>太空恐高</a>
     <a href="./hydrostatic-paradox"><span class="num">04</span>静水压强</a>
+    <a href="./tennis-racket-theorem"><span class="num">05</span>太空扳手</a>
+    <a href="./great-circle"><span class="num">06</span>北极航线</a>
+    <a href="./gravity-assist"><span class="num">07</span>引力弹弓</a>
+    <a href="./straight-line-curve"><span class="num">08</span>直棍穿弯缝</a>
+    <a href="./mobius-cut"><span class="num">09</span>莫比乌斯带</a>
+    <a href="./brachistochrone"><span class="num">10</span>最速降线</a>
   </nav>
   <span class="series">感知与视觉</span>
 </header>
@@ -111,7 +117,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { fitStage, createLoop } from './scene.js?v=5';
+import { fitStage, createLoop } from './scene.js?v=6';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);

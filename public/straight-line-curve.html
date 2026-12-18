@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一根笔直的铁棍，怎么能斜着穿过一道弯曲的缝，却一点不碰边？ · Littlewood</title>
+<meta name="description" content="一根硬邦邦的直铁棍绕着竖轴旋转，不偏不倚地穿过挡板上一道弯曲的双曲线狭缝，丝毫不碰边。点亮扫过轨迹与反向直纹，看无数根纯粹的直线如何织出一整张弯曲的双曲面。直觉之外，另有秩序。">
+<link rel="canonical" href="https://littlewood.io/straight-line-curve">
+<meta name="theme-color" content="#F5F2EB">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Littlewood">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://littlewood.io/straight-line-curve">
+<meta property="og:title" content="一根笔直的铁棍，怎么能斜着穿过一道弯曲的缝，却一点不碰边？">
+<meta property="og:description" content="斜放的直线绕竖轴旋转扫出单叶双曲面，用竖直平面一刀切下去，切口正好是一道双曲线。">
+<meta property="og:image" content="https://littlewood.io/og-straight-line-curve.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="一根倾斜的橙色直铁棍绕竖轴旋转，毫无碰触地穿过玻璃挡板上的青色双曲线狭缝">
+<meta property="article:published_time" content="2026-12-18">
+<meta property="article:modified_time" content="2026-12-18">
+<meta property="article:section" content="几何与结构">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="一根笔直的铁棍，怎么能斜着穿过一道弯曲的缝，却一点不碰边？">
+<meta name="twitter:description" content="整张弯曲的单叶双曲面，其实完全由笔直的直线织成。">
+<meta name="twitter:image" content="https://littlewood.io/og-straight-line-curve.png">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=8">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=8">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="./design.css?v=1">
+<link rel="stylesheet" href="./scene.css?v=8">
+<style>
+/* 本页语义色：直铁棍朱橙、双曲线狭缝青绿、反向直纹绛蓝 */
+.readout .rod-col{color:var(--sem-orange)}
+.readout .slit-col{color:var(--sem-teal)}
+.panel .rod-col{color:var(--sem-orange);font-weight:600}
+.panel .slit-col{color:var(--sem-teal);font-weight:600}
+.controls #traceBtn[aria-pressed="true"]{background:var(--sem-orange);border-color:var(--sem-orange);color:#FFF}
+.controls #dualBtn[aria-pressed="true"]{background:var(--sem-teal);border-color:var(--sem-teal);color:#FFF}
+.controls .ctl{--slider-accent:var(--sem-orange)}
+.tag.rod{border-color:rgba(255,134,68,.62);color:#ffae7a}
+.tag.slit{border-color:rgba(94,234,212,.58);color:#7ef5e3}
+.tag.lattice{border-color:rgba(255,214,102,.55);color:#ffe08a}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"一根笔直的铁棍，怎么能斜着穿过一道弯曲的缝，却一点不碰边？","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"Littlewood"},"publisher":{"@type":"Organization","name":"Littlewood"},"mainEntityOfPage":"https://littlewood.io/straight-line-curve","image":"https://littlewood.io/og-straight-line-curve.png"}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=4#mark"/></svg><span>Littlewood</span></a>
+  <nav class="exp-nav" aria-label="切换实验">
+    <a href="./bistable-sphere"><span class="num">01</span>旋转球</a>
+    <a href="./riemann-hypothesis"><span class="num">02</span>黎曼猜想</a>
+    <a href="./space-acrophobia"><span class="num">03</span>太空恐高</a>
+    <a href="./hydrostatic-paradox"><span class="num">04</span>静水压强</a>
+    <a href="./tennis-racket-theorem"><span class="num">05</span>太空扳手</a>
+    <a href="./great-circle"><span class="num">06</span>北极航线</a>
+    <a href="./gravity-assist"><span class="num">07</span>引力弹弓</a>
+    <a href="./straight-line-curve" aria-current="page"><span class="num">08</span>直棍穿弯缝</a>
+    <a href="./mobius-cut"><span class="num">09</span>莫比乌斯带</a>
+    <a href="./brachistochrone"><span class="num">10</span>最速降线</a>
+  </nav>
+  <span class="series">几何与结构</span>
+</header>
+<main class="workspace">
+<div class="stage">
+  <div id="tags" aria-hidden="true">
+    <span class="tag rod" id="rodTag">笔直铁棍</span>
+    <span class="tag slit" id="slitTag">双曲线狭缝</span>
+    <span class="tag lattice" id="latticeTag" hidden>两族直线织出曲面</span>
+  </div>
+</div>
+<aside class="panel">
+  <p class="eyebrow">EXPERIMENT 08 · 几何与结构</p>
+  <h1>一根笔直的铁棍，怎么能斜着穿过一道弯曲的缝，却一点不碰边？</h1>
+  <p>一根硬邦邦、丝毫不弯的直铁棍，斜立在旋转圆盘上绕竖轴匀速转动。迎面立着一块开有弯月般窄缝的实心挡板——每次转过来，直棍竟然严丝合缝地滑过弯缝，连边都不擦一下。</p>
+  <p class="answer">斜放的<span class="rod-col">直线</span>绕竖轴转一圈，扫出的是一张收腰的曲面——单叶双曲面。用竖直挡板切一刀，切口正是<span class="slit-col">双曲线</span>；整张看似弯曲的立体曲面，原本就是由无数根笔直的直线织成的。</p>
+  <div class="deck">
+    <div class="controls">
+      <div class="row">
+        <button id="traceBtn" type="button" aria-pressed="false">保留扫过轨迹</button>
+        <button id="dualBtn" type="button" aria-pressed="false">反向直纹</button>
+      </div>
+      <div class="ctl">
+        <label for="angleSlider">旋转角度</label>
+        <input id="angleSlider" type="range" min="0" max="360" step="0.5" value="0" autocomplete="off">
+        <output id="angleOut" for="angleSlider">0°</output>
+      </div>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="nums">
+        <span class="rod-col" id="phiVal">转角 φ = 0°</span>
+        <span class="slit-col" id="crossVal">穿缝高度 y = 0.00</span>
+      </div>
+      <p class="insight" id="insight">铁棍正垂直穿过双曲线狭缝最窄的收腰处；继续旋转，穿缝点会沿着弯缝上下滑动，整根棍子始终不碰板壁。</p>
+    </div>
+  </div>
+  <details>
+    <summary>为什么会这样？</summary>
+    <p>把竖直转轴设为 y 轴，令腰部半径为 a、斜率参数为 b，斜直棍上每一点满足 x(φ, t) = a cos φ − a t sin φ，z(φ, t) = a sin φ + a t cos φ，y = b t。消去参数 t 与转角 φ，立刻得到精确的单叶双曲面方程 (x² + z²)/a² − y²/b² = 1。当挡板立在平面 z = 0 上时，曲面与挡板的交线正是标准双曲线 x = a √(1 + y²/b²)。更奇妙的是，把倾斜方向反过来（t 换成 −t），满足的是完全同一条方程——这意味着单叶双曲面是“双重直纹面”：火电厂冷却塔与广州塔的优雅曲线，全是用笔直的钢筋交叉搭出来的。</p>
+  </details>
+  <div class="legend">
+    <p>腰部半径 a = 1.08、高度尺度 b = 1.42 与穿缝高度读数为概念示例（几何方程严格精确）；拖滑块可手动逐度检验零碰触穿缝。</p>
+    <p>快捷键：Space 暂停 / 继续旋转，R 或双击画面复位视角。出处：单叶双曲面双重直纹性（Christopher Wren，1669）；广州塔与舒霍夫塔结构。</p>
+  </div>
+  <nav class="next-nav" aria-label="继续浏览">
+    <a href="./"><span class="label">目录</span>全部实验</a>
+    <a href="./mobius-cut"><span class="label">下一篇</span>莫比乌斯带 →</a>
+  </nav>
+</aside>
+</main>
+
+<!-- Three.js r128 自托管（CSP 只允许 self） -->
+<script type="importmap">
+{"imports":{"three":"./vendor/three-r128/build/three.module.js","three/addons/":"./vendor/three-r128/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { fitStage, createLoop } from './scene.js?v=6';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+// --- 单叶双曲面精确参数：(x² + z²)/A² - y²/B² = 1 ---
+const A = 1.08;           // 收腰半径
+const B = 1.42;           // 竖直斜率尺度
+const T_MAX = 1.92;       // 铁棍参数范围 t ∈ [-T_MAX, +T_MAX]
+const Y_ROD = B * T_MAX;  // 2.7264
+const WALL_Y = 2.54;      // 挡板高度半程 [-2.54, +2.54]，底部完全高于转盘面
+const ROD_R = 0.056;      // 铁棍半径
+const SLIT_HALF = 0.145;  // 狭缝半宽（沿双曲线 2D 法向，严格大于 2.5 倍棍半径）
+const WALL_DEPTH = 0.08;  // 挡板厚度
+
+// 计算一族直纹线上某一点：(dir = +1 主直棍族，dir = -1 反向直纹族)
+function rulingPoint(phi, t, dir = 1, out = new THREE.Vector3()) {
+  const c = Math.cos(phi), s = Math.sin(phi);
+  out.set(
+    A * c - dir * A * t * s,
+    B * t,
+    A * s + dir * A * t * c
+  );
+  return out;
+}
+
+// 挡板 z = 0 上双曲线 x_hyp(y) = A * sqrt(1 + (y/B)²)
+const hypX = y => A * Math.sqrt(1 + (y * y) / (B * B));
+
+// 数学自检：任意转角与高度均严格满足单叶双曲面方程，且 z=0 交点严格落在双曲线上
+{
+  const p = rulingPoint(0.73, -0.62, 1);
+  const lhs = (p.x * p.x + p.z * p.z) / (A * A) - (p.y * p.y) / (B * B);
+  console.assert(Math.abs(lhs - 1) < 1e-10, 'Hyperboloid equation check failed');
+  const phiTest = 0.62, tCross = -Math.tan(phiTest);
+  const pc = rulingPoint(phiTest, tCross, 1);
+  console.assert(Math.abs(pc.z) < 1e-10 && Math.abs(pc.x - hypX(pc.y)) < 1e-10, 'Slit intersection check failed');
+}
+
+// --- 场景、相机、渲染器 ---
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x06080f);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 160);
+camera.position.set(4.5, 2.35, 8.9);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.55, -0.05, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minDistance = 4.5;
+controls.maxDistance = 24;
+controls.maxPolarAngle = Math.PI * 0.64;
+controls.minPolarAngle = 0.12;
+
+// --- 展馆级灯光（暖主光 + 冷青轮廓光 + 柔和环境光） ---
+scene.add(new THREE.HemisphereLight(0xb8ccff, 0x161420, 0.65));
+scene.add(new THREE.AmbientLight(0x1f2230, 0.45));
+const keyLight = new THREE.DirectionalLight(0xfff0dc, 1.55);
+keyLight.position.set(7.5, 11, 8.5);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0x5eead4, 0.65);
+rimLight.position.set(-8, 4, -7);
+scene.add(rimLight);
+const warmBounce = new THREE.PointLight(0xff8444, 0.55, 16);
+warmBounce.position.set(1.8, -1.8, 3.2);
+scene.add(warmBounce);
+
+// --- 展台基座与微光地面网格 ---
+const baseY = -Y_ROD - 0.12; // 转盘上表面在 -Y_ROD = -2.726
+{
+  const grid = new THREE.GridHelper(32, 32, 0x1d2542, 0x111526);
+  grid.position.y = baseY - 0.24;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.55;
+  scene.add(grid);
+
+  const plinthMat = new THREE.MeshStandardMaterial({ color: 0x12151f, roughness: 0.72, metalness: 0.35 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x3b445e, roughness: 0.4, metalness: 0.72 });
+
+  // 固定展台底座（外径 3.65，承载转盘和右侧挡板立柱）
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(3.55, 3.72, 0.22, 64), plinthMat);
+  plinth.position.y = baseY - 0.13;
+  scene.add(plinth);
+  const plinthRim = new THREE.Mesh(new THREE.TorusGeometry(3.56, 0.025, 12, 72), trimMat);
+  plinthRim.rotation.x = Math.PI / 2;
+  plinthRim.position.y = baseY - 0.02;
+  scene.add(plinthRim);
+}
+
+// 中心竖直旋转参考轴（位于 x=0, z=0，完全在铁棍最小半径 A=1.08 之内，永不干涉）
+{
+  const axisMat = new THREE.MeshStandardMaterial({ color: 0x5c6682, roughness: 0.35, metalness: 0.78 });
+  const axisRod = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, Y_ROD * 2 + 0.32, 16), axisMat);
+  axisRod.position.y = 0.02;
+  scene.add(axisRod);
+
+  // 顶部转轴帽与腰部水平参考虚线圆
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 20), axisMat);
+  cap.position.y = Y_ROD + 0.18;
+  scene.add(cap);
+
+  const waistPts = [];
+  for (let i = 0; i <= 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    waistPts.push(new THREE.Vector3(Math.cos(a) * A, 0, Math.sin(a) * A));
+  }
+  const waistLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(waistPts),
+    new THREE.LineBasicMaterial({ color: 0xff9a5a, transparent: true, opacity: 0.22 })
+  );
+  scene.add(waistLine);
+}
+
+// --- 旋转机构：转盘 + 夹具 + 笔直的金属铁棍 ---
+const rotor = new THREE.Group();
+scene.add(rotor);
+
+{
+  const tableMat = new THREE.MeshStandardMaterial({ color: 0x1b2030, roughness: 0.45, metalness: 0.62 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a85b, roughness: 0.32, metalness: 0.82 });
+  const rodMat = new THREE.MeshStandardMaterial({
+    color: 0xff6b35,
+    roughness: 0.26,
+    metalness: 0.58,
+    emissive: 0x7a2208,
+    emissiveIntensity: 0.48
+  });
+
+  // 旋转圆盘（半径 2.58，上表面精确位于 -Y_ROD）
+  const tableH = 0.11;
+  const table = new THREE.Mesh(new THREE.CylinderGeometry(2.56, 2.62, tableH, 64), tableMat);
+  table.position.y = -Y_ROD - tableH / 2;
+  rotor.add(table);
+
+  // 转盘刻度环（每 15° 一条精细刻度线，强化旋转直觉）
+  const tickPts = [];
+  for (let deg = 0; deg < 360; deg += 15) {
+    const rad = deg * Math.PI / 180;
+    const r0 = deg % 45 === 0 ? 2.24 : 2.38;
+    const r1 = 2.52;
+    tickPts.push(
+      new THREE.Vector3(Math.cos(rad) * r0, -Y_ROD + 0.004, Math.sin(rad) * r0),
+      new THREE.Vector3(Math.cos(rad) * r1, -Y_ROD + 0.004, Math.sin(rad) * r1)
+    );
+  }
+  rotor.add(new THREE.LineSegments(
+    new THREE.BufferGeometry().setFromPoints(tickPts),
+    new THREE.LineBasicMaterial({ color: 0x7f8eb3, transparent: true, opacity: 0.5 })
+  ));
+
+  // 在 φ = 0 位置构造笔直铁棍：起点 t = -T_MAX，终点 t = +T_MAX
+  const pBot = rulingPoint(0, -T_MAX, 1);
+  const pTop = rulingPoint(0, T_MAX, 1);
+  const rodVec = new THREE.Vector3().subVectors(pTop, pBot);
+  const rodLen = rodVec.length();
+  const rodDir = rodVec.clone().normalize();
+
+  const rodMesh = new THREE.Mesh(new THREE.CylinderGeometry(ROD_R, ROD_R, rodLen, 24), rodMat);
+  rodMesh.position.copy(pBot).addScaledVector(rodVec, 0.5);
+  rodMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), rodDir);
+  rotor.add(rodMesh);
+
+  // 铁棍顶端金属圆帽 + 底端转盘黄铜斜插座
+  const tipCap = new THREE.Mesh(new THREE.SphereGeometry(ROD_R * 1.15, 16, 12), brassMat);
+  tipCap.position.copy(pTop);
+  rotor.add(tipCap);
+
+  const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.16, 20), brassMat);
+  socket.position.set(pBot.x, -Y_ROD + 0.05, pBot.z);
+  rotor.add(socket);
+}
+
+// --- 竖直双曲线狭缝挡板（z = 0 平面，右侧 x > 0） ---
+{
+  const panelMat = new THREE.MeshPhysicalMaterial({
+    color: 0x202a42,
+    roughness: 0.22,
+    metalness: 0.18,
+    transparent: true,
+    opacity: 0.72,
+    side: THREE.DoubleSide
+  });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x38435e, roughness: 0.42, metalness: 0.72 });
+  const rimGlowMat = new THREE.MeshBasicMaterial({ color: 0x64f4dc });
+
+  const N_SEG = 72;
+  const leftEdge = [], rightEdge = [];
+  for (let i = 0; i <= N_SEG; i++) {
+    const y = -WALL_Y + (2 * WALL_Y) * (i / N_SEG);
+    const x0 = hypX(y);
+    const dxdy = (A * A * y) / (B * B * x0);
+    const invLen = 1 / Math.hypot(1, dxdy);
+    const nx = invLen;
+    const ny = -dxdy * invLen;
+    // 沿 2D 法向偏移出均匀狭缝宽度，首尾 y 截齐在 ±WALL_Y 处保证上下边缘平直
+    const lx = x0 - SLIT_HALF * nx;
+    const rx = x0 + SLIT_HALF * nx;
+    const ly = i === 0 ? -WALL_Y : i === N_SEG ? WALL_Y : THREE.MathUtils.clamp(y - SLIT_HALF * ny, -WALL_Y, WALL_Y);
+    const ry = i === 0 ? -WALL_Y : i === N_SEG ? WALL_Y : THREE.MathUtils.clamp(y + SLIT_HALF * ny, -WALL_Y, WALL_Y);
+    leftEdge.push(new THREE.Vector2(lx, ly));
+    rightEdge.push(new THREE.Vector2(rx, ry));
+  }
+
+  const X_INNER = 0.28;
+  const X_OUTER = 3.16;
+
+  // 内侧挡板片（x ∈ [X_INNER, leftEdge]）
+  const leftShape = new THREE.Shape();
+  leftShape.moveTo(X_INNER, -WALL_Y);
+  for (const p of leftEdge) leftShape.lineTo(p.x, p.y);
+  leftShape.lineTo(X_INNER, WALL_Y);
+  leftShape.closePath();
+
+  const extrudeOpt = { depth: WALL_DEPTH, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2 };
+  const leftGeo = new THREE.ExtrudeGeometry(leftShape, extrudeOpt);
+  leftGeo.translate(0, 0, -WALL_DEPTH / 2);
+  const leftPanel = new THREE.Mesh(leftGeo, panelMat);
+  leftPanel.renderOrder = 2;
+  scene.add(leftPanel);
+
+  // 外侧挡板片（x ∈ [rightEdge, X_OUTER]）
+  const rightShape = new THREE.Shape();
+  rightShape.moveTo(X_OUTER, -WALL_Y);
+  rightShape.lineTo(X_OUTER, WALL_Y);
+  for (let i = rightEdge.length - 1; i >= 0; i--) rightShape.lineTo(rightEdge[i].x, rightEdge[i].y);
+  rightShape.closePath();
+
+  const rightGeo = new THREE.ExtrudeGeometry(rightShape, extrudeOpt);
+  rightGeo.translate(0, 0, -WALL_DEPTH / 2);
+  const rightPanel = new THREE.Mesh(rightGeo, panelMat);
+  rightPanel.renderOrder = 2;
+  scene.add(rightPanel);
+
+  // 狭缝两侧发光双曲线轮廓管，一眼看清弯曲的切口
+  for (const pts2 of [leftEdge, rightEdge]) {
+    const curve = new THREE.CatmullRomCurve3(pts2.map(p => new THREE.Vector3(p.x, p.y, 0)));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.024, 10, false), rimGlowMat);
+    tube.renderOrder = 3;
+    scene.add(tube);
+  }
+
+  // 外侧立柱（x = 3.21，彻底在转盘外径 2.62 之外）+ 顶部悬臂过桥（y = +2.88，高于铁棍顶点 2.73）支撑内侧挡板
+  const pillarH = WALL_Y - (baseY - 0.02) + 0.36;
+  const outerPost = new THREE.Mesh(new THREE.BoxGeometry(0.11, pillarH, 0.14), frameMat);
+  outerPost.position.set(X_OUTER + 0.055, (baseY - 0.02 + WALL_Y + 0.36) / 2, 0);
+  scene.add(outerPost);
+
+  const topBridgeY = Y_ROD + 0.16;
+  const topBridge = new THREE.Mesh(new THREE.BoxGeometry(X_OUTER - X_INNER + 0.16, 0.09, 0.12), frameMat);
+  topBridge.position.set((X_INNER + X_OUTER + 0.06) / 2, topBridgeY, 0);
+  scene.add(topBridge);
+
+  // 内侧细支撑柱（位于 x = 0.24，处于 r < A 的绝对无碰触中心空腔内）
+  const innerDropH = topBridgeY - (-WALL_Y);
+  const innerPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, innerDropH, 0.12), frameMat);
+  innerPost.position.set(X_INNER - 0.04, (topBridgeY - WALL_Y) / 2, 0);
+  scene.add(innerPost);
+}
+
+// --- 穿缝瞬间的高亮光环（实时锁定铁棍穿过 z=0 双曲线狭缝的精确交点） ---
+const crossRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.145, 0.022, 12, 32),
+  new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.95 })
+);
+crossRing.renderOrder = 5;
+crossRing.visible = false;
+scene.add(crossRing);
+
+// --- 扫过轨迹（正向直纹 36 根）与反向直纹（36 根）+ 隐约玻璃双曲面 ---
+const RULING_COUNT = 36;
+function buildRulingFamily(dir, colorHex) {
+  const grp = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0, depthWrite: false });
+  const p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), d = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  const len = rulingPoint(0, T_MAX, dir).distanceTo(rulingPoint(0, -T_MAX, dir));
+  const sharedGeo = new THREE.CylinderGeometry(0.014, 0.014, len, 8);
+
+  for (let i = 0; i < RULING_COUNT; i++) {
+    const phi = (i / RULING_COUNT) * Math.PI * 2;
+    rulingPoint(phi, -T_MAX, dir, p0);
+    rulingPoint(phi, T_MAX, dir, p1);
+    d.subVectors(p1, p0).normalize();
+    const m = new THREE.Mesh(sharedGeo, mat);
+    m.position.copy(p0).add(p1).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(up, d);
+    m.renderOrder = 1;
+    grp.add(m);
+  }
+  grp.mat = mat;
+  grp.visible = false;
+  return grp;
+}
+
+const traceGroup = buildRulingFamily(1, 0xff9248);
+const dualGroup = buildRulingFamily(-1, 0x38e2c8);
+scene.add(traceGroup, dualGroup);
+
+// 极淡的半透明单叶双曲面玻璃壳（开直纹时隐约浮现，凸出“直线织出曲面”的体块）
+const shellMat = new THREE.MeshPhysicalMaterial({
+  color: 0x82b4ff,
+  transparent: true,
+  opacity: 0,
+  roughness: 0.15,
+  metalness: 0.05,
+  side: THREE.DoubleSide,
+  depthWrite: false
+});
+{
+  const segU = 72, segV = 32;
+  const positions = [], normals = [], indices = [];
+  const p = new THREE.Vector3(), n = new THREE.Vector3();
+  for (let iv = 0; iv <= segV; iv++) {
+    const t = -T_MAX + (2 * T_MAX) * (iv / segV);
+    for (let iu = 0; iu <= segU; iu++) {
+      const phi = (iu / segU) * Math.PI * 2;
+      rulingPoint(phi, t, 1, p);
+      positions.push(p.x, p.y, p.z);
+      // 精确法向 grad[(x²+z²)/A² - y²/B²] = (2x/A², -2y/B², 2z/A²)
+      n.set(p.x / (A * A), -p.y / (B * B), p.z / (A * A)).normalize();
+      normals.push(n.x, n.y, n.z);
+    }
+  }
+  for (let iv = 0; iv < segV; iv++) {
+    for (let iu = 0; iu < segU; iu++) {
+      const a = iv * (segU + 1) + iu;
+      const b = a + 1;
+      const c = a + (segU + 1);
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  g.setIndex(indices);
+  const shellMesh = new THREE.Mesh(g, shellMat);
+  shellMesh.renderOrder = 0;
+  scene.add(shellMesh);
+}
+
+// --- 状态与交互控制 ---
+let phiDeg = 0;              // 0..360 度
+let phiCurDeg = 0;           // 阻尼插值角度（支持拖动滑块顺滑跟随）
+let showTrace = false;
+let showDual = false;
+let traceAlpha = 0, dualAlpha = 0;
+let paused = false;
+let draggingSlider = false;
+
+const layout = fitStage({
+  camera,
+  renderer,
+  controls,
+  radius: 4.15,
+  onTogglePause: () => { paused = !paused; return paused; }
+});
+
+function syncButtons() {
+  $('traceBtn').setAttribute('aria-pressed', String(showTrace));
+  $('dualBtn').setAttribute('aria-pressed', String(showDual));
+}
+$('traceBtn').addEventListener('click', () => { showTrace = !showTrace; syncButtons(); });
+$('dualBtn').addEventListener('click', () => { showDual = !showDual; syncButtons(); });
+
+const slider = $('angleSlider');
+slider.addEventListener('pointerdown', () => { draggingSlider = true; });
+window.addEventListener('pointerup', () => { draggingSlider = false; });
+slider.addEventListener('input', e => {
+  phiDeg = parseFloat(e.target.value);
+  if (!paused) {
+    paused = true;
+    layout.setPaused(true);
+  }
+});
+
+// --- 浮动标签（相机背后与越界自动隐藏，避免重叠） ---
+const stageEl = document.querySelector('.stage');
+const tagRod = $('rodTag'), tagSlit = $('slitTag'), tagLattice = $('latticeTag');
+for (const el of [tagRod, tagSlit, tagLattice]) {
+  el.style.transition = 'color .2s, border-color .2s';
+}
+const projV = new THREE.Vector3();
+function placeTag(el, worldPos, alpha = 1) {
+  projV.copy(worldPos).project(camera);
+  const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  const x = (projV.x * 0.5 + 0.5) * w;
+  const y = (-projV.y * 0.5 + 0.5) * h;
+  const vis = projV.z < 1 && x > 28 && x < w - 28 && y > 20 && y < h - 24 && alpha > 0.05;
+  el.hidden = !vis;
+  if (vis) {
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.opacity = String(alpha);
+  }
+}
+
+// --- 读数与文字洞察 ---
+function updateReadout(deg, isCrossing, crossY) {
+  const normDeg = ((deg % 360) + 360) % 360;
+  $('angleOut').textContent = `${Math.round(normDeg)}°`;
+  $('phiVal').textContent = `转角 φ = ${normDeg.toFixed(0)}°`;
+  if (!draggingSlider) slider.value = normDeg.toFixed(1);
+
+  if (isCrossing) {
+    const sign = crossY >= 0 ? '+' : '−';
+    $('crossVal').textContent = `穿缝高度 y = ${sign}${Math.abs(crossY).toFixed(2)}`;
+  } else {
+    $('crossVal').textContent = '穿缝状态：在挡板外侧回转';
+  }
+
+  if (showTrace && showDual) {
+    $('insight').textContent = '两族方向相反的直线严密交织：同一张弯曲的双曲面，竟能同时被两套笔直钢梁完整铺满。';
+  } else if (showTrace) {
+    $('insight').textContent = '保留 36 根扫过轨迹：每一根都是笔直的线段，合在一起却自然围出了收腰的单叶双曲面。';
+  } else if (showDual) {
+    $('insight').textContent = '反向直纹把铁棍的倾斜方向彻底翻过来，却严丝合缝地贴在同一张单叶双曲面上。';
+  } else if (isCrossing) {
+    if (Math.abs(crossY) < 0.35) {
+      $('insight').textContent = '铁棍正穿过双曲线狭缝最窄的腰部，整根棍子完全笔直，与弯缝边缘保持均匀间隙。';
+    } else {
+      $('insight').textContent = '直棍正斜切过弯缝的上下翼：穿缝交点沿着双曲线平稳滑动，棍身始终零碰触。';
+    }
+  } else {
+    $('insight').textContent = '直棍正在挡板另一侧平稳回转；下一瞬转回正面，将再次从上方切入并顺滑穿过整道弯缝。';
+  }
+}
+
+// --- 主循环 ---
+const anchorRod = new THREE.Vector3();
+const anchorSlit = new THREE.Vector3(hypX(1.65) + 0.25, 1.65, 0.08);
+const anchorLattice = new THREE.Vector3(-A - 0.65, -0.35, 0.45);
+let lastUi = 0;
+
+const loop = createLoop((dt, now) => {
+  // 自动旋转（支持 prefers-reduced-motion 与暂停）
+  const spinDegPerSec = reduceMotion ? 18 : 42;
+  if (!paused && !draggingSlider) {
+    phiDeg = (phiDeg + dt * spinDegPerSec) % 360;
+  }
+
+  // 最短角路径平滑阻尼，保证拖动滑块或复位都丝滑无跳变
+  let diff = ((phiDeg - phiCurDeg + 540) % 360) - 180;
+  const followRate = reduceMotion ? 1 : Math.min(1, dt * 12);
+  if (Math.abs(diff) < 0.02) phiCurDeg = phiDeg;
+  else phiCurDeg = (phiCurDeg + diff * followRate + 360) % 360;
+
+  const phiRad = phiCurDeg * Math.PI / 180;
+  // Three.js rotation.y = -phiRad 严格对应 (A cos φ - A t sin φ, B t, A sin φ + A t cos φ)
+  rotor.rotation.y = -phiRad;
+
+  // 计算铁棍与 z = 0 平面（双曲线狭缝）的实时精确交点
+  const cP = Math.cos(phiRad), sP = Math.sin(phiRad);
+  let isCrossing = false;
+  let crossY = 0;
+  if (cP > 0.08) {
+    const tStar = -sP / cP;
+    if (Math.abs(tStar) <= WALL_Y / B) {
+      isCrossing = true;
+      crossY = B * tStar;
+      const crossX = A / cP;
+      crossRing.visible = true;
+      crossRing.position.set(crossX, crossY, 0);
+      // 让光环略微朝向双曲线法向呼吸闪烁
+      const pulse = 0.94 + 0.08 * Math.sin(now * 0.008);
+      crossRing.scale.setScalar(pulse);
+    } else {
+      crossRing.visible = false;
+    }
+  } else {
+    crossRing.visible = false;
+  }
+
+  // 直纹族与半透明曲面壳平滑显隐
+  const fadeRate = reduceMotion ? 1 : Math.min(1, dt * 5.2);
+  traceAlpha += ((showTrace ? 1 : 0) - traceAlpha) * fadeRate;
+  dualAlpha += ((showDual ? 1 : 0) - dualAlpha) * fadeRate;
+
+  traceGroup.visible = traceAlpha > 0.01;
+  traceGroup.mat.opacity = 0.56 * traceAlpha;
+  dualGroup.visible = dualAlpha > 0.01;
+  dualGroup.mat.opacity = 0.54 * dualAlpha;
+
+  const shellTarget = Math.max(traceAlpha, dualAlpha) * 0.13;
+  shellMat.opacity = shellTarget;
+
+  // 浮动标签定位（防重叠）
+  rulingPoint(phiRad, 1.35, 1, anchorRod);
+  anchorRod.y += 0.25;
+  placeTag(tagRod, anchorRod, 0.95);
+  placeTag(tagSlit, anchorSlit, 0.94);
+
+  const latAlpha = Math.max(traceAlpha, dualAlpha);
+  tagLattice.textContent = (showTrace && showDual) ? '两族直线织出曲面' : (showDual ? '反向直纹族' : '正向直纹扫出双曲面');
+  placeTag(tagLattice, anchorLattice, latAlpha);
+
+  if (!lastUi || now - lastUi > 65) {
+    lastUi = now;
+    updateReadout(phiCurDeg, isCrossing, crossY);
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}, { canvas: renderer.domElement });
+
+syncButtons();
+updateReadout(0, true, 0);
+loop.start();
+</script>
+</body>
+</html>

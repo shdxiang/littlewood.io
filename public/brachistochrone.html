@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>两点之间直线最短，为什么沿着弯路滑下去反而更快？ · Littlewood</title>
+<meta name="description" content="三个小球从同一起点无摩擦滑落：直线最短，圆弧居中，弯曲的摆线却最先撞线。不仅如此，在摆线上从任意高度同时放球，它们竟在同一瞬间到达终点。">
+<link rel="canonical" href="https://littlewood.io/brachistochrone">
+<meta name="theme-color" content="#F5F2EB">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Littlewood">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://littlewood.io/brachistochrone">
+<meta property="og:title" content="两点之间直线最短，为什么沿着弯路滑下去反而更快？">
+<meta property="og:description" content="开局先陡峭下坠，用高度尽早换取高速，省下的时间远超多走的路程；这条最速降线同时还是等时曲线。">
+<meta property="og:image" content="https://littlewood.io/og-brachistochrone.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D 物理实验台上的三条平行滑道：直线、圆弧与金色摆线，摆线上的小球遥遥领先率先冲过终点光门">
+<meta property="article:published_time" content="2026-12-18">
+<meta property="article:modified_time" content="2026-12-18">
+<meta property="article:section" content="经典力学">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="两点之间直线最短，为什么沿着弯路滑下去反而更快？">
+<meta name="twitter:description" content="最速降线用更陡的起点早早攒够速度，不仅最快到达，还让不同高度出发的球同时撞线。">
+<meta name="twitter:image" content="https://littlewood.io/og-brachistochrone.png">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=8">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=8">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="./design.css?v=1">
+<link rel="stylesheet" href="./scene.css?v=8">
+<style>
+.panel .cyc-col,.readout .cyc-col{color:var(--sem-orange);font-weight:600}
+.panel .arc-col,.readout .arc-col{color:var(--sem-violet);font-weight:600}
+.panel .line-col,.readout .line-col{color:var(--sem-blue);font-weight:600}
+.readout .mint-col{color:var(--sem-teal);font-weight:600}
+.readout .gold-col{color:var(--sem-ochre);font-weight:600}
+.controls #tautoBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#FFF}
+.controls #wheelBtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tag{transform:translate(-50%,-120%)}
+.tag.line{color:#7cc0ff;border-color:rgba(94,168,255,.48)}
+.tag.arc{color:#c0a6ff;border-color:rgba(164,134,255,.5)}
+.tag.cyc{color:#ff9e66;border-color:rgba(255,131,69,.55)}
+.tag.gold{color:#ffe07d;border-color:rgba(255,214,92,.55)}
+.tag.mint{color:#6af0c2;border-color:rgba(75,230,176,.5)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"两点之间直线最短，为什么沿着弯路滑下去反而更快？","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"Littlewood"},"publisher":{"@type":"Organization","name":"Littlewood"},"mainEntityOfPage":"https://littlewood.io/brachistochrone","image":"https://littlewood.io/og-brachistochrone.png"}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=4#mark"/></svg><span>Littlewood</span></a>
+  <nav class="exp-nav" aria-label="切换实验">
+    <a href="./bistable-sphere"><span class="num">01</span>旋转球</a>
+    <a href="./riemann-hypothesis"><span class="num">02</span>黎曼猜想</a>
+    <a href="./space-acrophobia"><span class="num">03</span>太空恐高</a>
+    <a href="./hydrostatic-paradox"><span class="num">04</span>静水压强</a>
+    <a href="./tennis-racket-theorem"><span class="num">05</span>太空扳手</a>
+    <a href="./great-circle"><span class="num">06</span>北极航线</a>
+    <a href="./gravity-assist"><span class="num">07</span>引力弹弓</a>
+    <a href="./straight-line-curve"><span class="num">08</span>直棍穿弯缝</a>
+    <a href="./mobius-cut"><span class="num">09</span>莫比乌斯带</a>
+    <a href="./brachistochrone" aria-current="page"><span class="num">10</span>最速降线</a>
+  </nav>
+  <span class="series">经典力学</span>
+</header>
+<main class="workspace">
+<div class="stage">
+  <div id="tags" aria-hidden="true">
+    <span class="tag line" data-tag="line">直线滑道</span>
+    <span class="tag arc" data-tag="arc">圆弧滑道</span>
+    <span class="tag cyc" data-tag="cyc">摆线（最速降线）</span>
+    <span class="tag cyc" data-tag="hi" hidden>高处出发</span>
+    <span class="tag gold" data-tag="mid" hidden>中段出发</span>
+    <span class="tag mint" data-tag="lo" hidden>低处出发</span>
+    <span class="tag gold" data-tag="sync" hidden>同时撞线！</span>
+  </div>
+</div>
+<aside class="panel">
+  <p class="eyebrow">EXPERIMENT 10 · 经典力学</p>
+  <h1>两点之间直线最短，为什么沿着弯路滑下去反而更快？</h1>
+  <p>三颗相同的小球从同一高度静止释放，无摩擦地滑向终点：分别走<span class="line-col">直线</span>、<span class="arc-col">圆弧</span>和<span class="cyc-col">摆线</span>。</p>
+  <p class="answer">时间等于路程除以速度。摆线一出发就近乎垂直下坠，用最早的落差换来极高速度，随后带着高速度冲过平缓路段——赚回的时间远多于多走的路程；更奇妙的是，同一条摆线上从任意高度放球，都会在同一瞬间到达谷底。</p>
+  <div class="deck">
+    <div class="controls">
+      <div class="row">
+        <button id="replayBtn" type="button">重新放球</button>
+        <button id="tautoBtn" type="button" aria-pressed="false">不同高度同时放</button>
+      </div>
+      <button id="wheelBtn" type="button" aria-pressed="false">显示滚动圆</button>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="nums" id="timerRow">
+        <span class="cyc-col" id="t1">摆线 0.00 s</span>
+        <span class="arc-col" id="t2">圆弧 0.00 s</span>
+        <span class="line-col" id="t3">直线 0.00 s</span>
+      </div>
+      <p class="insight" id="insight"></p>
+    </div>
+  </div>
+  <details>
+    <summary>为什么会这样？</summary>
+    <p>1696 年，约翰·伯努利向全欧洲数学家提出“最速降线”挑战，牛顿、莱布尼茨与洛必达几乎同时解出答案：它既不是直线，也不是圆弧，而是一条倒扣的<strong>摆线</strong>（一个圆沿上方水平直线滚动时，圆周上一点划出的轨迹）。点击“显示滚动圆”，可以看到小球正好黏在匀速滚动的圆周上。</p>
+    <p>伯努利把小球类比为穿过折射率逐层变化介质的光线：由能量守恒 <i>v</i> = √(2<i>gh</i>)，越深处速度越快，光线按费马“最短时间原理”弯曲出的路径正好满足摆线方程。更神奇的是，沿摆线到谷底的弧长满足 <i>h</i> ∝ <i>s</i>²，回复力与距谷底弧长成正比——相当于完美的简谐振子，所以无论从哪一处高度释放，抵达谷底的用时都精确等于 π√(<i>R</i>/<i>g</i>)。直觉之外，另有秩序。</p>
+  </details>
+  <div class="legend">
+    <p>轨道尺度（落差 8 m、水平跨度 12.6 m、<i>g</i> = 9.8 m/s²）与计时均为概念示例；按 Space 暂停，按 R 复位视角。</p>
+    <p>理想条件：质点沿光滑轨道无摩擦滑行，不计空气阻力与转动惯量。</p>
+  </div>
+  <nav class="next-nav" aria-label="继续浏览">
+    <a href="./"><span class="label">目录</span>全部实验</a>
+    <a href="./bistable-sphere"><span class="label">下一篇</span>双稳态旋转球 →</a>
+  </nav>
+</aside>
+</main>
+
+<!-- Three.js r128 自托管（CSP 只允许 self） -->
+<script type="importmap">
+{"imports":{"three":"./vendor/three-r128/build/three.module.js","three/addons/":"./vendor/three-r128/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { fitStage, createLoop } from './scene.js?v=6';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+// --- 物理参数（1:1 实时秒表：生成圆半径 4.0 m，落差 8.0 m，水平跨度 4π m，g = 9.8 m/s²） ---
+const R_PHYS = 4.0;
+const G_PHYS = 9.8;
+const SCALE = 0.54;                   // 场景缩放：1 m → 0.54 场景单位
+const R = R_PHYS * SCALE;             // 2.16
+const L = Math.PI * R;                // 6.786
+const H = 2 * R;                      // 4.32
+const X_A = -L * 0.5;
+const X_B = L * 0.5;
+const Z_LINE = -1.18;
+const Z_ARC  = 0.0;
+const Z_CYC  = 1.18;
+const BALL_R = 0.185;
+const RAIL_HALF = 0.105;
+
+// 精确理论用时
+const OMEGA_C = Math.sqrt(G_PHYS / R_PHYS);                         // dθ/dt (顶释放摆线)
+const T_CYC = Math.PI / OMEGA_C;                                    // ≈ 2.0072 s
+const T_LINE = Math.sqrt((Math.PI * Math.PI + 4) * R_PHYS / G_PHYS); // ≈ 2.3797 s
+
+// 圆弧参数：过 A(0, 2R_PHYS) 且在 B(πR_PHYS, 0) 处水平相切的圆
+const R_ARC_PHYS = ((Math.PI * Math.PI + 4) / 4) * R_PHYS;
+const R_ARC = R_ARC_PHYS * SCALE;
+const ALPHA_MAX = Math.atan2(Math.PI * R_PHYS, R_ARC_PHYS - 2 * R_PHYS);
+
+// 用 RK4 预计算圆弧高精度运动表 (t → α, v)，零数值漂移
+const arcTable = (() => {
+  const dt = 0.0005;
+  const k = G_PHYS / R_ARC_PHYS;
+  let a = ALPHA_MAX, w = 0, t = 0;
+  const times = [0], alphas = [a];
+  for (let step = 0; step < 20000 && a > 0; step++) {
+    const a1 = a, w1 = w, acc1 = -k * Math.sin(a1);
+    const a2 = a + 0.5 * dt * w1, w2 = w + 0.5 * dt * acc1, acc2 = -k * Math.sin(a2);
+    const a3 = a + 0.5 * dt * w2, w3 = w + 0.5 * dt * acc2, acc3 = -k * Math.sin(a3);
+    const a4 = a + dt * w3, w4 = w + dt * acc3, acc4 = -k * Math.sin(a4);
+    const aNext = a + (dt / 6) * (w1 + 2 * w2 + 2 * w3 + w4);
+    const wNext = w + (dt / 6) * (acc1 + 2 * acc2 + 2 * acc3 + acc4);
+    if (aNext <= 0) {
+      const frac = a / (a - aNext);
+      times.push(t + frac * dt);
+      alphas.push(0);
+      break;
+    }
+    a = aNext; w = wNext; t += dt;
+    if (step % 4 === 0) { times.push(t); alphas.push(a); }
+  }
+  return { times, alphas, totalTime: times[times.length - 1] };
+})();
+const T_ARC = arcTable.totalTime; // ≈ 2.078 s
+
+function evalArcAlpha(t) {
+  if (t <= 0) return ALPHA_MAX;
+  if (t >= T_ARC) return 0;
+  const { times, alphas } = arcTable;
+  let lo = 0, hi = times.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (times[mid] <= t) lo = mid; else hi = mid;
+  }
+  const f = (t - times[lo]) / (times[hi] - times[lo]);
+  return alphas[lo] + (alphas[hi] - alphas[lo]) * f;
+}
+
+// --- 三条轨道的解析几何点与单位上法向 ---
+function linePoint(u, outPos, outNorm) {
+  const x = X_A + u * L;
+  const y = H * (1 - u);
+  outPos.set(x, y, Z_LINE);
+  if (outNorm) {
+    const len = Math.hypot(L, H);
+    outNorm.set(H / len, L / len, 0);
+  }
+}
+
+function arcPoint(alpha, outPos, outNorm) {
+  const x = X_B - R_ARC * Math.sin(alpha);
+  const y = R_ARC * (1 - Math.cos(alpha));
+  outPos.set(x, y, Z_ARC);
+  if (outNorm) {
+    outNorm.set(Math.sin(alpha), Math.cos(alpha), 0);
+  }
+}
+
+function cycPoint(theta, outPos, outNorm) {
+  const x = X_A + R * (theta - Math.sin(theta));
+  const y = R * (1 + Math.cos(theta));
+  outPos.set(x, y, Z_CYC);
+  if (outNorm) {
+    // 切线 dx/dθ = R(1 - cos θ), dy/dθ = -R sin θ；上法向为 (sin(θ/2), cos(θ/2), 0)
+    // 验证点积: (1 - cos θ)sin(θ/2) - sin θ cos(θ/2) = 2 sin³(θ/2) - 2 sin(θ/2) cos²(θ/2) -> 修正！
+    // 正确：dx = 2R sin²(θ/2), dy = -2R sin(θ/2) cos(θ/2) → 单位切向 (sin(θ/2), -cos(θ/2))
+    // 逆时针转 90° 的上法向为 (cos(θ/2), sin(θ/2), 0)！
+    outNorm.set(Math.cos(theta * 0.5), Math.sin(theta * 0.5), 0);
+  }
+}
+
+// --- 场景、相机、渲染器 ---
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x06080f);
+scene.fog = new THREE.FogExp2(0x06080f, 0.018);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 140);
+camera.position.set(0.35, 3.35, 9.6);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.05, 1.95, 0.05);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minDistance = 5.2;
+controls.maxDistance = 22;
+controls.maxPolarAngle = Math.PI / 2 - 0.03;
+
+// --- 灯光 ---
+scene.add(new THREE.HemisphereLight(0xbcd6ff, 0x15192e, 0.8));
+const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.25);
+keyLight.position.set(-4.5, 10.5, 7.5);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0x70b8ff, 0.45);
+rimLight.position.set(8.0, 5.0, -6.5);
+scene.add(rimLight);
+
+// --- 实验台底座与网格 ---
+const floorGrid = new THREE.GridHelper(32, 32, 0x18213d, 0x0e1326);
+floorGrid.position.y = -0.18;
+floorGrid.material.transparent = true;
+floorGrid.material.opacity = 0.65;
+scene.add(floorGrid);
+
+const baseDeck = new THREE.Mesh(
+  new THREE.BoxGeometry(L + 1.4, 0.16, 3.7),
+  new THREE.MeshStandardMaterial({ color: 0x111626, roughness: 0.78, metalness: 0.22 })
+);
+baseDeck.position.set(0, -0.10, 0);
+scene.add(baseDeck);
+
+// --- 起点立柱框架（A）与终点金色光门（B） ---
+const metalMat = new THREE.MeshStandardMaterial({ color: 0x38435e, roughness: 0.42, metalness: 0.68 });
+for (const sz of [-1.52, 1.52]) {
+  const postA = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, H + 0.35, 14), metalMat);
+  postA.position.set(X_A, (H + 0.35) * 0.5 - 0.02, sz);
+  scene.add(postA);
+
+  const postB = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.35, 14), metalMat);
+  postB.position.set(X_B, 0.65, sz);
+  scene.add(postB);
+}
+const startBar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 3.16, 14), metalMat);
+startBar.rotation.x = Math.PI / 2;
+startBar.position.set(X_A, H + 0.22, 0);
+scene.add(startBar);
+
+const finishArch = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.04, 0.04, 3.16, 14),
+  new THREE.MeshStandardMaterial({ color: 0xffd65c, emissive: 0x8a5c08, emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.7 })
+);
+finishArch.rotation.x = Math.PI / 2;
+finishArch.position.set(X_B, 1.32, 0);
+scene.add(finishArch);
+
+// 终点半透明金色计时光幕
+const gatePlaneMat = new THREE.MeshBasicMaterial({
+  color: 0xffd65c, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false
+});
+const gatePlane = new THREE.Mesh(new THREE.PlaneGeometry(3.04, 1.30), gatePlaneMat);
+gatePlane.rotation.y = Math.PI / 2;
+gatePlane.position.set(X_B, 0.65, 0);
+scene.add(gatePlane);
+
+// --- 构造精密双轨滑道（两条金属圆柱管 + 发光中线 + 半透明剖面支撑幕） ---
+function buildTrack(sampleFn, colorHex, railColorHex, steps = 96) {
+  const group = new THREE.Group();
+  const pts = [];
+  const p = new THREE.Vector3();
+  for (let i = 0; i <= steps; i++) {
+    sampleFn(i / steps, p);
+    pts.push(p.clone());
+  }
+
+  const railMat = new THREE.MeshStandardMaterial({
+    color: railColorHex, emissive: colorHex, emissiveIntensity: 0.22,
+    roughness: 0.28, metalness: 0.62, transparent: true, opacity: 1
+  });
+  for (const dz of [-RAIL_HALF, RAIL_HALF]) {
+    const railPts = pts.map(v => new THREE.Vector3(v.x, v.y, v.z + dz));
+    const curve = new THREE.CatmullRomCurve3(railPts);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, steps, 0.032, 10, false), railMat);
+    group.add(tube);
+  }
+
+  // 中线亮条
+  const glowMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.88 });
+  const glowLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), glowMat);
+  group.add(glowLine);
+
+  // 半透明侧面垂直幕，清楚呈现三条曲线的曲率差异
+  const ribPos = new Float32Array((steps + 1) * 2 * 3);
+  const ribIdx = [];
+  for (let i = 0; i <= steps; i++) {
+    const v = pts[i];
+    const k = i * 6;
+    ribPos[k] = v.x;     ribPos[k + 1] = v.y; ribPos[k + 2] = v.z;
+    ribPos[k + 3] = v.x; ribPos[k + 4] = 0;   ribPos[k + 5] = v.z;
+    if (i < steps) {
+      const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+      ribIdx.push(a, b, c, b, d, c);
+    }
+  }
+  const ribGeo = new THREE.BufferGeometry();
+  ribGeo.setAttribute('position', new THREE.BufferAttribute(ribPos, 3));
+  ribGeo.setIndex(ribIdx);
+  const ribMat = new THREE.MeshBasicMaterial({
+    color: colorHex, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false
+  });
+  const ribMesh = new THREE.Mesh(ribGeo, ribMat);
+  group.add(ribMesh);
+
+  scene.add(group);
+  return { group, railMat, glowMat, ribMat, setFade(a) {
+    railMat.opacity = a;
+    railMat.depthWrite = a > 0.7;
+    glowMat.opacity = 0.88 * a;
+    ribMat.opacity = 0.11 * a;
+  }};
+}
+
+const trackLine = buildTrack((u, out) => linePoint(u, out), 0x5ea8ff, 0x8bc2ff, 64);
+const trackArc  = buildTrack((u, out) => arcPoint(ALPHA_MAX * (1 - u), out), 0xa486ff, 0xc3b0ff, 84);
+const trackCyc  = buildTrack((u, out) => cycPoint(u * Math.PI, out), 0xff8345, 0xffb37a, 96);
+
+// --- 滚动生成圆可视化（解释“什么是摆线”） ---
+const wheelGroup = new THREE.Group();
+const ceilingRailMat = new THREE.LineBasicMaterial({ color: 0xffd65c, transparent: true, opacity: 0.55 });
+const ceilingRail = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(X_A - 0.35, H, Z_CYC),
+    new THREE.Vector3(X_B + 0.35, H, Z_CYC)
+  ]),
+  ceilingRailMat
+);
+wheelGroup.add(ceilingRail);
+
+const wheelRotor = new THREE.Group();
+const wheelRimMat = new THREE.MeshBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0.82 });
+const wheelRim = new THREE.Mesh(new THREE.TorusGeometry(R, 0.026, 12, 72), wheelRimMat);
+const wheelDiscMat = new THREE.MeshBasicMaterial({
+  color: 0xffc857, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false
+});
+const wheelDisc = new THREE.Mesh(new THREE.CircleGeometry(R, 64), wheelDiscMat);
+const wheelHub = new THREE.Mesh(
+  new THREE.SphereGeometry(0.065, 14, 14),
+  new THREE.MeshBasicMaterial({ color: 0xffe082 })
+);
+// 辐射辐条：从圆心指向当前摆线小球所在的圆周点
+const spokeGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0, 0, 0),
+  new THREE.Vector3(0, R, 0)
+]);
+const spokeMat = new THREE.LineBasicMaterial({ color: 0xff9359, transparent: true, opacity: 0.95 });
+const wheelSpoke = new THREE.Line(spokeGeo, spokeMat);
+const rimPin = new THREE.Mesh(
+  new THREE.SphereGeometry(0.08, 16, 16),
+  new THREE.MeshBasicMaterial({ color: 0xff7847 })
+);
+rimPin.position.set(0, R, 0);
+wheelRotor.add(wheelRim, wheelDisc, wheelHub, wheelSpoke, rimPin);
+wheelGroup.add(wheelRotor);
+wheelGroup.visible = false;
+scene.add(wheelGroup);
+
+// --- 发光小球 + 动态速度尾迹 + 撞线光环 ---
+const TRAIL_LEN = 26;
+function createBallUnit(colorHex, emissiveHex) {
+  const mat = new THREE.MeshStandardMaterial({
+    color: colorHex, emissive: emissiveHex, emissiveIntensity: 0.52,
+    roughness: 0.2, metalness: 0.35, transparent: true, opacity: 1
+  });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 28, 28), mat);
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: colorHex, transparent: true, opacity: 0.22, depthWrite: false
+  });
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(BALL_R * 1.55, 20, 20), haloMat);
+  mesh.add(halo);
+  scene.add(mesh);
+
+  // 速度尾迹线
+  const trailPos = new Float32Array(TRAIL_LEN * 3);
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+  const trailMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72 });
+  const trailLine = new THREE.Line(trailGeo, trailMat);
+  trailLine.frustumCulled = false;
+  scene.add(trailLine);
+
+  // 终点冲击波环
+  const burstMat = new THREE.MeshBasicMaterial({
+    color: colorHex, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false
+  });
+  const burst = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.24, 32), burstMat);
+  burst.rotation.y = Math.PI / 2;
+  scene.add(burst);
+
+  let burstAge = -1;
+  return {
+    mesh, mat, haloMat, trailPos, trailGeo, trailLine, trailMat, burst, burstMat,
+    setVisible(v) {
+      mesh.visible = v;
+      trailLine.visible = v;
+      if (!v) burst.visible = false;
+    },
+    triggerBurst(pos) {
+      burst.position.set(X_B + 0.01, Math.max(BALL_R, pos.y), pos.z);
+      burstAge = 0;
+      burst.visible = true;
+    },
+    updateBurst(dt) {
+      if (burstAge < 0) { burst.visible = false; return; }
+      burstAge += dt;
+      const p = burstAge / 0.75;
+      if (p >= 1) { burstAge = -1; burst.visible = false; return; }
+      const s = 1 + 3.2 * (1 - Math.pow(1 - p, 3));
+      burst.scale.set(s, s, s);
+      burstMat.opacity = 0.85 * (1 - p);
+      burst.visible = true;
+    },
+    resetTrail(pos) {
+      for (let i = 0; i < TRAIL_LEN; i++) {
+        trailPos[i * 3] = pos.x;
+        trailPos[i * 3 + 1] = pos.y;
+        trailPos[i * 3 + 2] = pos.z;
+      }
+      trailGeo.attributes.position.needsUpdate = true;
+      burstAge = -1;
+      burst.visible = false;
+    },
+    pushTrail(pos) {
+      for (let i = TRAIL_LEN - 1; i > 0; i--) {
+        trailPos[i * 3] = trailPos[(i - 1) * 3];
+        trailPos[i * 3 + 1] = trailPos[(i - 1) * 3 + 1];
+        trailPos[i * 3 + 2] = trailPos[(i - 1) * 3 + 2];
+      }
+      trailPos[0] = pos.x;
+      trailPos[1] = pos.y;
+      trailPos[2] = pos.z;
+      trailGeo.attributes.position.needsUpdate = true;
+    }
+  };
+}
+
+// 竞速模式三颗球：直线蓝、圆弧紫、摆线橙金
+const ballLine = createBallUnit(0x5ea8ff, 0x164a99);
+const ballArc  = createBallUnit(0xa486ff, 0x432099);
+const ballCyc  = createBallUnit(0xff8345, 0xa83208);
+
+// 等时模式额外两颗球（高处复用 ballCyc，中段亮金，低处薄荷绿）
+const ballMid = createBallUnit(0xffd859, 0x996608);
+const ballLo  = createBallUnit(0x4be6b0, 0x0c7a56);
+
+const THETA_HI = 0.0;
+const THETA_MID = 0.38 * Math.PI;
+const THETA_LO = 0.68 * Math.PI;
+
+// --- 状态管理 ---
+let tautoMode = false;
+let showWheel = false;
+let paused = false;
+let simTime = 0;
+let holdTime = 0;
+let otherFade = 1;       // 非摆线轨道淡入淡出系数
+let wheelAlpha = 0;
+let triggered = { cyc: false, arc: false, line: false, sync: false };
+
+const _pos = new THREE.Vector3();
+const _norm = new THREE.Vector3();
+
+const tags = {};
+for (const el of document.querySelectorAll('.tag')) {
+  tags[el.dataset.tag] = el;
+  el.style.transition = 'none';
+}
+const anchors = {
+  line: new THREE.Vector3(),
+  arc: new THREE.Vector3(),
+  cyc: new THREE.Vector3(),
+  hi: new THREE.Vector3(),
+  mid: new THREE.Vector3(),
+  lo: new THREE.Vector3(),
+  sync: new THREE.Vector3()
+};
+const tagAlpha = { line: 1, arc: 1, cyc: 1, hi: 0, mid: 0, lo: 0, sync: 0 };
+
+// 定位每颗球到轨道表面上方（紧贴双轨凹槽）
+function placeBallOn(unit, pos, norm) {
+  unit.mesh.position.set(
+    pos.x + norm.x * (BALL_R * 0.88),
+    pos.y + norm.y * (BALL_R * 0.88),
+    pos.z
+  );
+}
+
+function resetRace() {
+  simTime = 0;
+  holdTime = 0;
+  triggered = { cyc: false, arc: false, line: false, sync: false };
+  gatePlaneMat.opacity = 0.11;
+
+  linePoint(0, _pos, _norm); placeBallOn(ballLine, _pos, _norm); ballLine.resetTrail(ballLine.mesh.position);
+  arcPoint(ALPHA_MAX, _pos, _norm); placeBallOn(ballArc, _pos, _norm); ballArc.resetTrail(ballArc.mesh.position);
+  cycPoint(THETA_HI, _pos, _norm); placeBallOn(ballCyc, _pos, _norm); ballCyc.resetTrail(ballCyc.mesh.position);
+  cycPoint(THETA_MID, _pos, _norm); placeBallOn(ballMid, _pos, _norm); ballMid.resetTrail(ballMid.mesh.position);
+  cycPoint(THETA_LO, _pos, _norm); placeBallOn(ballLo, _pos, _norm); ballLo.resetTrail(ballLo.mesh.position);
+  updateReadout();
+}
+
+function updateButtonsUI() {
+  $('tautoBtn').setAttribute('aria-pressed', String(tautoMode));
+  $('tautoBtn').textContent = tautoMode ? '回到三轨竞速' : '不同高度同时放';
+  $('wheelBtn').setAttribute('aria-pressed', String(showWheel));
+  $('wheelBtn').textContent = showWheel ? '隐藏滚动圆' : '显示滚动圆';
+
+  const t1 = $('t1'), t2 = $('t2'), t3 = $('t3');
+  if (tautoMode) {
+    t1.className = 'cyc-col';
+    t2.className = 'gold-col';
+    t3.className = 'mint-col';
+  } else {
+    t1.className = 'cyc-col';
+    t2.className = 'arc-col';
+    t3.className = 'line-col';
+  }
+}
+
+function updateReadout() {
+  if (!tautoMode) {
+    const tc = Math.min(simTime, T_CYC);
+    const ta = Math.min(simTime, T_ARC);
+    const tl = Math.min(simTime, T_LINE);
+    $('t1').textContent = `摆线 ${tc.toFixed(2)} s`;
+    $('t2').textContent = `圆弧 ${ta.toFixed(2)} s`;
+    $('t3').textContent = `直线 ${tl.toFixed(2)} s`;
+
+    if (simTime < T_CYC) {
+      $('insight').textContent = '三球同时释放：摆线开局最陡，迅速把高度转化为速度，中段已经大幅甩开直线。';
+    } else if (simTime < T_LINE) {
+      $('insight').textContent = `摆线率先撞线（${T_CYC.toFixed(2)} s），领先圆弧 ${(T_ARC - T_CYC).toFixed(2)} s，直线球还在坡道上！`;
+    } else {
+      $('insight').textContent = `全部到达：摆线 ${T_CYC.toFixed(2)} s 夺冠，比最短的直线（${T_LINE.toFixed(2)} s）快了 ${(T_LINE - T_CYC).toFixed(2)} s。`;
+    }
+  } else {
+    const tt = Math.min(simTime, T_CYC);
+    $('t1').textContent = `高处 ${tt.toFixed(2)} s`;
+    $('t2').textContent = `中段 ${tt.toFixed(2)} s`;
+    $('t3').textContent = `低处 ${tt.toFixed(2)} s`;
+    if (simTime < T_CYC) {
+      $('insight').textContent = '三颗球从同一摆线的不同高度同时释放：高处路长但坡陡加速快，低处路短但坡缓加速慢……';
+    } else {
+      $('insight').textContent = `三球精确同时撞线（同为 ${T_CYC.toFixed(2)} s）！摆线也是著名的“等时降线”，下落时间与起点高度无关。`;
+    }
+  }
+}
+
+$('replayBtn').addEventListener('click', () => {
+  paused = false;
+  stageLayout.setPaused(false);
+  resetRace();
+  if (reduceMotion) {
+    simTime = tautoMode ? T_CYC : T_LINE;
+    syncScene(0);
+  }
+});
+$('tautoBtn').addEventListener('click', () => {
+  tautoMode = !tautoMode;
+  updateButtonsUI();
+  resetRace();
+  if (reduceMotion) {
+    simTime = tautoMode ? T_CYC : T_LINE;
+    syncScene(0);
+  }
+});
+$('wheelBtn').addEventListener('click', () => {
+  showWheel = !showWheel;
+  if (reduceMotion) wheelAlpha = showWheel ? 1 : 0;
+  updateButtonsUI();
+});
+
+// --- 每帧物理与渲染同步 ---
+function syncScene(dt) {
+  const simDt = (paused || reduceMotion) ? 0 : dt;
+  const finishTotal = tautoMode ? T_CYC : T_LINE;
+
+  if (simDt > 0) {
+    if (simTime < finishTotal) {
+      simTime += simDt;
+    } else {
+      holdTime += simDt;
+      if (holdTime >= 2.25) {
+        resetRace();
+      }
+    }
+  }
+
+  // 平滑淡入淡出：非摆线轨道在等时模式下退为暗淡参考轮廓
+  const fadeTarget = tautoMode ? 0.09 : 1.0;
+  if (reduceMotion) {
+    otherFade = fadeTarget;
+    wheelAlpha = showWheel ? 1 : 0;
+  } else {
+    otherFade += (fadeTarget - otherFade) * Math.min(1, dt * 8);
+    const wTarget = showWheel ? 1 : 0;
+    wheelAlpha += (wTarget - wheelAlpha) * Math.min(1, dt * 10);
+  }
+  trackLine.setFade(otherFade);
+  trackArc.setFade(otherFade);
+  trackCyc.setFade(1.0);
+
+  // 球体显隐
+  ballLine.setVisible(!tautoMode);
+  ballArc.setVisible(!tautoMode);
+  ballCyc.setVisible(true);
+  ballMid.setVisible(tautoMode);
+  ballLo.setVisible(tautoMode);
+
+  // 1. 顶释放摆线球（两种模式共用）
+  const thetaCyc = Math.min(Math.PI, OMEGA_C * simTime);
+  cycPoint(thetaCyc, _pos, _norm);
+  placeBallOn(ballCyc, _pos, _norm);
+  if (simDt > 0 && simTime <= T_CYC + 0.05) ballCyc.pushTrail(ballCyc.mesh.position);
+  if (!triggered.cyc && simTime >= T_CYC) {
+    triggered.cyc = true;
+    ballCyc.triggerBurst(ballCyc.mesh.position);
+    gatePlaneMat.opacity = 0.34;
+  }
+
+  if (!tautoMode) {
+    // 2. 直线球
+    const uLine = Math.min(1, (G_PHYS / ((Math.PI * Math.PI + 4) * R_PHYS)) * simTime * simTime);
+    linePoint(uLine, _pos, _norm);
+    placeBallOn(ballLine, _pos, _norm);
+    if (simDt > 0 && simTime <= T_LINE + 0.05) ballLine.pushTrail(ballLine.mesh.position);
+    if (!triggered.line && simTime >= T_LINE) {
+      triggered.line = true;
+      ballLine.triggerBurst(ballLine.mesh.position);
+      gatePlaneMat.opacity = 0.24;
+    }
+
+    // 3. 圆弧球
+    const alphaArc = evalArcAlpha(simTime);
+    arcPoint(alphaArc, _pos, _norm);
+    placeBallOn(ballArc, _pos, _norm);
+    if (simDt > 0 && simTime <= T_ARC + 0.05) ballArc.pushTrail(ballArc.mesh.position);
+    if (!triggered.arc && simTime >= T_ARC) {
+      triggered.arc = true;
+      ballArc.triggerBurst(ballArc.mesh.position);
+      gatePlaneMat.opacity = 0.28;
+    }
+  } else {
+    // 等时模式：中段与低处释放的两颗球使用严格简谐解
+    const omegaHalf = 0.5 * OMEGA_C;
+    const cosPhase = Math.max(0, Math.cos(Math.min(Math.PI * 0.5, omegaHalf * simTime)));
+
+    const thetaMid = 2 * Math.acos(Math.min(1, Math.cos(THETA_MID * 0.5) * cosPhase));
+    cycPoint(thetaMid, _pos, _norm);
+    placeBallOn(ballMid, _pos, _norm);
+    if (simDt > 0 && simTime <= T_CYC + 0.05) ballMid.pushTrail(ballMid.mesh.position);
+
+    const thetaLo = 2 * Math.acos(Math.min(1, Math.cos(THETA_LO * 0.5) * cosPhase));
+    cycPoint(thetaLo, _pos, _norm);
+    placeBallOn(ballLo, _pos, _norm);
+    if (simDt > 0 && simTime <= T_CYC + 0.05) ballLo.pushTrail(ballLo.mesh.position);
+
+    if (!triggered.sync && simTime >= T_CYC) {
+      triggered.sync = true;
+      ballMid.triggerBurst(ballMid.mesh.position);
+      ballLo.triggerBurst(ballLo.mesh.position);
+      gatePlaneMat.opacity = 0.42;
+    }
+  }
+
+  // 光门脉冲缓慢回落
+  if (gatePlaneMat.opacity > 0.11) {
+    gatePlaneMat.opacity = Math.max(0.11, gatePlaneMat.opacity - dt * 0.45);
+  }
+  for (const b of [ballLine, ballArc, ballCyc, ballMid, ballLo]) b.updateBurst(dt);
+
+  // 4. 滚动生成圆：沿上方天花板 y = 2R 匀速向右滚动，圆心在 (X_A + R*θ, R, Z_CYC)
+  wheelGroup.visible = wheelAlpha > 0.01;
+  if (wheelGroup.visible) {
+    wheelRimMat.opacity = 0.82 * wheelAlpha;
+    wheelDiscMat.opacity = 0.08 * wheelAlpha;
+    spokeMat.opacity = 0.95 * wheelAlpha;
+    ceilingRailMat.opacity = 0.55 * wheelAlpha;
+    wheelRotor.position.set(X_A + R * thetaCyc, R, Z_CYC + 0.02);
+    // 逆时针旋转 θ 使初始在 (0, +R) 的圆周点落到 (-R sin θ, +R cos θ)，精确重合摆线！
+    wheelRotor.rotation.z = thetaCyc;
+  }
+
+  // 5. 浮动标签锚点（错开分布，绝不重叠）
+  linePoint(0.46, _pos); anchors.line.set(_pos.x, _pos.y + 0.34, Z_LINE);
+  arcPoint(ALPHA_MAX * 0.48, _pos); anchors.arc.set(_pos.x, _pos.y + 0.32, Z_ARC);
+  cycPoint(0.62 * Math.PI, _pos); anchors.cyc.set(_pos.x, _pos.y - 0.32, Z_CYC);
+
+  cycPoint(THETA_HI, _pos); anchors.hi.set(_pos.x + 0.36, _pos.y + 0.1, Z_CYC);
+  cycPoint(THETA_MID, _pos); anchors.mid.set(_pos.x + 0.1, _pos.y + 0.48, Z_CYC);
+  cycPoint(THETA_LO, _pos); anchors.lo.set(_pos.x + 0.15, _pos.y + 0.46, Z_CYC);
+  anchors.sync.set(X_B + 0.12, 1.56, Z_CYC);
+
+  const raceAlpha = 1 - Math.max(0, Math.min(1, (1 - otherFade) / 0.91));
+  tagAlpha.line = raceAlpha;
+  tagAlpha.arc  = raceAlpha;
+  tagAlpha.cyc  = raceAlpha;
+  tagAlpha.hi   = tautoMode ? 1 : 0;
+  tagAlpha.mid  = tautoMode ? 1 : 0;
+  tagAlpha.lo   = tautoMode ? 1 : 0;
+  tagAlpha.sync = (tautoMode && simTime >= T_CYC) ? 1 : 0;
+
+  updateReadout();
+}
+
+// --- 3D 浮动标签投影 ---
+const proj = new THREE.Vector3();
+function placeTags() {
+  const stageW = renderer.domElement.clientWidth;
+  const stageH = renderer.domElement.clientHeight;
+  for (const k in anchors) {
+    const el = tags[k];
+    const a = tagAlpha[k];
+    if (a < 0.02) { el.hidden = true; continue; }
+    proj.copy(anchors[k]).project(camera);
+    const behind = proj.z > 1 || proj.x < -1.04 || proj.x > 1.04 || proj.y < -1.04 || proj.y > 1.04;
+    const px = Math.max(48, Math.min(stageW - 48, (proj.x * 0.5 + 0.5) * stageW));
+    const py = Math.max(26, Math.min(stageH - 44, (-proj.y * 0.5 + 0.5) * stageH));
+    el.style.left = `${px}px`;
+    el.style.top = `${py}px`;
+    el.style.opacity = behind ? '0' : a.toFixed(3);
+    el.hidden = false;
+  }
+}
+
+// --- 舞台适配与主循环 ---
+const stageLayout = fitStage({
+  camera,
+  renderer,
+  controls,
+  extent: [4.35, 3.05],
+  onTogglePause: () => {
+    paused = !paused;
+    return paused;
+  }
+});
+
+const loop = createLoop(dt => {
+  syncScene(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  placeTags();
+}, { canvas: renderer.domElement });
+
+updateButtonsUI();
+resetRace();
+if (reduceMotion) simTime = T_LINE * 0.55;
+syncScene(0);
+renderer.render(scene, camera);
+placeTags();
+loop.start();
+</script>
+</body>
+</html>

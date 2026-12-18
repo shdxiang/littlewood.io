@@ -207,7 +207,7 @@ a.plate:hover h3{color:var(--accent)}
     </a>
     <nav aria-label="主导航">
       <a href="#catalogue">实验目录</a>
-      <span class="count">04 篇 3D 实验</span>
+      <span class="count">10 篇 3D 实验</span>
     </nav>
   </div>
 </header>
@@ -220,8 +220,8 @@ a.plate:hover h3{color:var(--accent)}
         <h1 id="site-title">直觉之外，<br>另有秩序。</h1>
         <p class="lead">每篇只问一个看起来不可能的科学问题，用一个可以旋转、可以动手的 3D 实验，把它背后的几何与物理规律讲明白。</p>
         <div class="cover-actions">
-          <a class="btn-primary" href="./bistable-sphere">开始最新实验 →</a>
-          <a class="link-quiet" href="#catalogue">浏览全部 4 篇</a>
+          <a class="btn-primary" href="./tennis-racket-theorem">开始最新实验 →</a>
+          <a class="link-quiet" href="#catalogue">浏览全部 10 篇</a>
         </div>
       </div>
 
@@ -242,10 +242,11 @@ a.plate:hover h3{color:var(--accent)}
       <div class="cat-head">
         <h2 id="catalogue-title">全部实验</h2>
         <div class="filters" role="group" aria-label="按主题筛选">
-          <button type="button" data-filter="all" aria-pressed="true">全部 · 4</button>
+          <button type="button" data-filter="all" aria-pressed="true">全部 · 10</button>
+          <button type="button" data-filter="physics" aria-pressed="false">物理与力学</button>
+          <button type="button" data-filter="geometry" aria-pressed="false">几何与拓扑</button>
           <button type="button" data-filter="perception" aria-pressed="false">感知与视觉</button>
           <button type="button" data-filter="math" aria-pressed="false">数论</button>
-          <button type="button" data-filter="physics" aria-pressed="false">流体静力学</button>
         </div>
       </div>
 
@@ -291,6 +292,72 @@ a.plate:hover h3{color:var(--accent)}
             <div class="plate-meta"><span>04 · 流体静力学</span><span class="arrow" aria-hidden="true">↗</span></div>
             <h3>为什么 <span class="nowrap">1 千克</span>的薄层水，仍可能让挡板承受 <span class="nowrap">1000 吨力</span>？</h3>
             <p class="summary">在斜面水槽里插进第二块挡板、拖动缝隙宽度、一键换成固体，看清静水压强为何只看深度。</p>
+          </div>
+        </a>
+
+        <a class="plate" href="./tennis-racket-theorem" data-cat="physics">
+          <div class="plate-media">
+            <img src="./thumb-tennis-racket-theorem.webp?v=1" width="960" height="468" alt="太空失重环境中绕中间轴旋转并周期性翻转 180 度的 T 形扳手">
+          </div>
+          <div class="plate-body">
+            <div class="plate-meta"><span>05 · 经典力学</span><span class="arrow" aria-hidden="true">↗</span></div>
+            <h3>为什么一把 T 形扳手在太空中绕<span class="nowrap">中间轴</span>一转，就会自己反复翻面？</h3>
+            <p class="summary">切换短轴、中间轴与长轴，打开角动量球，看清中间轴为何落在鞍点上被迫反复掉头。</p>
+          </div>
+        </a>
+
+        <a class="plate" href="./great-circle" data-cat="geometry">
+          <div class="plate-media">
+            <img src="./thumb-great-circle.webp?v=1" width="960" height="468" alt="3D 地球仪平滑展开成平面地图，对比北京到纽约的北极测地线与地图直线">
+          </div>
+          <div class="plate-body">
+            <div class="plate-meta"><span>06 · 几何与投影</span><span class="arrow" aria-hidden="true">↗</span></div>
+            <h3>地图上绕去北极的大弯航线，为什么反而是<span class="nowrap">最短的直线</span>？</h3>
+            <p class="summary">拖动滑块把 3D 地球平滑摊成墨卡托平面，让两架飞机同速起飞，亲眼看球面直路如何变弯。</p>
+          </div>
+        </a>
+
+        <a class="plate" href="./gravity-assist" data-cat="physics">
+          <div class="plate-media">
+            <img src="./thumb-gravity-assist.webp?v=1" width="960" height="468" alt="探测器擦过木星轨道，通过行星视角与太阳系视角切换揭示引力弹弓加速原理">
+          </div>
+          <div class="plate-body">
+            <div class="plate-meta"><span>07 · 天体力学</span><span class="arrow" aria-hidden="true">↗</span></div>
+            <h3>探测器不烧一滴燃料，怎么靠“借道”一颗行星就被<span class="nowrap">甩出太阳系</span>？</h3>
+            <p class="summary">在行星眼中进出速度完全相等；一键切回太阳系视角，叠加行星公转速度，速度瞬间翻倍。</p>
+          </div>
+        </a>
+
+        <a class="plate" href="./straight-line-curve" data-cat="geometry">
+          <div class="plate-media">
+            <img src="./thumb-straight-line-curve.webp?v=1" width="960" height="468" alt="一根倾斜的笔直金属杆旋转穿过玻璃板上的双曲线狭缝，并织出单叶双曲面直纹">
+          </div>
+          <div class="plate-body">
+            <div class="plate-meta"><span>08 · 几何与结构</span><span class="arrow" aria-hidden="true">↗</span></div>
+            <h3>一根笔直的铁棍，怎么能斜着穿过一道<span class="nowrap">弯曲的缝</span>，却一点不碰边？</h3>
+            <p class="summary">看着笔直铁棍稳稳滑过双曲线狭缝，打开扫过轨迹与反向直纹，看两族纯直线织出弯曲曲面。</p>
+          </div>
+        </a>
+
+        <a class="plate" href="./mobius-cut" data-cat="geometry">
+          <div class="plate-media">
+            <img src="./thumb-mobius-cut.webp?v=1" width="960" height="468" alt="沿中线剪开莫比乌斯带后松弛展开成一个两倍长的大单环">
+          </div>
+          <div class="plate-body">
+            <div class="plate-meta"><span>09 · 拓扑学</span><span class="arrow" aria-hidden="true">↗</span></div>
+            <h3>把一条纸带沿中线一刀剪开，为什么没有分成两半，反而变出<span class="nowrap">一个大环</span>？</h3>
+            <p class="summary">切换普通环、莫比乌斯带与全扭环，或改沿 1/3 处下剪，看剪刀走完后纸带松弛成截然不同的拓扑形态。</p>
+          </div>
+        </a>
+
+        <a class="plate" href="./brachistochrone" data-cat="physics">
+          <div class="plate-media">
+            <img src="./thumb-brachistochrone.webp?v=1" width="960" height="468" alt="直线、圆弧与摆线三条透明滑道并排竞速，摆线小球率先撞线">
+          </div>
+          <div class="plate-body">
+            <div class="plate-meta"><span>10 · 经典力学</span><span class="arrow" aria-hidden="true">↗</span></div>
+            <h3>两点之间直线最短，为什么沿着弯路滑下去<span class="nowrap">反而更快</span>？</h3>
+            <p class="summary">三条玻璃滑道同步放球，再切换不同高度同时放，看摆线如何同时拿下“最快”与“同时到底”。</p>
           </div>
         </a>
       </div>

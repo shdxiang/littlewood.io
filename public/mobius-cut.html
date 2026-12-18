@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把一条纸带沿中线一刀剪开，为什么没有分成两半，反而变出一个大环？ · Littlewood</title>
+<meta name="description" content="把纸带拧半圈粘成莫比乌斯带，再沿中线一刀剪到底，结果不是两个小环，而是一个两倍长的大单环。拖动 3D 纸带，对比普通环、莫比乌斯带与全扭环，再试试沿 1/3 处剪开。">
+<link rel="canonical" href="https://littlewood.io/mobius-cut">
+<meta name="theme-color" content="#F5F2EB">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Littlewood">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://littlewood.io/mobius-cut">
+<meta property="og:title" content="把一条纸带沿中线一刀剪开，为什么没有分成两半，反而变出一个大环？">
+<meta property="og:description" content="半圈扭转把纸带原本的两条边界接成了一整条闭环；沿中线剪开并没有把带子一分为二，而是把它拉成长度翻倍的一个大环。">
+<meta property="og:image" content="https://littlewood.io/og-mobius-cut.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D 莫比乌斯带沿红色虚线中线剪开后舒展成一个两倍长的单一连续大环">
+<meta property="article:published_time" content="2026-12-18">
+<meta property="article:modified_time" content="2026-12-18">
+<meta property="article:section" content="拓扑学">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="把一条纸带沿中线一刀剪开，为什么没有分成两半，反而变出一个大环？">
+<meta name="twitter:description" content="半圈扭转把两条边界接成一条，一刀沿中线剪到底反而变出一个大单环。">
+<meta name="twitter:image" content="https://littlewood.io/og-mobius-cut.png">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=8">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=8">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="./design.css?v=1">
+<link rel="stylesheet" href="./scene.css?v=8">
+<style>
+.panel .edge-one,.readout .edge-one{color:var(--sem-teal);font-weight:600}
+.panel .cut-accent,.readout .cut-accent{color:var(--sem-orange);font-weight:600}
+.readout .link-col{color:var(--sem-violet);font-weight:600}
+.controls #cutBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#FFF}
+.controls #thirdBtn[aria-pressed="true"]{background:var(--sem-teal);border-color:var(--sem-teal);color:#FFF}
+.tag{transform:translate(-50%,-115%)}
+.tag.edge{color:#6af0c2;border-color:rgba(94,230,184,.48)}
+.tag.cut{color:#ff8462;border-color:rgba(255,107,71,.52)}
+.tag.result{color:#ffe082;border-color:rgba(255,214,92,.54)}
+.tag.link{color:#9cc7ff;border-color:rgba(124,184,255,.5)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"把一条纸带沿中线一刀剪开，为什么没有分成两半，反而变出一个大环？","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"Littlewood"},"publisher":{"@type":"Organization","name":"Littlewood"},"mainEntityOfPage":"https://littlewood.io/mobius-cut","image":"https://littlewood.io/og-mobius-cut.png"}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="./mark.svg?v=4#mark"/></svg><span>Littlewood</span></a>
+  <nav class="exp-nav" aria-label="切换实验">
+    <a href="./bistable-sphere"><span class="num">01</span>旋转球</a>
+    <a href="./riemann-hypothesis"><span class="num">02</span>黎曼猜想</a>
+    <a href="./space-acrophobia"><span class="num">03</span>太空恐高</a>
+    <a href="./hydrostatic-paradox"><span class="num">04</span>静水压强</a>
+    <a href="./tennis-racket-theorem"><span class="num">05</span>太空扳手</a>
+    <a href="./great-circle"><span class="num">06</span>北极航线</a>
+    <a href="./gravity-assist"><span class="num">07</span>引力弹弓</a>
+    <a href="./straight-line-curve"><span class="num">08</span>直棍穿弯缝</a>
+    <a href="./mobius-cut" aria-current="page"><span class="num">09</span>莫比乌斯带</a>
+    <a href="./brachistochrone"><span class="num">10</span>最速降线</a>
+  </nav>
+  <span class="series">拓扑学</span>
+</header>
+<main class="workspace">
+<div class="stage">
+  <div id="tags" aria-hidden="true">
+    <span class="tag edge" data-tag="edge">1 条边界</span>
+    <span class="tag cut" data-tag="cutter" hidden>剪刀沿中线行进</span>
+    <span class="tag result" data-tag="result" hidden>1 个大单环！</span>
+    <span class="tag link" data-tag="second" hidden>另一只环</span>
+  </div>
+</div>
+<aside class="panel">
+  <p class="eyebrow">EXPERIMENT 09 · 拓扑学</p>
+  <h1>把一条纸带沿中线一刀剪开，为什么没有分成两半，反而变出一个大环？</h1>
+  <p>拿一条长纸带，一端拧转半圈（180°）后和另一端粘牢，就成了一条莫比乌斯带。现在沿着纸带的<span class="cut-accent">正中线</span>一刀剪到底。</p>
+  <p class="answer">半圈扭转把纸带原本的两条边界接成了唯一一条连续闭环。沿中线剪开后，这条原始边界根本没断，整条带子没有一分为二，而是舒展成长度翻倍的一个大单环。</p>
+  <div class="deck">
+    <div class="controls">
+      <div class="row-3" role="group" aria-label="选择纸带扭转次数">
+        <button id="mode0" type="button" aria-pressed="false">普通环 (0)</button>
+        <button id="mode1" type="button" aria-pressed="true">莫比乌斯带 (半扭)</button>
+        <button id="mode2" type="button" aria-pressed="false">全扭环 (1 圈)</button>
+      </div>
+      <div class="row">
+        <button id="cutBtn" type="button" aria-pressed="false">沿线剪开</button>
+        <button id="thirdBtn" type="button" aria-pressed="false">改沿 1/3 处剪</button>
+      </div>
+    </div>
+    <div class="readout" aria-live="polite">
+      <div class="nums">
+        <span class="edge-one" id="edgeNum">边界数量 1 条</span>
+        <span class="cut-accent" id="resNum">剪开结果 1 个大单环</span>
+      </div>
+      <p class="insight" id="insight"></p>
+    </div>
+  </div>
+  <details>
+    <summary>为什么会这样？</summary>
+    <p>把一条普通圆环沿中线剪开，原本分开的上下两条边界各自带走一半纸带，得到 2 个互不相连的小环。但莫比乌斯带在粘合前拧了半圈：原先的“上边缘”绕一圈回来后，恰好接上了“下边缘”，两条边界合二为一，成了长度 4π 的唯一一条闭合边。</p>
+    <p>沿中线一刀剪开，刀口只在内部划出一条新边界，原本那条绿色边界全程不断，把整条纸带牢牢牵成一整只两倍长的大环（带 4 次半扭，已变成普通的双面环）。如果改在距离边缘 1/3 处下刀，剪刀绕两圈才回到起点：正中间剩下一条窄莫比乌斯带，外圈切下来一条两倍长的大环，两者像铁链一样紧紧互扣。直觉之外，另有秩序。</p>
+  </details>
+  <div class="legend">
+    <p>尺寸与周长比（2π / 4π）为概念示例；按 Space 暂停，按 R 复位视角。</p>
+    <p>观察亮色边界线与光点轨迹：单条边界对应莫比乌斯带，双色边界对应普通双面环。</p>
+  </div>
+  <nav class="next-nav" aria-label="继续浏览">
+    <a href="./"><span class="label">目录</span>全部实验</a>
+    <a href="./brachistochrone"><span class="label">下一篇</span>最速降线 →</a>
+  </nav>
+</aside>
+</main>
+
+<!-- Three.js r128 自托管（CSP 只允许 self） -->
+<script type="importmap">
+{"imports":{"three":"./vendor/three-r128/build/three.module.js","three/addons/":"./vendor/three-r128/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { fitStage, createLoop } from './scene.js?v=6';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+// --- 场景、相机、渲染器 ---
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x06080f);
+scene.fog = new THREE.FogExp2(0x06080f, 0.022);
+
+const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 120);
+camera.position.set(0.4, 3.85, 7.6);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.05, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minDistance = 4.2;
+controls.maxDistance = 18;
+
+// --- 三点柔和布光：暖主光 + 冷环境 + 清晰轮廓光，让扭转纸带两面质感分明 ---
+scene.add(new THREE.HemisphereLight(0xc8dcff, 0x161a2e, 0.52));
+const keyLight = new THREE.DirectionalLight(0xfff1dc, 0.82);
+keyLight.position.set(5.5, 8.5, 6.2);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0x7cb8ff, 0.36);
+fillLight.position.set(-7.0, -3.5, 4.5);
+scene.add(fillLight);
+const rimLight = new THREE.DirectionalLight(0x6af0c2, 0.34);
+rimLight.position.set(-3.0, 5.5, -7.5);
+scene.add(rimLight);
+
+// --- 微弱实验台底环与地平参照 ---
+const floorRing = new THREE.Mesh(
+  new THREE.RingGeometry(3.45, 3.5, 96),
+  new THREE.MeshBasicMaterial({ color: 0x1d2540, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+);
+floorRing.rotation.x = -Math.PI / 2;
+floorRing.position.y = -2.25;
+scene.add(floorRing);
+
+const floorGrid = new THREE.GridHelper(28, 28, 0x151c33, 0x0d1222);
+floorGrid.position.y = -2.26;
+floorGrid.material.transparent = true;
+floorGrid.material.opacity = 0.55;
+scene.add(floorGrid);
+
+// --- 精致纸带纹理：轻微织纹与横向标尺刻度，让半圈扭转和舒展一眼可读 ---
+function createPaperTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, 512, 128);
+  // 细微横向标尺线，帮助肉眼追踪纸带的连续走向
+  g.strokeStyle = 'rgba(24, 30, 48, 0.24)';
+  g.lineWidth = 2;
+  for (let x = 0; x < 512; x += 32) {
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke();
+  }
+  // 纵向淡纹理
+  g.strokeStyle = 'rgba(24, 30, 48, 0.13)';
+  g.lineWidth = 1;
+  for (let y = 16; y < 128; y += 16) {
+    g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(6, 1);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+const paperTex = createPaperTexture();
+const paperTexLong = paperTex.clone();
+paperTexLong.needsUpdate = true;
+paperTexLong.repeat.set(12, 1);
+
+// --- 舞台容器（缓慢自转，方便观察立体扭转与互扣） ---
+const stageGroup = new THREE.Group();
+scene.add(stageGroup);
+
+// --- 几何参数 ---
+const R0 = 2.05;     // 初始圆环半径
+const W0 = 0.62;     // 初始纸带半宽（总宽 1.24）
+const PI2 = Math.PI * 2;
+const PI4 = Math.PI * 4;
+
+// --- 通用可变形带状网格构造器（支持每帧零 GC 更新顶点与平滑法线） ---
+function createRibbon(Nu, Nv, material) {
+  const count = (Nu + 1) * (Nv + 1);
+  const pos = new Float32Array(count * 3);
+  const uv = new Float32Array(count * 2);
+  const idx = [];
+  for (let i = 0; i <= Nu; i++) {
+    const uFrac = i / Nu;
+    for (let j = 0; j <= Nv; j++) {
+      const k = i * (Nv + 1) + j;
+      uv[k * 2] = uFrac;
+      uv[k * 2 + 1] = j / Nv;
+    }
+  }
+  for (let i = 0; i < Nu; i++) {
+    for (let j = 0; j < Nv; j++) {
+      const a = i * (Nv + 1) + j;
+      const b = (i + 1) * (Nv + 1) + j;
+      const c = (i + 1) * (Nv + 1) + (j + 1);
+      const d = i * (Nv + 1) + (j + 1);
+      idx.push(a, b, d, b, c, d);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.frustumCulled = false;
+  return { mesh, geo, pos, Nu, Nv };
+}
+
+function createCurveLine(Nu, color, opacity = 0.96, dashed = false) {
+  const pos = new Float32Array((Nu + 1) * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = dashed
+    ? new THREE.LineDashedMaterial({ color, dashSize: 0.16, gapSize: 0.10, transparent: true, opacity })
+    : new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  const line = new THREE.Line(geo, mat);
+  line.frustumCulled = false;
+  return { line, geo, pos, mat, Nu, dashed };
+}
+
+// --- 材质 ---
+const matSingle = new THREE.MeshStandardMaterial({
+  color: 0xdccbb2, map: paperTexLong, roughness: 0.52, metalness: 0.06, side: THREE.DoubleSide
+});
+const matWarm = new THREE.MeshStandardMaterial({
+  color: 0xf29a58, map: paperTex, roughness: 0.42, metalness: 0.10, side: THREE.DoubleSide
+});
+const matCool = new THREE.MeshStandardMaterial({
+  color: 0x5cc4db, map: paperTex, roughness: 0.42, metalness: 0.10, side: THREE.DoubleSide
+});
+const matOuterLong = new THREE.MeshStandardMaterial({
+  color: 0x5cc4db, map: paperTexLong, roughness: 0.42, metalness: 0.10, side: THREE.DoubleSide
+});
+const matViolet = new THREE.MeshStandardMaterial({
+  color: 0x8ea4ff, map: paperTex, roughness: 0.42, metalness: 0.10, side: THREE.DoubleSide
+});
+const matInnerMobius = new THREE.MeshStandardMaterial({
+  color: 0xf4865a, map: paperTex, roughness: 0.42, metalness: 0.10, side: THREE.DoubleSide
+});
+
+// 预先分配 4 个可复用纸带网格，避免运行时销毁重建造成闪烁
+const NU_SHORT = 140;
+const NU_LONG = 240;
+const NV = 4;
+
+const ribA = createRibbon(NU_SHORT, NV, matWarm);       // 普通环上半 / 全扭环 A / 1/3 内莫比乌斯环
+const ribB = createRibbon(NU_SHORT, NV, matCool);       // 普通环下半 / 全扭环 B
+const ribLong = createRibbon(NU_LONG, NV, matSingle);   // 莫比乌斯中线单大环 / 1/3 外大环
+stageGroup.add(ribA.mesh, ribB.mesh, ribLong.mesh);
+
+// 边界亮线（原始边：薄荷绿 & 淡紫；新切口边：朱红）
+const edgeMintLong = createCurveLine(NU_LONG, 0x5ee6b8, 0.96);
+const edgeCutLong = createCurveLine(NU_LONG, 0xff6b47, 0.0);
+const edgeMintA = createCurveLine(NU_SHORT, 0x5ee6b8, 0.96);
+const edgeVioletB = createCurveLine(NU_SHORT, 0xb88cff, 0.96);
+const edgeCutA = createCurveLine(NU_SHORT, 0xff6b47, 0.0);
+const edgeCutB = createCurveLine(NU_SHORT, 0xff6b47, 0.0);
+const guideLineShort = createCurveLine(NU_SHORT, 0xff6b47, 0.9, true);
+const guideLineLong = createCurveLine(NU_LONG, 0xff6b47, 0.9, true);
+stageGroup.add(
+  edgeMintLong.line, edgeCutLong.line,
+  edgeMintA.line, edgeVioletB.line, edgeCutA.line, edgeCutB.line,
+  guideLineShort.line, guideLineLong.line
+);
+
+// --- 发光追踪光点（用于直观演示 1 条闭环 vs 2 条独立/互扣环） ---
+function createBead(color, r = 0.085) {
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(r, 18, 18),
+    new THREE.MeshBasicMaterial({ color })
+  );
+  const halo = new THREE.Mesh(
+    new THREE.SphereGeometry(r * 1.9, 18, 18),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.28, depthWrite: false })
+  );
+  g.add(core, halo);
+  stageGroup.add(g);
+  return g;
+}
+const beadPrimary = createBead(0xffe066, 0.09);
+const beadSecondary = createBead(0xc49eff, 0.08);
+
+// --- 3D 剪刀刀锋 / 火花标记 ---
+const cutterGroup = new THREE.Group();
+{
+  const bladeGeo = new THREE.ConeGeometry(0.11, 0.42, 4);
+  bladeGeo.rotateX(Math.PI / 2);
+  const bladeMat = new THREE.MeshStandardMaterial({
+    color: 0xff7852, emissive: 0xcc3311, emissiveIntensity: 0.7, roughness: 0.25, metalness: 0.65
+  });
+  const blade = new THREE.Mesh(bladeGeo, bladeMat);
+  const spark = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.85, depthWrite: false })
+  );
+  spark.position.z = 0.16;
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.17, 0.018, 10, 24),
+    new THREE.MeshBasicMaterial({ color: 0xff6b47, transparent: true, opacity: 0.75, depthWrite: false })
+  );
+  cutterGroup.add(blade, spark, ring);
+}
+cutterGroup.visible = false;
+stageGroup.add(cutterGroup);
+
+// --- 数学工具 ---
+function smoothstep(a, b, x) {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+// 原始未剪纸带坐标与宽度方向：u ∈ [0, 2π]（或 [0, 4π]），半扭次数 k ∈ {0, 1, 2}
+function evalUncut(u, k, outC, outW) {
+  const cu = Math.cos(u), su = Math.sin(u);
+  const a = Math.PI / 2 + 0.5 * k * u;
+  const ca = Math.cos(a), sa = Math.sin(a);
+  outC.set(R0 * cu, 0, R0 * su);
+  outW.set(ca * cu, sa, ca * su);
+}
+
+// 刀口后方的渐进开缝量（完全连续，无接缝跳变）
+function slitAmount(frac, cutProg, amp = 0.085) {
+  if (cutProg <= 0.0001) return 0;
+  const behind = smoothstep(0.0, 0.08, cutProg - frac);
+  const startOpen = smoothstep(0.0, 0.06, frac + smoothstep(0.86, 1.0, cutProg));
+  return amp * behind * startOpen;
+}
+
+// 临时向量池，杜绝每帧堆内存分配
+const _c0 = new THREE.Vector3(), _w0 = new THREE.Vector3();
+const _c1 = new THREE.Vector3(), _w1 = new THREE.Vector3();
+const _cCur = new THREE.Vector3(), _cNext = new THREE.Vector3(), _cPrev = new THREE.Vector3();
+const _tang = new THREE.Vector3(), _wCur = new THREE.Vector3(), _nudge = new THREE.Vector3();
+const _p = new THREE.Vector3();
+const _edgePtA = new THREE.Vector3(), _edgePtB = new THREE.Vector3();
+const _cutPt = new THREE.Vector3(), _cutNext = new THREE.Vector3();
+
+// 用采样函数填充带状网格，同时写出上下两条边界曲线（edgeNeg: ξ=-1, edgePos: ξ=+1）
+function fillRibbon(rib, sampleCenterAndWidth, halfW, edgeNeg, edgePos) {
+  const { Nu, Nv, pos, geo } = rib;
+  const eps = 0.004;
+  for (let i = 0; i <= Nu; i++) {
+    const f = i / Nu;
+    sampleCenterAndWidth(f, _cCur, _wCur, _nudge);
+    // 用数值切线正交化宽度向量，保证整个舒展过程宽度均匀、永不塌缩
+    const fPrev = (f - eps + 1) % 1;
+    const fNext = (f + eps) % 1;
+    sampleCenterAndWidth(fPrev, _cPrev, _w0, _w1);
+    sampleCenterAndWidth(fNext, _cNext, _w0, _w1);
+    _tang.subVectors(_cNext, _cPrev);
+    if (_tang.lengthSq() > 1e-10) _tang.normalize();
+    _wCur.add(_nudge);
+    _wCur.addScaledVector(_tang, -_wCur.dot(_tang));
+    if (_wCur.lengthSq() < 1e-8) {
+      // 极小概率退化时的安全兜底
+      _wCur.set(0, 1, 0).addScaledVector(_tang, -_tang.y);
+      if (_wCur.lengthSq() < 1e-8) _wCur.set(1, 0, 0);
+    }
+    _wCur.normalize();
+
+    for (let j = 0; j <= Nv; j++) {
+      const xi = -1 + 2 * (j / Nv);
+      const off = xi * halfW;
+      const idx = (i * (Nv + 1) + j) * 3;
+      pos[idx]     = _cCur.x + _wCur.x * off;
+      pos[idx + 1] = _cCur.y + _wCur.y * off;
+      pos[idx + 2] = _cCur.z + _wCur.z * off;
+    }
+    if (edgeNeg) {
+      const k3 = i * 3;
+      edgeNeg.pos[k3]     = _cCur.x - _wCur.x * (halfW + 0.008);
+      edgeNeg.pos[k3 + 1] = _cCur.y - _wCur.y * (halfW + 0.008);
+      edgeNeg.pos[k3 + 2] = _cCur.z - _wCur.z * (halfW + 0.008);
+    }
+    if (edgePos) {
+      const k3 = i * 3;
+      edgePos.pos[k3]     = _cCur.x + _wCur.x * (halfW + 0.008);
+      edgePos.pos[k3 + 1] = _cCur.y + _wCur.y * (halfW + 0.008);
+      edgePos.pos[k3 + 2] = _cCur.z + _wCur.z * (halfW + 0.008);
+    }
+  }
+  geo.attributes.position.needsUpdate = true;
+  geo.computeVertexNormals();
+  if (edgeNeg) edgeNeg.geo.attributes.position.needsUpdate = true;
+  if (edgePos) edgePos.geo.attributes.position.needsUpdate = true;
+}
+
+// 4 种拓扑情形的连续形变采样器
+// 1) 普通环 (k = 0)，中线剪开 → 上下两个完全分离的独立环
+function sampleK0(sideSign, cutProg, relaxEase) {
+  return (f, outC, outW, outNudge) => {
+    const u = f * PI2;
+    evalUncut(u, 0, _c0, _w0);
+    const s = slitAmount(f, cutProg, 0.09);
+    const v0 = sideSign * (0.5 * W0 + s);
+    _c0.addScaledVector(_w0, v0);
+
+    // 舒展终点：上下错开 2.15 单位，并微微反方向倾斜，清晰呈现“两个独立环”
+    const tilt = sideSign * 0.22;
+    const ct = Math.cos(tilt), st = Math.sin(tilt);
+    const r = R0;
+    const x1 = r * Math.cos(u) * ct + sideSign * 0.18;
+    const y1 = r * Math.cos(u) * st + sideSign * 1.12;
+    const z1 = r * Math.sin(u);
+    _c1.set(x1, y1, z1);
+    _w1.set(-st, ct, 0);
+
+    outC.lerpVectors(_c0, _c1, relaxEase);
+    outW.lerpVectors(_w0, _w1, relaxEase);
+    outNudge.set(0, 0, 0);
+  };
+}
+
+// 2) 莫比乌斯带 (k = 1)，中线剪开 → 1 个两倍长的巨大连续单环（4 次半扭）
+function sampleMobiusMid(cutProg, relaxEase) {
+  const Rbig = 2.78;
+  return (f, outC, outW, outNudge) => {
+    const s = f * PI4;
+    const uMod = (s % PI2) / PI2;
+    evalUncut(s, 1, _c0, _w0);
+    const sl = slitAmount(uMod, cutProg, 0.085);
+    _c0.addScaledVector(_w0, 0.5 * W0 + sl);
+
+    // 展开成一个无可置疑的巨大连续单环：θ = s / 2 ∈ [0, 2π]，带 4 次半扭（2 整圈）
+    const th = s * 0.5;
+    const cth = Math.cos(th), sth = Math.sin(th);
+    _c1.set(Rbig * cth, 0.34 * Math.sin(2 * th), Rbig * sth);
+    const phi = Math.PI / 2 + 2 * th;
+    _w1.set(Math.cos(phi) * cth, Math.sin(phi), Math.cos(phi) * sth);
+
+    outC.lerpVectors(_c0, _c1, relaxEase);
+    // 舒展中段加入柔和的 3D 拱起，让两圈顺滑错开舒展、不互相穿插
+    const arch = Math.sin(Math.PI * relaxEase);
+    outC.y += -1.08 * arch * Math.cos(th);
+
+    outW.lerpVectors(_w0, _w1, relaxEase);
+    // 在 s=2π 附近 _w0 与 _w1 方向相反，用正交辅助向量保证全程带宽平滑饱满、绝不扭折
+    outNudge.set(-0.45 * arch * sth, 0.25 * arch * Math.sin(2 * th), 0.45 * arch * cth);
+  };
+}
+
+// 3a) 莫比乌斯带 (k = 1)，1/3 剪开 → 中间细莫比乌斯环（XY 平面，左偏）
+function sampleMobiusThirdInner(relaxEase) {
+  const Rin = 1.55;
+  return (f, outC, outW, outNudge) => {
+    const u = f * PI2;
+    evalUncut(u, 1, _c0, _w0);
+
+    // 舒展后落到 XY 平面，中心 (-0.85, 0, 0)，保持半圈扭转（仍是莫比乌斯带！）
+    const cu = Math.cos(u), su = Math.sin(u);
+    const a = Math.PI / 2 + 0.5 * u;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    _c1.set(-0.85 + Rin * cu, Rin * su, 0);
+    _w1.set(ca * cu, ca * su, sa);
+
+    outC.lerpVectors(_c0, _c1, relaxEase);
+    outW.lerpVectors(_w0, _w1, relaxEase);
+    const arch = Math.sin(Math.PI * relaxEase);
+    outNudge.set(0, 0.15 * arch, 0.15 * arch);
+  };
+}
+
+// 3b) 莫比乌斯带 (k = 1)，1/3 剪开 → 外圈两倍长大环（XZ 平面，右偏，干净穿过内环中心！）
+function sampleMobiusThirdOuter(cutProg, relaxEase) {
+  const Rout = 2.02;
+  return (f, outC, outW, outNudge) => {
+    const s = f * PI4;
+    evalUncut(s, 1, _c0, _w0);
+    const sl = slitAmount(f, cutProg, 0.085);
+    _c0.addScaledVector(_w0, (2 * W0 / 3) + sl);
+
+    // 舒展后落到 XZ 平面，中心 (+0.85, 0, 0)，左端 x = -1.17 干净穿过内环中心 (-0.85)！
+    const th = s * 0.5;
+    const cth = Math.cos(th), sth = Math.sin(th);
+    _c1.set(0.85 + Rout * cth, 0.16 * Math.sin(2 * th), Rout * sth);
+    const phi = Math.PI / 2 + 2 * th;
+    _w1.set(Math.cos(phi) * cth, Math.sin(phi), Math.cos(phi) * sth);
+
+    outC.lerpVectors(_c0, _c1, relaxEase);
+    const arch = Math.sin(Math.PI * relaxEase);
+    outC.y += -0.95 * arch * Math.cos(th);
+    outW.lerpVectors(_w0, _w1, relaxEase);
+    outNudge.set(-0.45 * arch * sth, 0.25 * arch * Math.sin(2 * th), 0.45 * arch * cth);
+  };
+}
+
+// 4) 全扭环 (k = 2)，中线剪开 → 两个干净互扣的全扭链环（Hopf link）
+function sampleK2(sideSign, cutProg, relaxEase) {
+  const Rlink = 1.85;
+  return (f, outC, outW, outNudge) => {
+    const u = f * PI2;
+    evalUncut(u, 2, _c0, _w0);
+    const sl = slitAmount(f, cutProg, 0.09);
+    _c0.addScaledVector(_w0, sideSign * (0.5 * W0 + sl));
+
+    const cu = Math.cos(u), su = Math.sin(u);
+    const a = Math.PI / 2 + u;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    if (sideSign > 0) {
+      // 环 A：XY 平面，中心 (-0.85, 0, 0)，右端 x = +1.00
+      _c1.set(-0.85 + Rlink * cu, Rlink * su, 0);
+      _w1.set(ca * cu, ca * su, sa);
+    } else {
+      // 环 B：XZ 平面，中心 (+0.85, 0, 0)，左端 x = -1.00 干净穿过环 A 内部！
+      _c1.set(0.85 + Rlink * cu, 0, Rlink * su);
+      _w1.set(ca * cu, sa, ca * su);
+    }
+
+    outC.lerpVectors(_c0, _c1, relaxEase);
+    const arch = Math.sin(Math.PI * relaxEase);
+    outC.y += sideSign * 0.48 * arch;
+    outW.lerpVectors(_w0, _w1, relaxEase);
+    outNudge.set(0, 0.18 * arch, 0.18 * arch);
+  };
+}
+
+// --- 状态管理 ---
+let twistMode = 1;       // 0 = 普通环, 1 = 莫比乌斯带(默认), 2 = 全扭环
+let thirdCut = false;    // 仅莫比乌斯带支持“沿 1/3 处剪”
+let isCut = false;       // 目标是否已剪开
+let paused = false;
+let cutProg = 0;         // 0..1 剪刀沿线行进进度
+let relaxProg = 0;       // 0..1 剪断后舒展形变进度
+let beadPhase = 0;       // 光点巡航相位
+let spinAngle = 0.25;    // 缓慢自转角
+
+const tags = {};
+for (const el of document.querySelectorAll('.tag')) {
+  tags[el.dataset.tag] = el;
+  el.style.transition = 'none';
+}
+const anchors = {
+  edge: new THREE.Vector3(),
+  cutter: new THREE.Vector3(),
+  result: new THREE.Vector3(),
+  second: new THREE.Vector3()
+};
+const tagAlpha = { edge: 1, cutter: 0, result: 0, second: 0 };
+
+function updateTextUI() {
+  $('mode0').setAttribute('aria-pressed', String(twistMode === 0));
+  $('mode1').setAttribute('aria-pressed', String(twistMode === 1));
+  $('mode2').setAttribute('aria-pressed', String(twistMode === 2));
+
+  $('cutBtn').setAttribute('aria-pressed', String(isCut));
+  $('cutBtn').textContent = isCut ? '复原纸带' : '沿线剪开';
+
+  const thirdEnabled = twistMode === 1;
+  $('thirdBtn').disabled = !thirdEnabled;
+  $('thirdBtn').setAttribute('aria-pressed', String(thirdEnabled && thirdCut));
+  $('thirdBtn').textContent = (thirdEnabled && thirdCut) ? '改回沿中线剪' : '改沿 1/3 处剪';
+
+  const edgeCount = twistMode === 1 ? '1 条' : '2 条';
+  $('edgeNum').textContent = `边界数量 ${edgeCount}`;
+
+  let resLabel = '';
+  let insightText = '';
+  if (twistMode === 0) {
+    resLabel = '2 个独立环';
+    insightText = isCut
+      ? '普通圆环本来就有上下两条分开的边界，沿中线剪开后直接分成两个互不相连的小环。'
+      : '未扭转的普通纸带：绿线和紫线是两条彼此独立的闭合边界。点击“沿线剪开”对照看看。';
+    tags.edge.textContent = '2 条独立边界';
+    tags.result.textContent = '上方独立环';
+    tags.second.textContent = '下方独立环';
+  } else if (twistMode === 1 && !thirdCut) {
+    resLabel = '1 个大单环（长度 4π）';
+    insightText = isCut
+      ? '没有分成两半！整条纸带舒展成 1 个长度翻倍的大单环：绿线是不断裂的原始边界，红线是新剪出的内边界。'
+      : '拧半圈后，绿色边界绕一整圈回到对面、再绕一圈才闭合——全带只有 1 条边界。点击“沿线剪开”观察变化。';
+    tags.edge.textContent = '仅有 1 条连续边界';
+    tags.result.textContent = '1 个大单环！';
+    tags.second.textContent = '';
+  } else if (twistMode === 1 && thirdCut) {
+    resLabel = '2 个互扣环（细带 + 大环）';
+    insightText = isCut
+      ? '沿 1/3 处剪开必须绕两圈才首尾相接：中间留下一只细莫比乌斯环，外圈变成一只两倍长的大环，两者像链环一样互扣。'
+      : '准备沿距边缘 1/3 处的红色虚线剪开：剪刀将连绕两圈切下外缘，猜猜会分成几只环？';
+    tags.edge.textContent = '1 条边界 · 1/3 切线';
+    tags.result.textContent = '细莫比乌斯环 (2π)';
+    tags.second.textContent = '互扣外大环 (4π)';
+  } else {
+    resLabel = '2 个互扣全扭环';
+    insightText = isCut
+      ? '整整拧转一圈（2 次半扭）的纸带沿中线剪开会分成 2 个环，但它们彼此缠绕一次，拉开后会紧紧扣在一起。'
+      : '拧满一整圈（360°）后，纸带仍保留绿、紫 2 条独立边界；但剪开后两只环不会自由分开。';
+    tags.edge.textContent = '2 条边界（全扭 1 圈）';
+    tags.result.textContent = '互扣环 A';
+    tags.second.textContent = '互扣环 B';
+  }
+  $('resNum').textContent = `剪开结果 ${resLabel}`;
+  $('insight').textContent = insightText;
+  tags.cutter.textContent = (twistMode === 1 && thirdCut) ? '剪刀沿 1/3 线绕两圈' : '剪刀沿中线行进';
+}
+
+function setMode(m) {
+  if (twistMode === m) return;
+  twistMode = m;
+  if (m !== 1) thirdCut = false;
+  isCut = false;
+  cutProg = 0;
+  relaxProg = 0;
+  updateTextUI();
+}
+
+$('mode0').addEventListener('click', () => setMode(0));
+$('mode1').addEventListener('click', () => setMode(1));
+$('mode2').addEventListener('click', () => setMode(2));
+$('cutBtn').addEventListener('click', () => {
+  isCut = !isCut;
+  if (reduceMotion) {
+    cutProg = isCut ? 1 : 0;
+    relaxProg = isCut ? 1 : 0;
+  }
+  updateTextUI();
+});
+$('thirdBtn').addEventListener('click', () => {
+  if (twistMode !== 1) return;
+  thirdCut = !thirdCut;
+  isCut = false;
+  cutProg = 0;
+  relaxProg = 0;
+  updateTextUI();
+});
+
+// --- 更新虚线切割引导线 ---
+function updateCutGuide(isLongPath, vOffset, k) {
+  const target = isLongPath ? guideLineLong : guideLineShort;
+  guideLineShort.line.visible = !isLongPath && relaxProg < 0.08 && cutProg < 0.99;
+  guideLineLong.line.visible = isLongPath && relaxProg < 0.08 && cutProg < 0.99;
+  if (!target.line.visible) return;
+  const maxS = isLongPath ? PI4 : PI2;
+  const startFrac = Math.min(0.995, cutProg);
+  const Nu = target.Nu;
+  for (let i = 0; i <= Nu; i++) {
+    const f = startFrac + (1 - startFrac) * (i / Nu);
+    const s = f * maxS;
+    evalUncut(s, k, _c0, _w0);
+    _c0.addScaledVector(_w0, vOffset);
+    // 略微沿法向偏置，避免与纸带表面 Z-fighting
+    const k3 = i * 3;
+    target.pos[k3]     = _c0.x;
+    target.pos[k3 + 1] = _c0.y;
+    target.pos[k3 + 2] = _c0.z;
+  }
+  target.geo.attributes.position.needsUpdate = true;
+  target.line.computeLineDistances();
+  target.mat.opacity = 0.92 * (1 - smoothstep(0.92, 1.0, cutProg));
+}
+
+// --- 更新剪刀指示器位置与朝向 ---
+function updateCutter(isLongPath, vOffset, k) {
+  const cuttingNow = isCut && cutProg > 0.005 && cutProg < 0.995;
+  cutterGroup.visible = cuttingNow;
+  if (!cuttingNow) return;
+  const maxS = isLongPath ? PI4 : PI2;
+  const s = cutProg * maxS;
+  evalUncut(s, k, _cutPt, _w0);
+  _cutPt.addScaledVector(_w0, vOffset);
+  evalUncut(s + 0.04, k, _cutNext, _w1);
+  _cutNext.addScaledVector(_w1, vOffset);
+  cutterGroup.position.copy(_cutPt);
+  cutterGroup.lookAt(stageGroup.localToWorld(_cutNext.clone()));
+  anchors.cutter.copy(_cutPt).add(new THREE.Vector3(0, 0.36, 0));
+}
+
+// --- 从闭合曲线线段的缓冲区中采样某相位位置（给光点巡航用） ---
+function sampleLinePos(lineObj, phase, out) {
+  const f = ((phase % 1) + 1) % 1;
+  const idxF = f * lineObj.Nu;
+  const i0 = Math.floor(idxF);
+  const i1 = Math.min(lineObj.Nu, i0 + 1);
+  const frac = idxF - i0;
+  const p = lineObj.pos;
+  out.set(
+    p[i0 * 3] + (p[i1 * 3] - p[i0 * 3]) * frac,
+    p[i0 * 3 + 1] + (p[i1 * 3 + 1] - p[i0 * 3 + 1]) * frac,
+    p[i0 * 3 + 2] + (p[i1 * 3 + 2] - p[i0 * 3 + 2]) * frac
+  );
+}
+
+// --- 主场景同步 ---
+function syncScene(dt) {
+  const simDt = paused ? 0 : dt;
+  if (!reduceMotion) {
+    spinAngle += simDt * 0.14;
+    beadPhase = (beadPhase + simDt * 0.16) % 1;
+  }
+  stageGroup.rotation.y = spinAngle;
+
+  // 推进“剪开 → 舒展”或“合拢复原”两阶段连续动画
+  if (reduceMotion) {
+    cutProg = isCut ? 1 : 0;
+    relaxProg = isCut ? 1 : 0;
+  } else if (isCut) {
+    const cutSpeed = (twistMode === 1 && thirdCut) ? (1 / 2.2) : (1 / 1.55);
+    if (cutProg < 1) {
+      cutProg = Math.min(1, cutProg + simDt * cutSpeed);
+    } else {
+      relaxProg = Math.min(1, relaxProg + simDt * (1 / 1.35));
+    }
+  } else {
+    if (relaxProg > 0) {
+      relaxProg = Math.max(0, relaxProg - simDt * (1 / 0.72));
+    } else if (cutProg > 0) {
+      cutProg = Math.max(0, cutProg - simDt * (1 / 0.55));
+    }
+  }
+
+  const rEase = easeInOutCubic(relaxProg);
+  const cutEdgeAlpha = smoothstep(0.05, 0.35, cutProg);
+
+  // 先隐藏所有动态元素，再按当前拓扑模式开启对应网格与边界线
+  ribA.mesh.visible = false;
+  ribB.mesh.visible = false;
+  ribLong.mesh.visible = false;
+  edgeMintLong.line.visible = false;
+  edgeCutLong.line.visible = false;
+  edgeMintA.line.visible = false;
+  edgeVioletB.line.visible = false;
+  edgeCutA.line.visible = false;
+  edgeCutB.line.visible = false;
+  beadSecondary.visible = false;
+
+  if (twistMode === 0) {
+    // 0 次半扭：普通圆环 → 2 个独立环
+    ribA.mesh.visible = true; ribA.mesh.material = matWarm;
+    ribB.mesh.visible = true; ribB.mesh.material = matCool;
+    edgeMintA.line.visible = true;
+    edgeVioletB.line.visible = true;
+    edgeCutA.line.visible = cutEdgeAlpha > 0.01; edgeCutA.mat.opacity = 0.9 * cutEdgeAlpha;
+    edgeCutB.line.visible = cutEdgeAlpha > 0.01; edgeCutB.mat.opacity = 0.9 * cutEdgeAlpha;
+
+    fillRibbon(ribA, sampleK0(+1, cutProg, rEase), W0 * 0.5, edgeCutA, edgeMintA);
+    fillRibbon(ribB, sampleK0(-1, cutProg, rEase), W0 * 0.5, edgeVioletB, edgeCutB);
+    updateCutGuide(false, 0, 0);
+    updateCutter(false, 0, 0);
+
+    // 两个光点分别沿两条边界巡航
+    sampleLinePos(edgeMintA, beadPhase, beadPrimary.position);
+    beadSecondary.visible = true;
+    sampleLinePos(edgeVioletB, (beadPhase + 0.5) % 1, beadSecondary.position);
+
+    anchors.edge.set(0, W0 + 0.42, R0);
+    anchors.result.set(0.2, 1.55, 0);
+    anchors.second.set(-0.2, -1.55, 0);
+    tagAlpha.edge = 1 - smoothstep(0.05, 0.45, relaxProg);
+    tagAlpha.cutter = cutterGroup.visible ? 1 : 0;
+    tagAlpha.result = smoothstep(0.55, 0.95, relaxProg);
+    tagAlpha.second = smoothstep(0.55, 0.95, relaxProg);
+
+  } else if (twistMode === 1 && !thirdCut) {
+    // 1 次半扭（莫比乌斯带），中线剪开 → 1 个两倍长的大单环！
+    ribLong.mesh.visible = true; ribLong.mesh.material = matSingle;
+    edgeMintLong.line.visible = true;
+    edgeCutLong.line.visible = cutEdgeAlpha > 0.01;
+    edgeCutLong.mat.opacity = 0.92 * cutEdgeAlpha;
+
+    fillRibbon(ribLong, sampleMobiusMid(cutProg, rEase), W0 * 0.5, edgeCutLong, edgeMintLong);
+    updateCutGuide(false, 0, 1);
+    updateCutter(false, 0, 1);
+
+    // 唯一光点在整条 4π 连续边界上飞驰，一眼看出“始终是一个单环”
+    sampleLinePos(edgeMintLong, beadPhase, beadPrimary.position);
+
+    anchors.edge.set(0, W0 + 0.45, R0);
+    anchors.result.set(0, 1.38, 0);
+    tagAlpha.edge = 1 - smoothstep(0.05, 0.45, relaxProg);
+    tagAlpha.cutter = cutterGroup.visible ? 1 : 0;
+    tagAlpha.result = smoothstep(0.55, 0.95, relaxProg);
+    tagAlpha.second = 0;
+
+  } else if (twistMode === 1 && thirdCut) {
+    // 1 次半扭（莫比乌斯带），1/3 剪开 → 细内莫比乌斯环 + 互扣外大环
+    ribA.mesh.visible = true; ribA.mesh.material = matInnerMobius;
+    ribLong.mesh.visible = true; ribLong.mesh.material = matOuterLong;
+    edgeMintLong.line.visible = true;
+    edgeCutLong.line.visible = cutEdgeAlpha > 0.01;
+    edgeCutLong.mat.opacity = 0.9 * cutEdgeAlpha;
+    edgeCutA.line.visible = cutEdgeAlpha > 0.01;
+    edgeCutA.mat.opacity = 0.88 * cutEdgeAlpha;
+
+    fillRibbon(ribA, sampleMobiusThirdInner(rEase), W0 / 3, edgeCutA, null);
+    fillRibbon(ribLong, sampleMobiusThirdOuter(cutProg, rEase), W0 / 3, edgeCutLong, edgeMintLong);
+    updateCutGuide(true, W0 / 3, 1);
+    updateCutter(true, W0 / 3, 1);
+
+    sampleLinePos(edgeMintLong, beadPhase, beadPrimary.position);
+    beadSecondary.visible = relaxProg > 0.2;
+    sampleLinePos(edgeCutA, (beadPhase * 1.4) % 1, beadSecondary.position);
+
+    anchors.edge.set(0, W0 + 0.45, R0);
+    anchors.result.set(-1.35, 1.85, 0);
+    anchors.second.set(1.55, -1.25, 0.8);
+    tagAlpha.edge = 1 - smoothstep(0.05, 0.45, relaxProg);
+    tagAlpha.cutter = cutterGroup.visible ? 1 : 0;
+    tagAlpha.result = smoothstep(0.55, 0.95, relaxProg);
+    tagAlpha.second = smoothstep(0.55, 0.95, relaxProg);
+
+  } else {
+    // 2 次半扭（全扭环），中线剪开 → 2 个互扣全扭环
+    ribA.mesh.visible = true; ribA.mesh.material = matWarm;
+    ribB.mesh.visible = true; ribB.mesh.material = matViolet;
+    edgeMintA.line.visible = true;
+    edgeVioletB.line.visible = true;
+    edgeCutA.line.visible = cutEdgeAlpha > 0.01; edgeCutA.mat.opacity = 0.9 * cutEdgeAlpha;
+    edgeCutB.line.visible = cutEdgeAlpha > 0.01; edgeCutB.mat.opacity = 0.9 * cutEdgeAlpha;
+
+    fillRibbon(ribA, sampleK2(+1, cutProg, rEase), W0 * 0.5, edgeCutA, edgeMintA);
+    fillRibbon(ribB, sampleK2(-1, cutProg, rEase), W0 * 0.5, edgeVioletB, edgeCutB);
+    updateCutGuide(false, 0, 2);
+    updateCutter(false, 0, 2);
+
+    sampleLinePos(edgeMintA, beadPhase, beadPrimary.position);
+    beadSecondary.visible = true;
+    sampleLinePos(edgeVioletB, (beadPhase + 0.5) % 1, beadSecondary.position);
+
+    anchors.edge.set(0, W0 + 0.45, R0);
+    anchors.result.set(-1.35, 2.05, 0);
+    anchors.second.set(1.55, -1.2, 0.9);
+    tagAlpha.edge = 1 - smoothstep(0.05, 0.45, relaxProg);
+    tagAlpha.cutter = cutterGroup.visible ? 1 : 0;
+    tagAlpha.result = smoothstep(0.55, 0.95, relaxProg);
+    tagAlpha.second = smoothstep(0.55, 0.95, relaxProg);
+  }
+}
+
+// --- 3D 浮动标签投影（先定位再显隐，相机背面自动隐藏） ---
+const proj = new THREE.Vector3();
+function placeTags() {
+  const stageW = renderer.domElement.clientWidth;
+  const stageH = renderer.domElement.clientHeight;
+  for (const k in anchors) {
+    const el = tags[k];
+    const a = tagAlpha[k];
+    if (a < 0.02 || !el.textContent) { el.hidden = true; continue; }
+    proj.copy(anchors[k]);
+    stageGroup.localToWorld(proj);
+    proj.project(camera);
+    const behind = proj.z > 1 || proj.x < -1.05 || proj.x > 1.05 || proj.y < -1.05 || proj.y > 1.05;
+    el.style.left = `${(proj.x * 0.5 + 0.5) * stageW}px`;
+    el.style.top = `${(-proj.y * 0.5 + 0.5) * stageH}px`;
+    el.style.opacity = behind ? '0' : a.toFixed(3);
+    el.hidden = false;
+  }
+}
+
+// --- 舞台适配与主循环 ---
+fitStage({
+  camera,
+  renderer,
+  controls,
+  radius: 3.45,
+  onTogglePause: () => {
+    paused = !paused;
+    return paused;
+  }
+});
+
+const loop = createLoop(dt => {
+  syncScene(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  placeTags();
+}, { canvas: renderer.domElement });
+
+updateTextUI();
+syncScene(0);
+renderer.render(scene, camera);
+placeTags();
+loop.start();
+</script>
+</body>
+</html>
